@@ -11,6 +11,7 @@ import {
   sanitizeVersionId,
   selectAkedataVersion,
   type AkedataManifest,
+  type AkedataVersion,
   type FetchText,
 } from './akedata-remote'
 
@@ -108,6 +109,96 @@ export function isLocalSource(source: UpstreamSource, local: boolean): boolean {
   return local || source.remote === null
 }
 
+/** Same decision as isLocalSource, but before any remote metadata exists. */
+export function usesLocalCheckout(cliArgs: Record<string, string>, local: boolean): boolean {
+  if (local) return true
+  const config = readConfig()
+  return Boolean(cliArgs['akedata'] || cliArgs['a'] || config.akedata)
+}
+
+/** Everything the version gate needs, resolved without downloading TableCfg. */
+export interface RemoteProbe {
+  version: AkedataVersion
+  /** Directory that will hold TableCfg once materialized. */
+  versionRoot: string
+  /** Root that contains public/<locale>/maps.json. */
+  imageDbDir: string
+  mapsHash: string
+}
+
+export interface RemoteProbeOptions {
+  fetchText?: FetchText
+  cacheRoot?: string
+  /** AKEDatabase revision; defaults to the current main SHA (tests inject one). */
+  revision?: string
+}
+
+/**
+ * Phase 1 of a remote run: manifest + maps.json only (~60KB).
+ *
+ * The version gate runs on this result, so a changed upstream never pays for the
+ * ~46MB TableCfg tree: in check mode the caller exits before phase 2.
+ */
+export async function probeRemoteUpstream(
+  cliArgs: Record<string, string>,
+  options: RemoteProbeOptions = {},
+): Promise<RemoteProbe> {
+  const cacheRoot = options.cacheRoot ?? DEFAULT_CACHE_ROOT
+  const config = readConfig()
+  const manifest: AkedataManifest = await fetchAkedataManifest({
+    cachePath: join(cacheRoot, 'akedata', 'manifest.json'),
+    fetchText: options.fetchText,
+  })
+  const pinned = process.env['AKEDATA_VERSION'] || config.version || null
+  const version = selectAkedataVersion(manifest, pinned)
+  console.log(`  [upstream] data.akedata.wiki ${version.id} (published ${version.publishedAt})`)
+  const versionRoot = join(cacheRoot, 'akedata', sanitizeVersionId(version.id))
+
+  // An explicit --imagedb / config path wins over the cache: callers use it to
+  // test local attribute maps without cloning AKEData as well.
+  const explicitMaps = cliArgs['imagedb'] || cliArgs['i'] || config.imagedb
+  if (explicitMaps) {
+    const missing = MAPS_LOCALES.filter((locale) => !existsSync(join(explicitMaps, 'public', locale, 'maps.json')))
+    if (missing.length > 0) {
+      throw new Error(`--imagedb "${explicitMaps}" is missing maps.json for: ${missing.join(', ')}`)
+    }
+    const mapsHash = hashMaps(explicitMaps)
+    console.log(`  [upstream] AKEDatabase maps: local ${explicitMaps} (${mapsHash})`)
+    return { version, versionRoot, imageDbDir: explicitMaps, mapsHash }
+  }
+
+  // Pin the AKEDatabase revision once so the four locale files cannot come from
+  // different commits while main advances mid-download. maps.json is tiny, so
+  // it is always refetched to keep mapsHash honest.
+  const revision = options.revision ?? resolveImageDbRevision()
+  const imageDb = await materializeImageDb({
+    destRoot: join(cacheRoot, 'akedatabase'),
+    revision,
+    skipExisting: false,
+    fetchText: options.fetchText,
+  })
+  console.log(
+    `  [upstream] AKEDatabase maps @${revision.slice(0, 7)}: ${imageDb.downloaded.length > 0 ? 'refreshed' : 'cached'} (${imageDb.mapsHash})`,
+  )
+  return { version, versionRoot, imageDbDir: imageDb.dir, mapsHash: imageDb.mapsHash }
+}
+
+/** Phase 2: download the TableCfg tree the probed version needs. */
+export async function materializeRemoteTables(
+  probe: RemoteProbe,
+  options: { mode: 'check' | 'update'; fetchText?: FetchText },
+): Promise<void> {
+  const tables = await materializeTableCfg({
+    version: probe.version,
+    destRoot: probe.versionRoot,
+    mode: options.mode,
+    fetchText: options.fetchText,
+  })
+  console.log(
+    `  [upstream] TableCfg: ${tables.downloaded.length} downloaded, ${tables.skipped} cached`,
+  )
+}
+
 /**
  * Resolve the upstream data tree.
  *
@@ -120,9 +211,7 @@ export async function resolveUpstreamSource(
   cliArgs: Record<string, string>,
   options: ResolveSourceOptions,
 ): Promise<UpstreamSource> {
-  const config = readConfig()
-  const explicitLocal = Boolean(cliArgs['akedata'] || cliArgs['a'] || config.akedata)
-  if (options.local || explicitLocal) {
+  if (usesLocalCheckout(cliArgs, options.local)) {
     const paths = resolvePaths(cliArgs)
     if (!existsSync(join(paths.akedata, 'TableCfg'))) {
       throw new Error(
@@ -134,59 +223,14 @@ export async function resolveUpstreamSource(
     return { paths, remote: null }
   }
 
-  const cacheRoot = options.cacheRoot ?? DEFAULT_CACHE_ROOT
-  const manifest: AkedataManifest = await fetchAkedataManifest({
-    cachePath: join(cacheRoot, 'akedata', 'manifest.json'),
-    fetchText: options.fetchText,
-  })
-  const pinned = process.env['AKEDATA_VERSION'] || config.version || null
-  const version = selectAkedataVersion(manifest, pinned)
-  console.log(`  [upstream] data.akedata.wiki ${version.id} (published ${version.publishedAt})`)
-
-  const versionRoot = join(cacheRoot, 'akedata', sanitizeVersionId(version.id))
-  const tables = await materializeTableCfg({
-    version,
-    destRoot: versionRoot,
-    mode: options.mode,
-    fetchText: options.fetchText,
-  })
-  console.log(
-    `  [upstream] TableCfg: ${tables.downloaded.length} downloaded, ${tables.skipped} cached`,
-  )
-
-  // An explicit --imagedb / config path wins over the cache: callers use it to
-  // test local attribute maps without cloning AKEData as well.
-  const explicitMaps = cliArgs['imagedb'] || cliArgs['i'] || config.imagedb
-  if (explicitMaps) {
-    const missing = MAPS_LOCALES.filter((locale) => !existsSync(join(explicitMaps, 'public', locale, 'maps.json')))
-    if (missing.length > 0) {
-      throw new Error(`--imagedb "${explicitMaps}" is missing maps.json for: ${missing.join(', ')}`)
-    }
-    const mapsHash = hashMaps(explicitMaps)
-    console.log(`  [upstream] AKEDatabase maps: local ${explicitMaps} (${mapsHash})`)
-    return {
-      paths: { akedata: versionRoot, imagedb: explicitMaps },
-      remote: { version: version.id, publishedAt: version.publishedAt, mapsHash },
-    }
-  }
-
-  // Pin the AKEDatabase revision once so the four locale files cannot come from
-  // different commits while main advances mid-download. maps.json is tiny, so
-  // it is always refetched to keep mapsHash honest.
-  const revision = resolveImageDbRevision()
-  const imageDb = await materializeImageDb({
-    destRoot: join(cacheRoot, 'akedatabase'),
-    revision,
-    skipExisting: false,
-    fetchText: options.fetchText,
-  })
-  console.log(
-    `  [upstream] AKEDatabase maps @${revision.slice(0, 7)}: ${imageDb.downloaded.length > 0 ? 'refreshed' : 'cached'} (${imageDb.mapsHash})`,
-  )
-
+  const probe = await probeRemoteUpstream(cliArgs, options)
+  await materializeRemoteTables(probe, options)
   return {
-    paths: { akedata: versionRoot, imagedb: imageDb.dir },
-    remote: { version: version.id, publishedAt: version.publishedAt, mapsHash: imageDb.mapsHash },
+    paths: { akedata: probe.versionRoot, imagedb: probe.imageDbDir },
+    remote: {
+      version: probe.version.id,
+      publishedAt: probe.version.publishedAt,
+      mapsHash: probe.mapsHash,
+    },
   }
 }
-

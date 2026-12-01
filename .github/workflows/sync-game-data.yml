@@ -1,7 +1,7 @@
 name: Sync Game Data
 on:
   schedule:
-    - cron: '0 0 * * 4,5'  # every Thursday and Friday at 00:00 UTC
+    - cron: '0 0 * * *'  # daily at 00:00 UTC (08:00 Asia/Shanghai)
   workflow_dispatch:      # manual trigger
     inputs:
       force_sync:
@@ -43,6 +43,15 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      # 版本闸门只花 manifest + maps 的钱；本地一致性校验仍要 TableCfg，所以给表
+      # 缓存一份 key 与已提交版本绑定的副本。只有 check 读它：sync 需要 14 语言
+      # 全量，而 cache 主键命中后不会覆盖，混用会让 sync 反复补下 locale 文件。
+      - name: Cache AKEData tables
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: scripts/.cache/akedata
+          key: akedata-tables-check-${{ runner.os }}-${{ hashFiles('scripts/.cache/upstream-versions.json') }}
 
       # The check phase probes the Skland wiki (not part of the data version) so a
       # new preview character/avatar triggers a sync without a manual dispatch.
@@ -198,5 +207,6 @@ jobs:
             - `src/generated/i18n/dungeons/`
             - `src/generated/i18n/stats/`
             - `src/generated/i18n/regions/`
+            - `src/generated/data/banner-pending.json`（新卡池的档期占位，卡面/文案仍人工）
             - `cep-assets` 子模块指针（`public/game-i18n` 游戏文案导出，内容已推送到 cmyyx/cep-assets）
             ${{ steps.sync.outputs.character_scrape_skipped == 'true' && format('⚠️ 头像未刷新：Skland 角色头像抓取被跳过（{0}），已有头像保留不变，需手动补刷。', steps.sync.outputs.character_scrape_reason) || '' }}

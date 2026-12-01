@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isLocalSource, resolveUpstreamSource, validatePaths } from './upstream'
+import { isLocalSource, probeRemoteUpstream, resolveUpstreamSource, usesLocalCheckout, validatePaths } from './upstream'
 import { hashMaps, MAPS_LOCALES } from './akedata-remote'
 
 function tempAkedata(withTableCfg: boolean): string {
@@ -106,6 +106,47 @@ describe('resolveUpstreamSource', () => {
         .rejects.toThrow(/Drop --local/)
     } finally {
       rmSync(empty, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('usesLocalCheckout', () => {
+  it('treats --local and an explicit --akedata path as local', () => {
+    expect(usesLocalCheckout({}, true)).toBe(true)
+    expect(usesLocalCheckout({ akedata: '/tmp/a' }, false)).toBe(true)
+  })
+})
+
+describe('probeRemoteUpstream', () => {
+  it('fetches manifest and maps only, never TableCfg', async () => {
+    const cacheRoot = mkdtempSync(join(tmpdir(), 'cep-probe-'))
+    try {
+      const manifest = JSON.stringify({
+        schemaVersion: 1,
+        latest: '1.6.4@11944529-13',
+        versions: [{
+          id: '1.6.4@11944529-13',
+          gameVersion: '1.6.4',
+          hotfixVersion: '11944529-13',
+          tableCfgPath: 'public/1.6.4/11944529-13/TableCfg',
+          publishedAt: '2026-11-21T19:33:07+08:00',
+        }],
+      })
+      const calls: string[] = []
+      const fetchText = (url: string) => {
+        calls.push(url)
+        return Promise.resolve(url.endsWith('/manifest.json') ? manifest : '{"ATTR_MAP":{}}')
+      }
+
+      const probe = await probeRemoteUpstream({}, { cacheRoot, fetchText, revision: 'a'.repeat(40) })
+
+      expect(probe.version.id).toBe('1.6.4@11944529-13')
+      expect(probe.versionRoot).toBe(join(cacheRoot, 'akedata', '1.6.4@11944529-13'))
+      expect(calls.some((url) => url.includes('/TableCfg/'))).toBe(false)
+      expect(calls.filter((url) => url.endsWith('/maps.json'))).toHaveLength(MAPS_LOCALES.length)
+      expect(probe.mapsHash).toMatch(/^maps-[0-9a-f]{12}$/)
+    } finally {
+      rmSync(cacheRoot, { recursive: true, force: true })
     }
   })
 })
