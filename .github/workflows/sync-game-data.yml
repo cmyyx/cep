@@ -207,5 +207,6 @@ jobs:
             - `src/generated/i18n/dungeons/`
             - `src/generated/i18n/stats/`
             - `src/generated/i18n/regions/`
+            - `src/generated/data/banner-pending.json`（新卡池的档期占位，卡面/文案仍人工）
             - `cep-assets` 子模块指针（`public/game-i18n` 游戏文案导出，内容已推送到 cmyyx/cep-assets）
             ${{ steps.sync.outputs.character_scrape_skipped == 'true' && format('⚠️ 头像未刷新：Skland 角色头像抓取被跳过（{0}），已有头像保留不变，需手动补刷。', steps.sync.outputs.character_scrape_reason) || '' }}

@@ -152,6 +152,15 @@ t(key)                                  // → "四号谷地" / "Valley IV"
 | `equips.ts` 的 `id` | `EquipTable.json` 的 key（如 `item_equip_t4_suit_atb01_body_01`） |
 | `dungeons.ts` 的 `id` | `DungeonTable.json` 的 key（如 `dung_wuling_01`） |
 
+## 卡池日历
+
+- `update-banner-file.ts`：按 `poolId` 关联**已有**条目，覆盖实际开池/关池时间、补 `isRerun`、核查标题与 UP 名单。不新增条目——条目带卡面与文案。
+- `banner-pending.ts`：上游有、`banner.ts` 还没覆盖的池（新角色池、复刻池），生成 `src/generated/data/banner-pending.json`，只有档期窗口；`banner.ts` 把它合并进 `bannerSchedule`，日历上立刻有这条，卡面/文案仍由人工补进 `banner.ts`。
+  - 版本号从时间档键或池 id 推（`time_rerun_1_5_2` → `1.5`，`special_1_7_1` → `1.7`）。客户端数据里没有「版本名」，所以只有短标签。
+  - 角色必须能解析到头像文件：`useBannerStore` 在 import 时会对 `bannerSchedule` 里每个名字取头像，缺映射直接抛错。缺头像的池跳过并打 warning。
+  - 客户端没有 `closeTime` 的池跳过（画不出条形）。
+  - 该步骤放在图片生成之后，新角色的头像可能本轮才落盘。
+
 ## 版本追踪
 
 版本快照记录在主仓库文件 `scripts/.cache/upstream-versions.json` 中（随主分支提交）：
