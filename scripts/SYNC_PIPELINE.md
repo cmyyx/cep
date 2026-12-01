@@ -7,7 +7,7 @@
 | 来源 | 用途 | 路径 |
 |------|------|------|
 | [data.akedata.wiki](https://data.akedata.wiki/manifest.json) | 全部 TableCfg 表 + 14 语言翻译 | `manifest.json` → `public/<游戏版本>/<热更>/TableCfg/` |
-| [AKEDatabase](https://github.com/NagiYume/AKEDatabase) | 属性映射 maps.json | `public/{CH,EN,JP,TC}/maps.json`（4 个 13KB 文件，raw 直取，不 clone） |
+| [AKEDatabase](https://github.com/NagiYume/AKEDatabase) | 属性映射 maps.json | `apps/web/public/public/{CH,EN,JP,TC}/maps.json`（4 个 13KB 文件，raw 直取，不 clone；2026-11-30 上游合并 Vue 3 站点时从 `public/` 移到这里） |
 
 数据源不再 clone 仓库：每次先读 `manifest.json` 的 `latest`，把需要的表下载到 `scripts/.cache/akedata/<版本 id>/`，同版本重复运行直接命中缓存。版本目录在服务端是不可变的，所以缓存可以一直复用。
 
@@ -152,6 +152,15 @@ t(key)                                  // → "四号谷地" / "Valley IV"
 | `equips.ts` 的 `id` | `EquipTable.json` 的 key（如 `item_equip_t4_suit_atb01_body_01`） |
 | `dungeons.ts` 的 `id` | `DungeonTable.json` 的 key（如 `dung_wuling_01`） |
 
+## 卡池日历
+
+- `update-banner-file.ts`：按 `poolId` 关联**已有**条目，覆盖实际开池/关池时间、补 `isRerun`、核查标题与 UP 名单。不新增条目——条目带卡面与文案。
+- `banner-pending.ts`：上游有、`banner.ts` 还没覆盖的池（新角色池、复刻池），生成 `src/generated/data/banner-pending.json`，只有档期窗口；`banner.ts` 把它合并进 `bannerSchedule`，日历上立刻有这条，卡面/文案仍由人工补进 `banner.ts`。
+  - 版本号从时间档键或池 id 推（`time_rerun_1_5_2` → `1.5`，`special_1_7_1` → `1.7`）。客户端数据里没有「版本名」，所以只有短标签。
+  - 角色必须能解析到头像文件：`useBannerStore` 在 import 时会对 `bannerSchedule` 里每个名字取头像，缺映射直接抛错。缺头像的池跳过并打 warning。
+  - 客户端没有 `closeTime` 的池跳过（画不出条形）。
+  - 该步骤放在图片生成之后，新角色的头像可能本轮才落盘。
+
 ## 版本追踪
 
 版本快照记录在主仓库文件 `scripts/.cache/upstream-versions.json` 中（随主分支提交）：
@@ -170,7 +179,7 @@ v1（`akedata` / `imagedb` 两个 SHA）仍能读取，但不会匹配任何新�
 
 ### 更新判定（四道闸门，全过才跳过）
 
-`pnpm sync:check` 只有在**版本 id 与 maps 哈希都相同**时才进入本地一致性校验，任一不同直接判定"有变更"：
+`pnpm sync:check` 先只读 manifest + 四个 maps（约 60KB）比对版本 id 与 maps 哈希；任一不同就判定"有变更"并**直接 exit 2，不再下载 46MB 的 TableCfg**。只有两者都相同时才会物化 TableCfg，再进入本地一致性校验：
 
 1. 选定版本的 id == `akedataVersion`：设置了 `AKEDATA_VERSION` 时为该版本，否则为 manifest 的 `latest`（比 id，不比 `updatedAt`：同版本重发会变时间戳）
 2. AKEDatabase 四个 maps.json 的内容哈希 == `imagedbMapsHash`（每次都会重下这 52KB，所以哈希是实时的）
@@ -213,12 +222,12 @@ warning —— 不让维基挂掉把数据同步整条卡死。
 
 `.github/workflows/sync-game-data.yml`：
 
-- **触发**：每周四、周五 00:00 UTC（cron `0 0 * * 4,5`）+ 手动 dispatch
-- **Check 阶段**：读 manifest 比较版本 id + maps 哈希，再跑本地一致性（含角色头像映射）+ Skland 目录探针（需要 chromium）
+- **触发**：每天 00:00 UTC（cron `0 0 * * *`，北京时间 08:00）+ 手动 dispatch
+- **Check 阶段**：先读 manifest + maps（约 60KB）过版本闸门——版本变了立刻 exit 2，一张表都不下；版本没变才物化 TableCfg（命中缓存时 0 下载），跑本地一致性（含角色头像映射）+ Skland 目录探针（需要 chromium）
 - **Sync 阶段**：有变更时运行 `sync:update --force`（update 不再自己判一次闸门），物化新版本的 TableCfg 后自动创建 PR 到**触发它的那个分支**
 - **手动强制**：dispatch 时勾选 `force_sync` → **整个 check job 被跳过**（不装 chromium、不比对版本），
   直接运行 `sync:update --force`（版本没动但头像/映射过期时的入口）
-- **不缓存表**：`actions/cache` 主键命中后不会覆盖，check 存的半套缓存会让 sync 反复补下 locale 文件，所以每次重下（check 几 MB，sync 约 100MB）
+- **只缓存 check 的 TableCfg**：key 与已提交的 `upstream-versions.json` 绑定，版本不变时命中缓存，版本升级后自然 miss 一次。sync job 不读这份缓存——它要 14 语言全量，而 cache 主键命中后不会覆盖，混用会让 sync 反复补下 locale 文件
 - **PR 分支命名**：`base = 触发分支`，head 分支 `auto/sync-game-data-<触发分支>`，
   因此不同分支的 sync 不会互相 force-push 掉对方的 PR
 

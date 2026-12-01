@@ -21,6 +21,13 @@ export const AKE_DATA_CDN = 'https://data.akedata.wiki'
 /** Attribute maps used by the Wiki (ATTR_MAP / ATTR_MAP_EN). */
 export const AKEDATABASE_RAW_BASE = 'https://raw.githubusercontent.com/NagiYume/AKEDatabase'
 
+/**
+ * Directory inside AKEDatabase that holds public/<locale>/maps.json.
+ * Moved from `public` to `apps/web/public/public` on 2026-11-30 when the Vue 3
+ * site was merged into main (commit 7dec6bec); the files themselves are unchanged.
+ */
+export const MAPS_UPSTREAM_DIR = 'apps/web/public/public'
+
 /** Locale directories that carry maps.json inside AKEDatabase. */
 export const MAPS_LOCALES = ['CH', 'EN', 'JP', 'TC'] as const
 
@@ -233,7 +240,7 @@ export function tableCfgUrl(baseUrl: string, version: AkedataVersion, fileName: 
 }
 
 export function mapsUrl(locale: string, revision = 'main'): string {
-  return `${AKEDATABASE_RAW_BASE}/${revision}/public/${locale}/maps.json`
+  return `${AKEDATABASE_RAW_BASE}/${revision}/${MAPS_UPSTREAM_DIR}/${locale}/maps.json`
 }
 
 /**
