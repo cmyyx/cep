@@ -204,6 +204,13 @@ SidebarProvider className="h-svh"              ← height: 100svh (确定值)
 - **`tsc --noEmit`、`eslint` 必须 0 错误 0 警告**，任何 warning 都视为必须修复的问题。
 - **`node scripts/check-i18n.mjs` 必须 0 个 P0 错误**（运行时缺失 key）。P1（语言间漂移）和 P2（死键）作为 CI warning 展示但不阻塞构建，应在 PR 中逐步清理。
 
+### 测试（vitest 5）
+
+- 异步断言必须 `await`：`expect(p).resolves` / `.rejects` 未 await 会直接判失败（v4 只是警告）。
+- `vi.mock` / `vi.hoisted` 只能写在模块顶层，写进 `describe` / `test` 回调会抛错；动态 mock 用 `vi.doMock`。
+- 每个用例前会清空所有 mock 的调用记录（`vitest.config.ts` 显式 `clearMocks: true`），不要跨用例依赖调用历史。
+- 报告产物写到 `.vitest/`（已 gitignore）。需要覆盖率时装 `@vitest/coverage-v8@5`；`vitest --ui` 的地址带 token。
+
 ## Output style
 
 The reader has ADHD. Shape every response so it can be acted on:
