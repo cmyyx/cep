@@ -69,6 +69,9 @@ sync-game-data.config.json
 docs/superpowers/
 artifacts
 
+# vitest 5 的报告/附件根目录（html / json / junit / blob）
+/.vitest/
+
 # playwright / 截图产物
 /.playwright-mcp/
 /*-desktop.png
