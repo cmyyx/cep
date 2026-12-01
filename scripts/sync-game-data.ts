@@ -1,5 +1,13 @@
 #!/usr/bin/env node
-import { isLocalSource, resolveUpstreamSource, validatePaths } from './lib/upstream'
+import {
+  isLocalSource,
+  materializeRemoteTables,
+  probeRemoteUpstream,
+  resolveUpstreamSource,
+  usesLocalCheckout,
+  validatePaths,
+} from './lib/upstream'
+import type { UpstreamSource } from './lib/upstream'
 import { generateWeaponI18n } from './lib/generate-weapons'
 import { generateWeaponStatsI18n } from './lib/generate-weapon-stats-i18n'
 import { generateEquipI18n } from './lib/generate-equips'
@@ -114,7 +122,32 @@ async function main() {
   // `--force` is an update-mode concept: in check mode the SHA gate *is* the answer.
   const force = forceFlag && mode === 'update'
   console.log(`\n[sync] mode=${mode} local=${local} iconsOnly=${iconsOnly} force=${force} sklandProbe=${sklandProbe}`)
-  const source = await resolveUpstreamSource(cliPaths, { local, mode })
+  // Remote runs gate on a cheap probe (manifest + maps, ~60KB) before any
+  // TableCfg download (~46MB). In check mode a changed version exits here, so
+  // CI never downloads tables it will not use.
+  let source: UpstreamSource
+  if (usesLocalCheckout(cliPaths, local)) {
+    source = await resolveUpstreamSource(cliPaths, { local, mode })
+  } else {
+    const probe = await probeRemoteUpstream(cliPaths)
+    const remote = {
+      version: probe.version.id,
+      publishedAt: probe.version.publishedAt,
+      mapsHash: probe.mapsHash,
+    }
+    if (!iconsOnly && !force) {
+      const versions = readUpstreamVersions()
+      if (!upstreamVersionsMatch(versions, remote)) {
+        console.log(`\n  Upstream data changed: ${versions.akedataVersion ?? '<none>'} → ${remote.version} — sync needed`)
+        if (mode === 'check') {
+          console.log('  Version gate decided changed — TableCfg download skipped.')
+          process.exit(2)
+        }
+      }
+    }
+    await materializeRemoteTables(probe, { mode })
+    source = { paths: { akedata: probe.versionRoot, imagedb: probe.imageDbDir }, remote }
+  }
   const paths = source.paths
   // 显式 checkout（--akedata / 配置路径）没有 manifest 版本，和 --local 一样
   // 必须跳过版本闸门，否则会误判 Up to date 并在重新生成前退出。
@@ -135,9 +168,6 @@ async function main() {
     const versionChanged = source.remote
       ? !upstreamVersionsMatch(versions, { version: source.remote.version, mapsHash: source.remote.mapsHash })
       : false
-    if (versionChanged) {
-      console.log(`\n  Upstream data changed: ${versions.akedataVersion ?? '<none>'} → ${source.remote?.version ?? '<unknown>'} — sync needed`)
-    }
     if (!versionChanged) {
       // A matching data version is not sufficient: project data can still be
       // stale or manually corrupted. Validate both data and generated images
