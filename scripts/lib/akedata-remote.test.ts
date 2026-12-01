@@ -90,8 +90,12 @@ describe('urls', () => {
       .toBe('https://data.akedata.wiki/public/1.6.4/11944529-13/TableCfg/WeaponBasicTable.json')
   })
 
-  it('points maps at the public AKEDatabase raw files', () => {
-    expect(mapsUrl('CH')).toContain('/NagiYume/AKEDatabase/main/public/CH/maps.json')
+  it('points maps at the AKEDatabase apps/web/public/public tree', () => {
+    expect(mapsUrl('CH')).toBe('https://raw.githubusercontent.com/NagiYume/AKEDatabase/main/apps/web/public/public/CH/maps.json')
+  })
+
+  it('pins the revision when one is given', () => {
+    expect(mapsUrl('JP', 'abc123')).toBe('https://raw.githubusercontent.com/NagiYume/AKEDatabase/abc123/apps/web/public/public/JP/maps.json')
   })
 
   it('sanitizes version ids for directory names', () => {
