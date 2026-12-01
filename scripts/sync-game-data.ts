@@ -1,5 +1,13 @@
 #!/usr/bin/env node
-import { isLocalSource, resolveUpstreamSource, validatePaths } from './lib/upstream'
+import {
+  isLocalSource,
+  materializeRemoteTables,
+  probeRemoteUpstream,
+  resolveUpstreamSource,
+  usesLocalCheckout,
+  validatePaths,
+} from './lib/upstream'
+import type { UpstreamSource } from './lib/upstream'
 import { generateWeaponI18n } from './lib/generate-weapons'
 import { generateWeaponStatsI18n } from './lib/generate-weapon-stats-i18n'
 import { generateEquipI18n } from './lib/generate-equips'
@@ -23,6 +31,8 @@ import { downloadCharacterAvatars, probeSklandPreviewDrift } from './lib/downloa
 import type { WikiAssets } from './lib/wiki-assets'
 import { readUpstreamVersions, upstreamVersionsMatch, writeUpstreamVersions } from './lib/git-helpers'
 import { buildWeaponNameMap } from './lib/weapon-name-map'
+import { buildPendingSchedule } from './lib/banner-pending'
+import { createCharacterAvatarResolver } from '../src/lib/character-avatar-resolve'
 import { existsSync, readFileSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -114,7 +124,32 @@ async function main() {
   // `--force` is an update-mode concept: in check mode the SHA gate *is* the answer.
   const force = forceFlag && mode === 'update'
   console.log(`\n[sync] mode=${mode} local=${local} iconsOnly=${iconsOnly} force=${force} sklandProbe=${sklandProbe}`)
-  const source = await resolveUpstreamSource(cliPaths, { local, mode })
+  // Remote runs gate on a cheap probe (manifest + maps, ~60KB) before any
+  // TableCfg download (~46MB). In check mode a changed version exits here, so
+  // CI never downloads tables it will not use.
+  let source: UpstreamSource
+  if (usesLocalCheckout(cliPaths, local)) {
+    source = await resolveUpstreamSource(cliPaths, { local, mode })
+  } else {
+    const probe = await probeRemoteUpstream(cliPaths)
+    const remote = {
+      version: probe.version.id,
+      publishedAt: probe.version.publishedAt,
+      mapsHash: probe.mapsHash,
+    }
+    if (!iconsOnly && !force) {
+      const versions = readUpstreamVersions()
+      if (!upstreamVersionsMatch(versions, remote)) {
+        console.log(`\n  Upstream data changed: ${versions.akedataVersion ?? '<none>'} → ${remote.version} — sync needed`)
+        if (mode === 'check') {
+          console.log('  Version gate decided changed — TableCfg download skipped.')
+          process.exit(2)
+        }
+      }
+    }
+    await materializeRemoteTables(probe, { mode })
+    source = { paths: { akedata: probe.versionRoot, imagedb: probe.imageDbDir }, remote }
+  }
   const paths = source.paths
   // 显式 checkout（--akedata / 配置路径）没有 manifest 版本，和 --local 一样
   // 必须跳过版本闸门，否则会误判 Up to date 并在重新生成前退出。
@@ -135,9 +170,6 @@ async function main() {
     const versionChanged = source.remote
       ? !upstreamVersionsMatch(versions, { version: source.remote.version, mapsHash: source.remote.mapsHash })
       : false
-    if (versionChanged) {
-      console.log(`\n  Upstream data changed: ${versions.akedataVersion ?? '<none>'} → ${source.remote?.version ?? '<unknown>'} — sync needed`)
-    }
     if (!versionChanged) {
       // A matching data version is not sufficient: project data can still be
       // stale or manually corrupted. Validate both data and generated images
@@ -390,25 +422,6 @@ async function main() {
 
   // Foresight weapons 已在上方 Weapons 步骤之前处理 (迁移正式 id + i18n), 此处不再重复。
 
-  // Gacha pools: 客户端 UP 名单 + 实际时间档 (entry[0]), 直接写进 src/data/banner.ts
-  // (与武器/装备同样的做法: 数据只有一个落点, 没有并行的生成文件在运行时合并)
-  if (mode === 'update') {
-    console.log('\n-- Gacha pools -> banner.ts --')
-    const pools = loadGachaPoolData(paths.akedata)
-    // 客户端角色 id -> 简中名: 必须在 Wiki data 步骤跑完之后读 (那是它被重新生成的时刻),
-    // 否则拿到的可能是旧文件, 新角色的 UP 名单就匹配不上。
-    let characterNameById: Record<string, string> = {}
-    try {
-      characterNameById = JSON.parse(readFileSync(join(generatedRoot, 'characters', 'zh-CN.json'), 'utf-8')) as Record<string, string>
-    } catch {
-      console.warn('  ⚠ 角色名映射缺失, 卡池按 UP 角色匹配会退化')
-    }
-    const bannerUpdate = updateBannerFile(join(projectRoot, 'src', 'data', 'banner.ts'), pools.pools, characterNameById, true)
-    const changed = bannerUpdate.updated.reduce((sum, entry) => sum + entry.changes.length, 0)
-    console.log(`  ${pools.pools.length} 个卡池, banner.ts ${bannerUpdate.updated.length} 个条目按上游更新 (${changed} 处)`)
-    for (const issue of bannerUpdate.issues) console.warn(`  ⚠ ${issue}`)
-  }
-
   // Generate stat i18n — gemStats (weapons/dungeons) + equipStats (equipment)
   if (mode === 'update') {
     console.log('\n-- Stat i18n --')
@@ -531,6 +544,51 @@ async function main() {
     process.exit(1)
   } else {
     console.log(`  All images present`)
+  }
+
+  // Gacha pools: 客户端 UP 名单 + 实际时间档 (entry[0]) 直接写进 src/data/banner.ts。
+  // 放在图片生成之后: pending 档期要求角色头像已落盘, 否则 bannerSchedule 会抛错。
+  if (mode === 'update') {
+    console.log('\n-- Gacha pools -> banner.ts --')
+    const pools = loadGachaPoolData(paths.akedata)
+    // 客户端角色 id -> 简中名: 必须在 Wiki data 步骤跑完之后读 (那是它被重新生成的时刻),
+    // 否则拿到的可能是旧文件, 新角色的 UP 名单就匹配不上。
+    let characterNameById: Record<string, string> = {}
+    try {
+      characterNameById = JSON.parse(readFileSync(join(generatedRoot, 'characters', 'zh-CN.json'), 'utf-8')) as Record<string, string>
+    } catch {
+      console.warn('  ⚠ 角色名映射缺失, 卡池按 UP 角色匹配会退化')
+    }
+    const bannerTsPath = join(projectRoot, 'src', 'data', 'banner.ts')
+    const bannerUpdate = updateBannerFile(bannerTsPath, pools.pools, characterNameById, true)
+    const changed = bannerUpdate.updated.reduce((sum, entry) => sum + entry.changes.length, 0)
+    console.log(`  ${pools.pools.length} 个卡池, banner.ts ${bannerUpdate.updated.length} 个条目按上游更新 (${changed} 处)`)
+    for (const issue of bannerUpdate.issues) console.warn(`  ⚠ ${issue}`)
+
+    // 上游有、banner.ts 还没有的池: 补一份只有档期的 pending, 日历能看到; 卡面/文案等人补。
+    const previewAvatarsPath = join(projectRoot, 'src', 'generated', 'data', 'wiki', 'preview-character-avatars.json')
+    const avatarResolver = createCharacterAvatarResolver({
+      characterNames: characterNameById,
+      previewAvatars: existsSync(previewAvatarsPath)
+        ? JSON.parse(readFileSync(previewAvatarsPath, 'utf-8')) as Record<string, string>
+        : {},
+    })
+    const pendingResult = buildPendingSchedule({
+      bannerContent: readFileSync(bannerTsPath, 'utf-8'),
+      pools: pools.pools,
+      nameByCharacterId: characterNameById,
+      hasAvatar: (name) => {
+        const assetId = avatarResolver.resolve(name)
+        return Boolean(assetId && existsSync(join(projectRoot, 'public', 'images', 'characters', `${assetId}.avif`)))
+      },
+    })
+    const pendingPath = join(projectRoot, 'src', 'generated', 'data', 'banner-pending.json')
+    const serialized = JSON.stringify(pendingResult.pending, null, 2) + '\n'
+    const pendingChanged = !existsSync(pendingPath) || readFileSync(pendingPath, 'utf-8') !== serialized
+    if (pendingChanged) writeFileSync(pendingPath, serialized, 'utf-8')
+    const pendingWindows = Object.values(pendingResult.pending).reduce((sum, entry) => sum + entry.windows.length, 0)
+    console.log(`  pending 档期: ${Object.keys(pendingResult.pending).length} 个角色 / ${pendingWindows} 条窗口${pendingChanged ? ' (已更新)' : ' (无变化)'}`)
+    for (const entry of pendingResult.skipped) console.warn(`  ⚠ ${entry}`)
   }
 
   // A banner name without an avatar mapping makes useBannerStore throw on import,

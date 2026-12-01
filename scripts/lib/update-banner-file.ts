@@ -36,7 +36,7 @@ const POOL_EXCEPTIONS: Record<string, { keepHandWrittenSchedule?: string }> = {
 /** 标题形如 「池名」特许寻访 / 「池名」重构寻访 —— 池名以客户端为准, 后缀保留。 */
 const TITLE_NAME = /^(\s*title: ')「[^」]*」(.*)('.*)$/
 
-interface EntryBlock {
+export interface EntryBlock {
   /** 在 lines 里的起止下标 (含) */
   from: number
   to: number
@@ -46,6 +46,8 @@ interface EntryBlock {
   periodEnd: string
   poolId: string | null
   featuredNames: string[]
+  /** featured 里出现过的 `period`（只有主 UP 窗口才有） */
+  featuredPeriods: number[]
   hidden: boolean
 }
 
@@ -53,14 +55,14 @@ const ENTRY_START = /^ {2}\{$/
 const ENTRY_END = /^ {2}\},$/
 
 /** 拆出 `bannerEntries` 里的条目块 (按缩进识别, 不依赖完整解析 TS)。 */
-function parseEntries(lines: string[]): EntryBlock[] {
+export function parseEntries(lines: string[]): EntryBlock[] {
   const blocks: EntryBlock[] = []
   let current: EntryBlock | null = null
   let inFeatured = false
   lines.forEach((line, index) => {
     if (!current) {
       if (ENTRY_START.test(line)) {
-        current = { from: index, to: index, id: '', title: '', periodStart: '', periodEnd: '', poolId: null, featuredNames: [], hidden: false }
+        current = { from: index, to: index, id: '', title: '', periodStart: '', periodEnd: '', poolId: null, featuredNames: [], featuredPeriods: [], hidden: false }
       }
       return
     }
@@ -87,6 +89,7 @@ function parseEntries(lines: string[]): EntryBlock[] {
     if (text.startsWith('featured:')) inFeatured = true
     if (inFeatured) {
       for (const match of line.matchAll(/name: '([^']+)'/g)) current.featuredNames.push(match[1])
+      for (const match of line.matchAll(/period: (\d+)/g)) current.featuredPeriods.push(Number(match[1]))
       if (text.includes(']')) inFeatured = false
     }
   })
@@ -104,7 +107,7 @@ function sameDay(left: string, right: string): boolean {
  *   3. UP 角色名 + 同日开池 (首次关联的兜底)
  * 候选必须唯一, 多于一个就交给人确认 (返回 null 由调用方报 issue)。
  */
-function findEntry(blocks: EntryBlock[], pool: GachaPool, upNames: string[]): EntryBlock | null {
+export function findEntry(blocks: EntryBlock[], pool: GachaPool, upNames: string[]): EntryBlock | null {
   const byPoolId = blocks.filter((block) => block.poolId === pool.poolId)
   if (byPoolId.length === 1) return byPoolId[0]
   if (byPoolId.length > 1) return null

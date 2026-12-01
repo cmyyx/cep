@@ -1,4 +1,5 @@
 import { buildBannerSchedule } from '@/lib/banner-schedule'
+import autoPending from '@/generated/data/banner-pending.json'
 import type { BannerSchedule, BannerWindow } from '@/types/banner'
 
 export interface BannerEntry {
@@ -252,10 +253,48 @@ export const bannerEntries: BannerEntry[] = [
 ]
 
 /**
- * 每角色的 UP 窗口 (只读 bannerEntries)。
- *
- * 时间/UP 名单/复刻标记在**同步时**已由 `scripts/lib/update-banner-file.ts` 按客户端数据
- * 就地写进上面的条目 (公告口径差几小时属预期差, 同步日志会逐条列出改了什么);
- * 客户端还没下发的未来档期保留手写值。运行时不合并第二份数据。
+ * 同步生成的只有档期的卡池（`scripts/lib/banner-pending.ts` 写入）：上游新池还没有
+ * 卡面/文案时，先让日历出现档期，卡片等人补。同名角色的窗口叠加，不覆盖手写值。
  */
-export const bannerSchedule: BannerSchedule = buildBannerSchedule(bannerEntries, PENDING_SCHEDULE)
+const AUTO_PENDING = autoPending as unknown as BannerSchedule
+
+/** 角色 + 开池日，用来判断某条窗口是不是已经被条目覆盖。 */
+function windowKey(name: string, start: string): string {
+  return name + '@' + start.slice(0, 10)
+}
+
+/**
+ * 把 pending 窗口合进 schedule。
+ *
+ * 已经被条目的 featured 覆盖的窗口直接丢掉：人工补了卡面之后 pending 文件还没
+ * 重新生成时（要等下一次同步），日历不会出现同一条档期画两遍。
+ */
+export function mergePendingSchedule(
+  entries: BannerEntry[],
+  pending: BannerSchedule,
+): BannerSchedule {
+  const covered = new Set<string>()
+  for (const entry of entries) {
+    for (const featured of entry.featured) covered.add(windowKey(featured.name, entry.periodStart))
+  }
+  const merged: BannerSchedule = { ...PENDING_SCHEDULE }
+  for (const [name, entry] of Object.entries(pending)) {
+    const windows = entry.windows.filter((window) => !covered.has(windowKey(name, window.start)))
+    if (windows.length === 0) continue
+    merged[name] = { windows: [...(merged[name]?.windows ?? []), ...windows] }
+  }
+  return merged
+}
+
+/**
+ * 每角色的 UP 窗口。
+ *
+ * 时间/UP 名单/复刻标记在**同步时**由 `scripts/lib/update-banner-file.ts` 按客户端数据
+ * 就地写进上面的条目（公告口径差几小时属预期差，同步日志会逐条列出改了什么）；
+ * 客户端已下发但还没有条目的卡池由 `banner-pending.json` 补一条纯档期窗口；
+ * 客户端还没下发的未来档期保留手写值。
+ */
+export const bannerSchedule: BannerSchedule = buildBannerSchedule(
+  bannerEntries,
+  mergePendingSchedule(bannerEntries, AUTO_PENDING),
+)
