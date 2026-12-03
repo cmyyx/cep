@@ -29,6 +29,7 @@ function seedTwoAccounts() {
         essenceStatus: { wpn_claym_0017: true },
         weaponNotes: { wpn_claym_0017: 'note-a' },
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
       {
         id: 'acc_b',
@@ -37,6 +38,7 @@ function seedTwoAccounts() {
         essenceStatus: {},
         weaponNotes: {},
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
     ],
     activeAccountId: 'acc_a',
@@ -284,8 +286,8 @@ describe('importModule: essence-settings', () => {
   it('keeps per-account weapon selections across a rehydrate', async () => {
     useEssenceSettingsStore.setState({
       accounts: [
-        { id: 'acc_a', name: 'A', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: ['wpn_claym_0017'] },
-        { id: 'acc_b', name: 'B', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: ['wpn_lance_0010'] },
+        { id: 'acc_a', name: 'A', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: ['wpn_claym_0017'], weaponCollapseOverrides: {} },
+        { id: 'acc_b', name: 'B', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: ['wpn_lance_0010'], weaponCollapseOverrides: {} },
       ],
       activeAccountId: 'acc_a',
     })

@@ -77,6 +77,8 @@ export type ApiErrorCode =
   | 'weapon_ownership_limit_exceeded'
   | 'essence_status_limit_exceeded'
   | 'weapon_notes_limit_exceeded'
+  | 'invalid_weapon_collapse_overrides'
+  | 'weapon_collapse_overrides_limit_exceeded'
   | 'invalid_custom_weapons'
   | 'custom_weapons_not_allowed'
   | 'custom_weapons_limit_exceeded'

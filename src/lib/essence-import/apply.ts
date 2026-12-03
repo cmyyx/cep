@@ -76,6 +76,7 @@ export function listFileAccounts(data: unknown): FileAccountSummary[] {
       if (isRecord(account[field])) markCount += Object.keys(account[field] as object).length
     }
     if (Array.isArray(account.selectedWeaponIds)) markCount += account.selectedWeaponIds.length
+    if (isRecord(account.weaponCollapseOverrides)) markCount += Object.keys(account.weaponCollapseOverrides).length
     return {
       id: key,
       name: typeof account.name === 'string' ? account.name : '',
@@ -105,6 +106,7 @@ function readFileMarks(data: Record<string, unknown>, sourceAccountId?: string):
       essenceStatus: raw.essenceStatus ?? {},
       weaponNotes: raw.weaponNotes ?? {},
       ...(Array.isArray(raw.selectedWeaponIds) ? { selectedWeaponIds: raw.selectedWeaponIds } : {}),
+      ...(isRecord(raw.weaponCollapseOverrides) ? { weaponCollapseOverrides: raw.weaponCollapseOverrides } : {}),
     }
   }
   return {
@@ -112,6 +114,7 @@ function readFileMarks(data: Record<string, unknown>, sourceAccountId?: string):
     essenceStatus: data.essenceStatus ?? {},
     weaponNotes: data.weaponNotes ?? {},
     ...(Array.isArray(data.selectedWeaponIds) ? { selectedWeaponIds: data.selectedWeaponIds } : {}),
+    ...(isRecord(data.weaponCollapseOverrides) ? { weaponCollapseOverrides: data.weaponCollapseOverrides } : {}),
   }
 }
 
@@ -172,8 +175,13 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
   const mode = options.mode ?? (accounts.length > 0 ? 'restore' : 'active')
 
   if (mode === 'restore' && accounts.length > 0) {
-    store.restoreAccounts(accounts, data.activeAccountId)
-    useEssenceSettingsStore.setState(readGlobalPreferences(data))
+    // Global custom weapons define which custom-* overrides are valid. Read the
+    // file's set first and hand it to restoreAccounts instead of relying on the
+    // old store value, otherwise a newly-added custom weapon's override is lost.
+    const preferences = readGlobalPreferences(data)
+    const activeCustomIds = new Set(preferences.customWeapons.map((weapon) => weapon.id))
+    store.restoreAccounts(accounts, data.activeAccountId, activeCustomIds)
+    useEssenceSettingsStore.setState(preferences)
     return
   }
 

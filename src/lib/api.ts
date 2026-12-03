@@ -497,6 +497,8 @@ export function getErrorI18nKey(code: string): string {
     weapon_ownership_limit_exceeded: 'account.weaponOwnershipLimit',
     essence_status_limit_exceeded: 'account.essenceStatusLimit',
     weapon_notes_limit_exceeded: 'account.weaponNotesLimit',
+    invalid_weapon_collapse_overrides: 'account.invalidWeaponCollapseOverrides',
+    weapon_collapse_overrides_limit_exceeded: 'account.weaponCollapseOverridesLimit',
     invalid_custom_weapons: 'account.invalidCustomWeapons',
     custom_weapons_not_allowed: 'account.customWeaponsNotAllowed',
     custom_weapons_limit_exceeded: 'account.customWeaponsLimit',

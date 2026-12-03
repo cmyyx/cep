@@ -13,6 +13,7 @@ function account(id: string, selectedWeaponIds: string[] = []): EssenceAccount {
     essenceStatus: {},
     weaponNotes: {},
     selectedWeaponIds,
+    weaponCollapseOverrides: {},
   }
 }
 

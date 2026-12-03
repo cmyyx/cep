@@ -49,10 +49,57 @@ function resolveCloudWeaponIds(raw: Record<string, unknown>): void {
     const es = raw.essenceSettings as Record<string, unknown> | undefined
     if (es) {
       // Protocol v3: marks live inside accounts[]; custom weapons stay global.
-      if (Array.isArray(es.accounts)) es.accounts = sanitizeCloudAccounts(es.accounts)
+      // Resolve custom weapons first so account fold overrides for new custom
+      // weapons are not dropped by the account sanitizer.
       if (Array.isArray(es.customWeapons)) es.customWeapons = sanitizeCustomWeapons(es.customWeapons)
+      const currentRaw = localStorage.getItem('essence-settings')
+      let currentCustomWeapons: unknown = es.customWeapons
+      if (!Array.isArray(es.customWeapons) && currentRaw) {
+        try {
+          const current = JSON.parse(currentRaw)
+          const state = current?.state ?? current
+          currentCustomWeapons = state?.customWeapons
+        } catch { /* ignore */ }
+      }
+      const activeCustomIds = new Set(
+        sanitizeCustomWeapons(currentCustomWeapons).map((weapon) => weapon.id),
+      )
+      if (Array.isArray(es.accounts)) es.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
     }
   } catch { /* best-effort */ }
+}
+
+/**
+ * Apply a cloud essence-settings block to the persisted store envelope.
+ *
+ * Custom weapons are global definitions and must be written before accounts:
+ * an account may carry a fold override for a custom weapon that is new in this
+ * same payload. Every caller used to open-code this block, which is how fields
+ * went missing from manual up/downloads; keep the field list in one place.
+ */
+function applyCloudEssenceSettingsToLocalStorage(es: Record<string, unknown>): void {
+  const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
+  const state = current?.state ?? current
+  const incomingCustomWeapons = Array.isArray(es.customWeapons)
+    ? sanitizeCustomWeapons(es.customWeapons)
+    : sanitizeCustomWeapons(state.customWeapons)
+  const activeCustomIds = new Set(incomingCustomWeapons.map((weapon) => weapon.id))
+  if (Array.isArray(es.customWeapons)) state.customWeapons = incomingCustomWeapons
+  if (Array.isArray(es.accounts)) state.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
+  Object.assign(state, normalizeEssenceSettingsFlags(es.flags))
+  if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
+  if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
+  if (Array.isArray(es.hiddenAcquisitionCategoriesList)) {
+    state.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter(
+      (id): id is string => typeof id === 'string',
+    )
+  }
+  if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) {
+    state.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter(
+      (id): id is string => typeof id === 'string',
+    )
+  }
+  localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
 }
 
 /** Module-level cache for collectLocalData to avoid redundant
@@ -107,6 +154,7 @@ function buildSyncRows(local: Record<string, unknown>, cloud: Record<string, unk
     { k: 'syncEssenceStatus', label: 'account.syncEssenceStatus', l: sumAccountMarks(ls, 'essenceStatus'), c: sumAccountMarks(cs, 'essenceStatus') },
     { k: 'syncCustomWeapons', label: 'account.syncCustomWeapons', l: Array.isArray(ls.customWeapons) ? ls.customWeapons.length : 0, c: cs && Array.isArray(cs.customWeapons) ? cs.customWeapons.length : 0 },
     { k: 'syncWeaponNotes', label: 'account.syncWeaponNotes', l: sumAccountMarks(ls, 'weaponNotes'), c: sumAccountMarks(cs, 'weaponNotes') },
+    { k: 'syncWeaponFoldOverrides', label: 'account.syncWeaponFoldOverrides', l: sumAccountMarks(ls, 'weaponCollapseOverrides'), c: sumAccountMarks(cs, 'weaponCollapseOverrides') },
   ]
 }
 
@@ -119,7 +167,7 @@ function collectLocalData(): Record<string, unknown> {
   }
   const data: Record<string, unknown> = {}
   try { const r = localStorage.getItem('matrix-session'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; const ids = (Array.isArray(s.selectedWeaponIds) ? s.selectedWeaponIds : []).filter((v: unknown): v is string => typeof v === 'string'); data.essencePlanner = { selectedWeaponIds: ids.map(resolveWeaponId), dungeonS1Selections: resolveS1Selections((s.dungeonS1Selections ?? {}) as Record<string, string[]>) } } } catch {}
-  try { const r = localStorage.getItem('essence-settings'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; const rawAccounts = Array.isArray(s.accounts) && s.accounts.length > 0 ? s.accounts : [{ id: 'acc_legacy', name: '账号 1', weaponOwnership: s.weaponOwnership ?? {}, essenceStatus: s.essenceStatus ?? {}, weaponNotes: s.weaponNotes ?? {} }]; data.essenceSettings = { accounts: sanitizeCloudAccounts(rawAccounts), customWeapons: s.customWeapons ?? [], flags: normalizeEssenceSettingsFlags(s), regionFirst: s.regionFirst??null, regionSecond: s.regionSecond??null } } } catch {}
+  try { const r = localStorage.getItem('essence-settings'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; const rawAccounts = Array.isArray(s.accounts) && s.accounts.length > 0 ? s.accounts : [{ id: 'acc_legacy', name: '账号 1', weaponOwnership: s.weaponOwnership ?? {}, essenceStatus: s.essenceStatus ?? {}, weaponNotes: s.weaponNotes ?? {} }]; const customWeapons = sanitizeCustomWeapons(s.customWeapons); const activeCustomIds = new Set(customWeapons.map((weapon) => weapon.id)); data.essenceSettings = { accounts: sanitizeCloudAccounts(rawAccounts, activeCustomIds), customWeapons, flags: normalizeEssenceSettingsFlags(s), regionFirst: s.regionFirst??null, regionSecond: s.regionSecond??null, hiddenAcquisitionCategoriesList: Array.isArray(s.hiddenAcquisitionCategoriesList) ? s.hiddenAcquisitionCategoriesList : [], hiddenAcquisitionCategoriesPlans: Array.isArray(s.hiddenAcquisitionCategoriesPlans) ? s.hiddenAcquisitionCategoriesPlans : [] } } } catch {}
   try { const r = localStorage.getItem('refinement-session'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; data.refinementPlanner = { selectedEquipId: s.selectedEquipId ?? null } } } catch {}
   _cachedLocalData = { data, ts: Date.now() }
   return data
@@ -241,7 +289,7 @@ export default function AccountPage() {
             setSkipNextPush(true)
             const r = raw
             try { const ep = r.essencePlanner as Record<string, unknown> | undefined; if (ep) { const current = JSON.parse(localStorage.getItem('matrix-session') || '{}'); const s = current?.state ?? current; if (Array.isArray(ep.selectedWeaponIds)) s.selectedWeaponIds = ep.selectedWeaponIds; if (ep.dungeonS1Selections) s.dungeonS1Selections = ep.dungeonS1Selections; localStorage.setItem('matrix-session', JSON.stringify({ ...current, state: s })) } } catch {}
-            try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) { const current = JSON.parse(localStorage.getItem('essence-settings') || '{}'); const s = current?.state ?? current; if (Array.isArray(es.accounts)) s.accounts = es.accounts; if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons; Object.assign(s, normalizeEssenceSettingsFlags(es.flags)); if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst; if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond; localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s })) } } catch {}
+            try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) applyCloudEssenceSettingsToLocalStorage(es) } catch {}
             try { const rp = r.refinementPlanner as Record<string, unknown> | undefined; if (rp) { const current = JSON.parse(localStorage.getItem('refinement-session') || '{}'); const s = current?.state ?? current; if (rp.selectedEquipId !== undefined) s.selectedEquipId = rp.selectedEquipId; localStorage.setItem('refinement-session', JSON.stringify({ ...current, state: s })) } } catch {}
             syncStoresFromCloudPayload(r)
             setSkipNextPush(false)
@@ -258,7 +306,7 @@ export default function AccountPage() {
             setSkipNextPush(true)
             const r = raw
             try { const ep = r.essencePlanner as Record<string, unknown> | undefined; if (ep) { const current = JSON.parse(localStorage.getItem('matrix-session') || '{}'); const s = current?.state ?? current; if (Array.isArray(ep.selectedWeaponIds)) s.selectedWeaponIds = ep.selectedWeaponIds; if (ep.dungeonS1Selections) s.dungeonS1Selections = ep.dungeonS1Selections; localStorage.setItem('matrix-session', JSON.stringify({ ...current, state: s })) } } catch {}
-            try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) { const current = JSON.parse(localStorage.getItem('essence-settings') || '{}'); const s = current?.state ?? current; if (Array.isArray(es.accounts)) s.accounts = es.accounts; if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons; Object.assign(s, normalizeEssenceSettingsFlags(es.flags)); if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst; if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond; localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s })) } } catch {}
+            try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) applyCloudEssenceSettingsToLocalStorage(es) } catch {}
             try { const rp = r.refinementPlanner as Record<string, unknown> | undefined; if (rp) { const current = JSON.parse(localStorage.getItem('refinement-session') || '{}'); const s = current?.state ?? current; if (rp.selectedEquipId !== undefined) s.selectedEquipId = rp.selectedEquipId; localStorage.setItem('refinement-session', JSON.stringify({ ...current, state: s })) } } catch {}
             syncStoresFromCloudPayload(r)
             setSkipNextPush(false)
@@ -297,16 +345,7 @@ export default function AccountPage() {
                 } catch {}
                 try {
                   const es = r.essenceSettings as Record<string, unknown> | undefined
-                  if (es) {
-                    const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-                    const s = current?.state ?? current
-                    if (Array.isArray(es.accounts)) s.accounts = es.accounts
-                    if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons
-                    Object.assign(s, normalizeEssenceSettingsFlags(es.flags))
-                    if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst
-                    if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond
-                    localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s }))
-                  }
+                  if (es) applyCloudEssenceSettingsToLocalStorage(es)
                 } catch {}
                 try {
                   const rp = r.refinementPlanner as Record<string, unknown> | undefined
@@ -370,16 +409,7 @@ export default function AccountPage() {
           } catch {}
           try {
             const es = r.essenceSettings as Record<string, unknown> | undefined
-            if (es) {
-              const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-              const s = current?.state ?? current
-              if (Array.isArray(es.accounts)) s.accounts = es.accounts
-              if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons
-              Object.assign(s, normalizeEssenceSettingsFlags(es.flags))
-              if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst
-              if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond
-              localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s }))
-            }
+            if (es) applyCloudEssenceSettingsToLocalStorage(es)
           } catch {}
           try {
             const rp = r.refinementPlanner as Record<string, unknown> | undefined
@@ -446,16 +476,7 @@ export default function AccountPage() {
     } catch {}
     try {
       const es = cloudRaw.essenceSettings as Record<string, unknown> | undefined
-      if (es) {
-        const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-        const state = current?.state ?? current
-        if (Array.isArray(es.accounts)) state.accounts = es.accounts
-        if (Array.isArray(es.customWeapons)) state.customWeapons = es.customWeapons
-        Object.assign(state, normalizeEssenceSettingsFlags(es.flags))
-        if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
-        if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
-        localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
-      }
+      if (es) applyCloudEssenceSettingsToLocalStorage(es)
     } catch {}
     try {
       const rp = cloudRaw.refinementPlanner as Record<string, unknown> | undefined
@@ -477,7 +498,7 @@ export default function AccountPage() {
       const localRows = buildSummaryRows(localData)
       const cloudRows = cloudRaw
         ? buildSummaryRows(cloudRaw)
-        : { weapons: '0', equip: '', accounts: '0', ownership: '0', essence: '0', customWeapons: '0', weaponNotes: '0' }
+        : { weapons: '0', equip: '', accounts: '0', ownership: '0', essence: '0', customWeapons: '0', weaponNotes: '0', foldOverrides: '0' }
       const settingsDiff = cloudRaw ? buildSettingsDiff(localData, cloudRaw) : []
 
       setSyncStatus('success')
@@ -654,7 +675,7 @@ export default function AccountPage() {
         setSkipNextPush(true)
         const r = cloudRaw
         try { const ep = r.essencePlanner as Record<string, unknown> | undefined; if (ep) { const current = JSON.parse(localStorage.getItem('matrix-session') || '{}'); const s = current?.state ?? current; if (Array.isArray(ep.selectedWeaponIds)) s.selectedWeaponIds = ep.selectedWeaponIds; if (ep.dungeonS1Selections) s.dungeonS1Selections = ep.dungeonS1Selections; localStorage.setItem('matrix-session', JSON.stringify({ ...current, state: s })) } } catch {}
-        try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) { const current = JSON.parse(localStorage.getItem('essence-settings') || '{}'); const s = current?.state ?? current; if (Array.isArray(es.accounts)) s.accounts = es.accounts; if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons; Object.assign(s, normalizeEssenceSettingsFlags(es.flags)); if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst; if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond; localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s })) } } catch {}
+        try { const es = r.essenceSettings as Record<string, unknown> | undefined; if (es) applyCloudEssenceSettingsToLocalStorage(es) } catch {}
         try { const rp = r.refinementPlanner as Record<string, unknown> | undefined; if (rp) { const current = JSON.parse(localStorage.getItem('refinement-session') || '{}'); const s = current?.state ?? current; if (rp.selectedEquipId !== undefined) s.selectedEquipId = rp.selectedEquipId; localStorage.setItem('refinement-session', JSON.stringify({ ...current, state: s })) } } catch {}
         syncStoresFromCloudPayload(r)
         setSkipNextPush(false)
@@ -696,16 +717,7 @@ export default function AccountPage() {
             } catch {}
             try {
               const es = r.essenceSettings as Record<string, unknown> | undefined
-              if (es) {
-                const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-                const s = current?.state ?? current
-                if (Array.isArray(es.accounts)) s.accounts = es.accounts
-                if (Array.isArray(es.customWeapons)) s.customWeapons = es.customWeapons
-                Object.assign(s, normalizeEssenceSettingsFlags(es.flags))
-                if (es.regionFirst !== undefined) s.regionFirst = es.regionFirst
-                if (es.regionSecond !== undefined) s.regionSecond = es.regionSecond
-                localStorage.setItem('essence-settings', JSON.stringify({ ...current, state: s }))
-              }
+              if (es) applyCloudEssenceSettingsToLocalStorage(es)
             } catch {}
             try {
               const rp = r.refinementPlanner as Record<string, unknown> | undefined

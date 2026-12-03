@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SelectedWeaponsStrip } from './selected-weapons-strip'
 import { WeaponGrid } from './weapon-grid'
 import { useMatrixStore } from '@/stores/useMatrixStore'
+import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -23,6 +24,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   useMatrixStore.setState({ selectedWeaponIds: [], visibleWeaponIds: [] })
+  useEssenceSettingsStore.getState().resetAllSettings()
 })
 
 // jsdom has no matchMedia; the weapon cards read it through useIsMobile/tooltip hooks.
@@ -79,5 +81,28 @@ describe('SelectedWeaponsStrip entry point', () => {
       />,
     )
     expect(screen.queryByRole('button', { name: /essence.selectedList/ })).toBeNull()
+  })
+})
+
+describe('WeaponGrid fold overrides', () => {
+  it('lets an explicit override win over the hide settings', async () => {
+    stubMatchMedia()
+    render(<WeaponGrid />)
+
+    // 4-star weapons are hidden by default; force one back into the main grid.
+    await waitFor(() => {
+      expect(useMatrixStore.getState().visibleWeaponIds).not.toContain('wpn_funnel_0001')
+    })
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_funnel_0001', 'expand')
+    await waitFor(() => {
+      expect(useMatrixStore.getState().visibleWeaponIds).toContain('wpn_funnel_0001')
+    })
+
+    // A normally-visible 6-star can be forced into the folded section.
+    expect(useMatrixStore.getState().visibleWeaponIds).toContain('wpn_sword_0022')
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', 'collapse')
+    await waitFor(() => {
+      expect(useMatrixStore.getState().visibleWeaponIds).not.toContain('wpn_sword_0022')
+    })
   })
 })

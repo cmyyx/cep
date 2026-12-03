@@ -32,6 +32,8 @@ export interface PlannerWikiPreviewProps {
    */
   characters?: readonly string[]
   wikiHref?: string
+  /** Optional interactive strip directly under the title (weapon fold toggle). */
+  toolbar?: ReactNode
   footer?: ReactNode
 }
 
@@ -103,6 +105,7 @@ export function PlannerWikiPreview({
   compact = false,
   characters,
   wikiHref,
+  toolbar,
   footer,
 }: PlannerWikiPreviewProps) {
   const t = useTranslations()
@@ -117,6 +120,7 @@ export function PlannerWikiPreview({
         </div>
         <div className="shrink-0 pt-0.5"><RarityStars rarity={rarity} size="sm" /></div>
       </div>
+      {toolbar}
       {imageSrc ? (
         <RarityFrame
           imageSrc={imageSrc}

@@ -19,6 +19,7 @@ const DATA_KEYS = [
   { k: 'essence', label: 'account.syncEssenceStatus' },
   { k: 'customWeapons', label: 'account.syncCustomWeapons' },
   { k: 'weaponNotes', label: 'account.syncWeaponNotes' },
+  { k: 'foldOverrides', label: 'account.syncWeaponFoldOverrides' },
 ] as const
 
 function formatRowVal(key: string, val: string, t: ReturnType<typeof useTranslations>): string {

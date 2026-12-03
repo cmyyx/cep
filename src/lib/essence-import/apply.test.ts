@@ -15,6 +15,7 @@ function seedTwoAccounts() {
         essenceStatus: { wpn_claym_0017: true },
         weaponNotes: { wpn_claym_0017: 'note-a' },
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
       {
         id: 'acc_b',
@@ -23,6 +24,7 @@ function seedTwoAccounts() {
         essenceStatus: { wpn_sword_0012: true },
         selectedWeaponIds: [],
         weaponNotes: {},
+        weaponCollapseOverrides: {},
       },
     ],
     activeAccountId: 'acc_a',
@@ -441,5 +443,94 @@ describe('applyMaaEndEssence', () => {
 
     expect(persistedEssence().essenceStatus).toEqual({ wpn_sword_0012: true })
     expect((persistedEssence().accounts as { essenceStatus: unknown }[])[0].essenceStatus).toEqual({ wpn_sword_0012: true })
+  })
+})
+
+describe('applyCepEssenceSettings: per-account fold overrides', () => {
+  const file = {
+    accounts: [
+      {
+        id: 'acc_f1',
+        name: 'F1',
+        weaponOwnership: {},
+        essenceStatus: {},
+        weaponNotes: {},
+        selectedWeaponIds: [],
+        weaponCollapseOverrides: { wpn_sword_0022: 'collapse' },
+      },
+      {
+        id: 'acc_f2',
+        name: 'F2',
+        weaponOwnership: {},
+        essenceStatus: {},
+        weaponNotes: {},
+        selectedWeaponIds: [],
+        weaponCollapseOverrides: { wpn_claym_0017: 'expand' },
+      },
+    ],
+    activeAccountId: 'acc_f1',
+  }
+
+  it('restores each account fold map', () => {
+    applyCepEssenceSettings(file)
+
+    const state = useEssenceSettingsStore.getState()
+    expect(state.accounts[0].weaponCollapseOverrides).toEqual({ wpn_sword_0022: 'collapse' })
+    expect(state.accounts[1].weaponCollapseOverrides).toEqual({ wpn_claym_0017: 'expand' })
+  })
+
+  it('imports only the selected account fold map in active mode', () => {
+    applyCepEssenceSettings(file, { mode: 'active', accountId: 'acc_b', sourceAccountId: 'acc_f2' })
+
+    const state = useEssenceSettingsStore.getState()
+    expect(state.accounts[0].weaponCollapseOverrides).toEqual({})
+    expect(state.accounts[1].weaponCollapseOverrides).toEqual({ wpn_claym_0017: 'expand' })
+  })
+
+  it('preserves the target fold map when an active import omits the field', () => {
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', 'collapse')
+    applyCepEssenceSettings({
+      accounts: [{ id: 'acc_f1', name: 'F1', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {} }],
+    }, { mode: 'active', accountId: 'acc_a' })
+
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+      wpn_sword_0022: 'collapse',
+    })
+  })
+
+  it('counts fold overrides in the import account picker', () => {
+    expect(listFileAccounts(file)).toEqual([
+      { id: 'acc_f1', name: 'F1', markCount: 1 },
+      { id: 'acc_f2', name: 'F2', markCount: 1 },
+    ])
+  })
+
+  it('keeps an override for a custom weapon introduced by the same backup', () => {
+    applyCepEssenceSettings({
+      accounts: [{
+        id: 'acc_f1',
+        name: 'F1',
+        weaponOwnership: {},
+        essenceStatus: {},
+        weaponNotes: {},
+        selectedWeaponIds: [],
+        weaponCollapseOverrides: { 'custom-new': 'collapse' },
+      }],
+      activeAccountId: 'acc_f1',
+      customWeapons: [{
+        id: 'custom-new',
+        name: '新武器',
+        rarity: 5,
+        type: '单手剑',
+        primaryStat: null,
+        elementalDamage: null,
+        specialAbility: null,
+        chars: [],
+      }],
+    })
+
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+      'custom-new': 'collapse',
+    })
   })
 })

@@ -198,12 +198,64 @@ describe('useEssenceSettingsStore — game accounts', () => {
     expect(useEssenceSettingsStore.getState().accounts).toBe(before)
   })
 
+  it('stores fold overrides on the active account and keeps accounts independent', () => {
+    resetStore()
+    const store = useEssenceSettingsStore.getState()
+    const firstId = store.accounts[0].id
+    store.setWeaponCollapseOverride('wpn_sword_0022', 'collapse')
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+      wpn_sword_0022: 'collapse',
+    })
+
+    const secondId = useEssenceSettingsStore.getState().addAccount('B')!
+    expect(useEssenceSettingsStore.getState().accounts[1].weaponCollapseOverrides).toEqual({})
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_claym_0017', 'expand')
+
+    useEssenceSettingsStore.getState().setActiveAccount(firstId)
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+      wpn_sword_0022: 'collapse',
+    })
+    expect(useEssenceSettingsStore.getState().accounts[1].weaponCollapseOverrides).toEqual({
+      wpn_claym_0017: 'expand',
+    })
+    expect(secondId).toBe(useEssenceSettingsStore.getState().accounts[1].id)
+
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', null)
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})
+  })
+
+  it('imports fold overrides through replaceAccountMarks and clears them on reset', () => {
+    resetStore()
+    useEssenceSettingsStore.getState().replaceAccountMarks(undefined, {
+      weaponCollapseOverrides: { wpn_sword_0022: 'collapse', unknown_weapon: 'expand' },
+    })
+    const imported = useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides
+    expect(imported).toEqual({ wpn_sword_0022: 'collapse' })
+
+    useEssenceSettingsStore.getState().resetAllSettings()
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})
+  })
+
+  it('purging a custom weapon removes its fold overrides from every account', () => {
+    resetStore()
+    const custom = { id: 'custom-fold', name: '折叠测试', rarity: 5 as const, type: 'claymore', primaryStat: 'attack', elementalDamage: 'physical', specialAbility: '', chars: [] }
+    useEssenceSettingsStore.getState().addCustomWeapon(custom)
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('custom-fold', 'collapse')
+    useEssenceSettingsStore.getState().addAccount('B')!
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('custom-fold', 'expand')
+
+    useEssenceSettingsStore.getState().removeCustomWeapon('custom-fold')
+    for (const account of useEssenceSettingsStore.getState().accounts) {
+      expect(account.weaponCollapseOverrides['custom-fold']).toBeUndefined()
+    }
+  })
+
   it('applyAccounts replaces profiles and keeps the active id when it survives', () => {
     resetStore()
     const state = useEssenceSettingsStore.getState()
     state.applyAccounts([
-      { id: 'acc_x', name: 'X', weaponOwnership: { 'wpn_claym_0017': true }, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: [] },
-      { id: 'acc_y', name: 'Y', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: [] },
+      { id: 'acc_x', name: 'X', weaponOwnership: { 'wpn_claym_0017': true }, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: [], weaponCollapseOverrides: {} },
+      { id: 'acc_y', name: 'Y', weaponOwnership: {}, essenceStatus: {}, weaponNotes: {}, selectedWeaponIds: [], weaponCollapseOverrides: {} },
     ])
     const next = useEssenceSettingsStore.getState()
     expect(next.accounts.length).toBe(2)
