@@ -22,6 +22,10 @@ import { regionI18nKey } from '@/data/region-i18n'
 import { dungeons } from '@/data/dungeons'
 import { weapons as staticWeapons } from '@/data/weapons'
 import { isHiddenByAcquisitionCategory } from '@/lib/weapon-acquisition'
+import {
+  EMPTY_WEAPON_COLLAPSE_OVERRIDES,
+  isWeaponCollapsedBySettings,
+} from '@/lib/weapon-collapse'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 import { formatNameList, isDungeonInRegionFilter } from '@/lib/essence-plan-filter'
@@ -80,6 +84,37 @@ export default function EssencePlannerPage() {
   const onlyBothOwned = useEssenceSettingsStore((s) => s.onlyHideWhenBothOwnedPlans)
   const weaponOwnership = useEssenceSettingsStore((s) => s.weaponOwnership)
   const essenceStatus = useEssenceSettingsStore((s) => s.essenceStatus)
+
+  // Weapon-list fold settings + active-account overrides (for the selected sheet)
+  const hideFourStarList = useEssenceSettingsStore((s) => s.hideFourStarWeaponsList)
+  const hideThreeStarList = useEssenceSettingsStore((s) => s.hideThreeStarWeaponsList)
+  const hiddenAcquisitionCategoriesList = useEssenceSettingsStore((s) => s.hiddenAcquisitionCategoriesList)
+  const hideUnownedList = useEssenceSettingsStore((s) => s.hideUnownedWeaponsList)
+  const hideEssenceOwnedList = useEssenceSettingsStore((s) => s.hideEssenceOwnedWeaponsList)
+  const onlyBothOwnedList = useEssenceSettingsStore((s) => s.onlyHideWhenBothOwnedList)
+  const collapseOverrides = useEssenceSettingsStore((s) => {
+    const active = s.accounts.find((account) => account.id === s.activeAccountId) ?? s.accounts[0]
+    return active?.weaponCollapseOverrides ?? EMPTY_WEAPON_COLLAPSE_OVERRIDES
+  })
+  const collapseVisibilitySettings = useMemo(() => ({
+    hideFourStar: hideFourStarList,
+    hideThreeStar: hideThreeStarList,
+    hideUnowned: hideUnownedList,
+    hideEssenceOwned: hideEssenceOwnedList,
+    onlyBothOwned: onlyBothOwnedList,
+    hiddenAcquisitionCategories: hiddenAcquisitionCategoriesList,
+    weaponOwnership,
+    essenceStatus,
+  }), [
+    hideFourStarList,
+    hideThreeStarList,
+    hideUnownedList,
+    hideEssenceOwnedList,
+    onlyBothOwnedList,
+    hiddenAcquisitionCategoriesList,
+    weaponOwnership,
+    essenceStatus,
+  ])
 
 
   const selectedCount = selectedWeaponIds.length
@@ -603,6 +638,8 @@ export default function EssencePlannerPage() {
                 key={id}
                 weapon={weapon}
                 isSelected={selectedSet.has(id)}
+                collapseDefault={isWeaponCollapsedBySettings(weapon, collapseVisibilitySettings)}
+                collapseOverride={collapseOverrides[id]}
               />
             )
           })}

@@ -180,6 +180,10 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
     // old store value, otherwise a newly-added custom weapon's override is lost.
     const preferences = readGlobalPreferences(data)
     const activeCustomIds = new Set(preferences.customWeapons.map((weapon) => weapon.id))
+    // Persist the new custom-weapon set FIRST. If the tab dies between the two
+    // writes, rehydration must not sanitize the restored account overrides
+    // against the old custom list and drop them.
+    useEssenceSettingsStore.setState({ customWeapons: preferences.customWeapons })
     store.restoreAccounts(accounts, data.activeAccountId, activeCustomIds)
     useEssenceSettingsStore.setState(preferences)
     return

@@ -10,6 +10,7 @@ import { FEATURES } from '@/lib/features'
 import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
+import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
 import type { EssenceAccount } from '@/types/essence-settings'
 
 import { regionI18nKey } from '@/data/region-i18n'
@@ -521,22 +522,7 @@ export function useAutoSync() {
     }
     try {
       const es = raw.essenceSettings as Record<string, unknown> | undefined
-      if (es) {
-        const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-        const state = current?.state ?? current
-        const incomingCustomWeapons = Array.isArray(es.customWeapons)
-          ? sanitizeCustomWeapons(es.customWeapons)
-          : sanitizeCustomWeapons(state.customWeapons)
-        const activeCustomIds = new Set(incomingCustomWeapons.map((weapon) => weapon.id))
-        if (Array.isArray(es.customWeapons)) state.customWeapons = incomingCustomWeapons
-        if (Array.isArray(es.accounts)) state.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
-        Object.assign(state, normalizeEssenceSettingsFlags(es.flags))
-        if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
-        if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
-        if (Array.isArray(es.hiddenAcquisitionCategoriesList)) state.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter((id): id is string => typeof id === 'string')
-        if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) state.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter((id): id is string => typeof id === 'string')
-        localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
-      }
+      if (es) applyCloudEssenceSettingsToLocalStorage(es)
     } catch {
       if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: essence-settings write failed')
     }

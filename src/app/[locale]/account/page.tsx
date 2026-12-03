@@ -26,6 +26,7 @@ import { redeemCodeApi } from '@/lib/api'
 import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
+import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
 import { AFDIAN_OFFERS, buildAfdianOrderUrl, resolveAfdianPlanKey, type AfdianOffer } from '@/lib/afdian'
 
 // ─── Sync ────────────────────────────────────────────────────
@@ -67,39 +68,6 @@ function resolveCloudWeaponIds(raw: Record<string, unknown>): void {
       if (Array.isArray(es.accounts)) es.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
     }
   } catch { /* best-effort */ }
-}
-
-/**
- * Apply a cloud essence-settings block to the persisted store envelope.
- *
- * Custom weapons are global definitions and must be written before accounts:
- * an account may carry a fold override for a custom weapon that is new in this
- * same payload. Every caller used to open-code this block, which is how fields
- * went missing from manual up/downloads; keep the field list in one place.
- */
-function applyCloudEssenceSettingsToLocalStorage(es: Record<string, unknown>): void {
-  const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-  const state = current?.state ?? current
-  const incomingCustomWeapons = Array.isArray(es.customWeapons)
-    ? sanitizeCustomWeapons(es.customWeapons)
-    : sanitizeCustomWeapons(state.customWeapons)
-  const activeCustomIds = new Set(incomingCustomWeapons.map((weapon) => weapon.id))
-  if (Array.isArray(es.customWeapons)) state.customWeapons = incomingCustomWeapons
-  if (Array.isArray(es.accounts)) state.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
-  Object.assign(state, normalizeEssenceSettingsFlags(es.flags))
-  if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
-  if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
-  if (Array.isArray(es.hiddenAcquisitionCategoriesList)) {
-    state.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter(
-      (id): id is string => typeof id === 'string',
-    )
-  }
-  if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) {
-    state.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter(
-      (id): id is string => typeof id === 'string',
-    )
-  }
-  localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
 }
 
 /** Module-level cache for collectLocalData to avoid redundant
