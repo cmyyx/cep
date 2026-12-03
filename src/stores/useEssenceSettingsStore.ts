@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import type {
   AccountMarksPatch,
   EssenceAccount,
+  EssenceRestorePreferences,
   EssenceSettingsState,
   SettingKey,
   WeaponCollapseOverride,
@@ -65,7 +66,7 @@ export function normalizeCategoryList(value: unknown): string[] {
  */
 function mergeWithDefaults(
   persisted: Record<string, unknown>,
-): Omit<EssenceSettingsState, 'toggleFlag' | 'setWeaponOwnership' | 'setEssenceStatus' | 'setWeaponNote' | 'setWeaponCollapseOverride' | 'addCustomWeapon' | 'removeCustomWeapon' | 'updateCustomWeapon' | 'addAccount' | 'renameAccount' | 'removeAccount' | 'setActiveAccount' | 'applyAccounts' | 'restoreAccounts' | 'replaceAccountMarks' | 'setAccountSelection' | 'setHiddenAcquisitionCategories' | 'setRegionFirst' | 'setRegionSecond' | 'toggleWeaponFilterCollapsed' | 'toggleHiddenWeaponsCollapsed' | 'setAutoSyncEnabled' | 'setNotifyOnSync' | 'setNotifyOnPull' | 'resetAllSettings'> {
+): Omit<EssenceSettingsState, 'toggleFlag' | 'setWeaponOwnership' | 'setEssenceStatus' | 'setWeaponNote' | 'setWeaponCollapseOverride' | 'addCustomWeapon' | 'removeCustomWeapon' | 'updateCustomWeapon' | 'addAccount' | 'renameAccount' | 'removeAccount' | 'setActiveAccount' | 'applyAccounts' | 'restoreAccounts' | 'restoreBackup' | 'replaceAccountMarks' | 'setAccountSelection' | 'setHiddenAcquisitionCategories' | 'setRegionFirst' | 'setRegionSecond' | 'toggleWeaponFilterCollapsed' | 'toggleHiddenWeaponsCollapsed' | 'setAutoSyncEnabled' | 'setNotifyOnSync' | 'setNotifyOnPull' | 'resetAllSettings'> {
   const flags = normalizeEssenceSettingsFlags(persisted)
 
   // Compute customWeapons first — we need the active set to filter
@@ -409,6 +410,35 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
         }),
 
       /**
+       * Restore accounts + global preferences from a backup in one persist
+       * write, so rehydration never sees a custom-weapon list that doesn't
+       * match the account marks stored beside it.
+       */
+      restoreBackup: (
+        accounts: unknown,
+        activeAccountId: unknown,
+        activeCustomIds: ReadonlySet<string>,
+        preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
+      ) =>
+        set((s) => {
+          const next = sanitizeCloudAccounts(accounts, activeCustomIds)
+          if (next.length === 0) return s
+          const preferred = typeof activeAccountId === 'string' ? activeAccountId : ''
+          const active =
+            next.find((account) => account.id === preferred) ??
+            next.find((account) => account.id === s.activeAccountId) ??
+            next[0]
+          return {
+            ...preferences,
+            accounts: next,
+            activeAccountId: active.id,
+            weaponOwnership: active.weaponOwnership,
+            essenceStatus: active.essenceStatus,
+            weaponNotes: active.weaponNotes,
+          }
+        }),
+
+      /**
        * Patch one profile's marks (single-account import / third-party data).
        *
        * Only the provided mark fields are replaced — omissions keep the target's
@@ -601,6 +631,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
           setActiveAccount: current.setActiveAccount,
           applyAccounts: current.applyAccounts,
           restoreAccounts: current.restoreAccounts,
+          restoreBackup: current.restoreBackup,
           replaceAccountMarks: current.replaceAccountMarks,
           addCustomWeapon: current.addCustomWeapon,
           removeCustomWeapon: current.removeCustomWeapon,

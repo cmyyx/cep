@@ -112,8 +112,7 @@ it('clears an explicit override with the reset action', () => {
   useEssenceSettingsStore.getState().setWeaponCollapseOverride(weapon.id, 'expand')
   render(<WeaponCard weapon={weapon} isSelected={false} collapseDefault={false} collapseOverride="expand" />)
 
-  const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
-  expect(tooltip.textContent).toContain('essence.weaponFoldCustomized')
+  expect(screen.getByText(/essence\.weaponFoldCustomized/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'essence.weaponFoldReset' }))
 
   expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})

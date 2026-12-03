@@ -69,6 +69,20 @@ export interface EssenceAccount {
  * Untrusted marks patch (import file / third-party data). Values are sanitized
  * by the store, so any shape is accepted here.
  */
+/** Global preferences restored together with the account list in one write. */
+export interface EssenceRestorePreferences {
+  customWeapons: Weapon[]
+  regionFirst: string | null
+  regionSecond: string | null
+  hiddenAcquisitionCategoriesList: string[]
+  hiddenAcquisitionCategoriesPlans: string[]
+  weaponFilterCollapsed: boolean
+  hiddenWeaponsCollapsed: boolean
+  autoSyncEnabled: boolean
+  notifyOnSync: boolean
+  notifyOnPull: boolean
+}
+
 export interface AccountMarksPatch {
   weaponOwnership?: unknown
   essenceStatus?: unknown
@@ -139,6 +153,17 @@ export type EssenceSettingsState = EssenceSettingsFlags &
       accounts: unknown,
       activeAccountId?: unknown,
       activeCustomIds?: ReadonlySet<string>,
+    ) => void
+    /**
+     * Atomically restore accounts and global preferences from a backup.
+     * Persisting customWeapons separately from accounts can make rehydration
+     * observe a mismatched pair and prune valid marks.
+     */
+    restoreBackup: (
+      accounts: unknown,
+      activeAccountId: unknown,
+      activeCustomIds: ReadonlySet<string>,
+      preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
     ) => void
     /** Replace one profile's marks (single-account import / third-party essence data). */
     replaceAccountMarks: (accountId: string | undefined, marks: AccountMarksPatch) => void

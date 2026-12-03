@@ -7,7 +7,7 @@
 
 import { useEssenceSettingsStore, normalizeEssenceSettingsFlags, normalizeCategoryList } from '@/stores/useEssenceSettingsStore'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
-import type { AccountMarksPatch, EssenceSettingsState, SettingKey } from '@/types/essence-settings'
+import type { AccountMarksPatch, EssenceRestorePreferences, SettingKey } from '@/types/essence-settings'
 
 /** How a CEP backup applies to the local account list. */
 export type EssenceRestoreMode =
@@ -121,20 +121,7 @@ function readFileMarks(data: Record<string, unknown>, sourceAccountId?: string):
 // ─── Global (account-independent) preferences ───────────────
 
 /** Everything the `essence-settings` module carries that is NOT per-account. */
-type GlobalPreferences = Pick<
-  EssenceSettingsState,
-  | 'customWeapons'
-  | 'regionFirst'
-  | 'regionSecond'
-  | 'hiddenAcquisitionCategoriesList'
-  | 'hiddenAcquisitionCategoriesPlans'
-  | 'weaponFilterCollapsed'
-  | 'hiddenWeaponsCollapsed'
-  | 'autoSyncEnabled'
-  | 'notifyOnSync'
-  | 'notifyOnPull'
-> &
-  Record<SettingKey, boolean>
+type GlobalPreferences = EssenceRestorePreferences & Record<SettingKey, boolean>
 
 /**
  * Read the file's global preferences. A missing field falls back to the app
@@ -180,12 +167,9 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
     // old store value, otherwise a newly-added custom weapon's override is lost.
     const preferences = readGlobalPreferences(data)
     const activeCustomIds = new Set(preferences.customWeapons.map((weapon) => weapon.id))
-    // Persist the new custom-weapon set FIRST. If the tab dies between the two
-    // writes, rehydration must not sanitize the restored account overrides
-    // against the old custom list and drop them.
-    useEssenceSettingsStore.setState({ customWeapons: preferences.customWeapons })
-    store.restoreAccounts(accounts, data.activeAccountId, activeCustomIds)
-    useEssenceSettingsStore.setState(preferences)
+    // One store write: rehydration must never observe the new custom-weapon
+    // list with the old accounts (or vice versa), or it would prune marks.
+    store.restoreBackup(accounts, data.activeAccountId, activeCustomIds, preferences)
     return
   }
 

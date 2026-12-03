@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SelectedWeaponsStrip } from './selected-weapons-strip'
 import { WeaponGrid } from './weapon-grid'
@@ -104,5 +104,9 @@ describe('WeaponGrid fold overrides', () => {
     await waitFor(() => {
       expect(useMatrixStore.getState().visibleWeaponIds).not.toContain('wpn_sword_0022')
     })
+
+    // It must move into the folded section, not merely disappear from the grid.
+    const foldedSection = screen.getByText('essence.hiddenWeaponsTitle').closest('div')?.parentElement as HTMLElement
+    expect(within(foldedSection).getByText('weapons.wpn_sword_0022')).toBeTruthy()
   })
 })
