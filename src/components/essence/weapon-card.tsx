@@ -8,7 +8,7 @@ import { useMatrixStore } from '@/stores/useMatrixStore'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { Check } from 'lucide-react'
+import { Check, RotateCcw } from 'lucide-react'
 import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { nextWeaponCollapseOverride, resolveWeaponCollapsed } from '@/lib/weapon-collapse'
 import { showAppToast } from '@/lib/app-toast'
@@ -251,7 +251,7 @@ export const WeaponCard = memo(function WeaponCard({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain bg-popover p-3 text-popover-foreground shadow-[var(--shadow-card)]',
+          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] items-start overflow-y-auto overscroll-contain bg-popover p-2 text-popover-foreground shadow-[var(--shadow-card)] sm:p-3',
           isMobile && 'data-closed:animate-none',
         )}
       >
@@ -268,23 +268,20 @@ export const WeaponCard = memo(function WeaponCard({
           ].filter((_, index) => [weapon.primaryStat, weapon.elementalDamage, weapon.specialAbility][index] !== null)}
           characters={weapon.chars}
           toolbar={showCollapseControl ? (
-            <div className="flex items-start justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-foreground">{t('essence.weaponFoldToggle')}</p>
-                <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                  {t(collapseOverride ? 'essence.weaponFoldCustomized' : 'essence.weaponFoldFollowingSettings')}
-                  {' · '}
-                  {t(defaultCollapsed ? 'essence.weaponFoldDefaultCollapsed' : 'essence.weaponFoldDefaultVisible')}
-                </p>
+            <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1">
+              <div className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-xs font-medium text-foreground">{t('essence.weaponFoldToggle')}</span>
                 {collapseOverride && (
                   <Button
                     type="button"
-                    variant="link"
-                    size="sm"
-                    className="mt-0.5 h-auto px-0 py-0 text-[10px] text-muted-foreground hover:text-foreground"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="text-muted-foreground hover:text-foreground"
                     onClick={resetCollapse}
+                    aria-label={t('essence.weaponFoldReset')}
+                    title={t('essence.weaponFoldReset')}
                   >
-                    {t('essence.weaponFoldReset')}
+                    <RotateCcw className="size-3" />
                   </Button>
                 )}
               </div>
@@ -293,6 +290,7 @@ export const WeaponCard = memo(function WeaponCard({
                 checked={collapsed}
                 onCheckedChange={handleCollapseChange}
                 aria-label={t('essence.weaponFoldToggle')}
+                aria-description={`${t(collapseOverride ? 'essence.weaponFoldCustomized' : 'essence.weaponFoldFollowingSettings')} · ${t(defaultCollapsed ? 'essence.weaponFoldDefaultCollapsed' : 'essence.weaponFoldDefaultVisible')}`}
               />
             </div>
           ) : undefined}
