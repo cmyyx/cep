@@ -72,6 +72,36 @@ describe('sanitizeCloudAccounts', () => {
     expect(accounts.length).toBe(MAX_ACCOUNTS)
   })
 
+  it('sanitizes per-account fold overrides', () => {
+    const accounts = sanitizeCloudAccounts([{
+      id: 'acc_1',
+      name: '主号',
+      weaponCollapseOverrides: {
+        wpn_sword_0022: 'collapse',
+        wpn_claym_0017: 'expand',
+        unknown_weapon: 'collapse',
+        wpn_funnel_0001: 'nope',
+      },
+    }])
+    expect(accounts[0].weaponCollapseOverrides).toEqual({
+      wpn_claym_0017: 'expand',
+      wpn_sword_0022: 'collapse',
+    })
+  })
+
+  it('defaults a missing fold map to an empty object and filters inactive customs', () => {
+    const accounts = sanitizeCloudAccounts([
+      { id: 'acc_1', name: '主号' },
+      {
+        id: 'acc_2',
+        name: '小号',
+        weaponCollapseOverrides: { 'custom-live': 'collapse', 'custom-dead': 'expand' },
+      },
+    ], new Set(['custom-live']))
+    expect(accounts[0].weaponCollapseOverrides).toEqual({})
+    expect(accounts[1].weaponCollapseOverrides).toEqual({ 'custom-live': 'collapse' })
+  })
+
   it('returns an empty array for non-array input', () => {
     expect(sanitizeCloudAccounts(null)).toEqual([])
     expect(sanitizeCloudAccounts({})).toEqual([])
@@ -82,8 +112,8 @@ describe('sanitizeCloudAccounts', () => {
 describe('accountEntryCounts', () => {
   it('sums mark entries across accounts', () => {
     const counts = accountEntryCounts([
-      { id: 'a', name: 'A', weaponOwnership: { wpn_claym_0017: true }, essenceStatus: {}, weaponNotes: { wpn_claym_0017: 'x' }, selectedWeaponIds: [] },
-      { id: 'b', name: 'B', weaponOwnership: { wpn_funnel_0001: true, wpn_lance_0003: true }, essenceStatus: { wpn_funnel_0001: true }, weaponNotes: {}, selectedWeaponIds: [] },
+      { id: 'a', name: 'A', weaponOwnership: { wpn_claym_0017: true }, essenceStatus: {}, weaponNotes: { wpn_claym_0017: 'x' }, selectedWeaponIds: [], weaponCollapseOverrides: {} },
+      { id: 'b', name: 'B', weaponOwnership: { wpn_funnel_0001: true, wpn_lance_0003: true }, essenceStatus: { wpn_funnel_0001: true }, weaponNotes: {}, selectedWeaponIds: [], weaponCollapseOverrides: {} },
     ])
     expect(counts).toEqual({ ownership: 3, essence: 1, notes: 1 })
   })

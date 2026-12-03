@@ -38,6 +38,7 @@ function seedTwoAccounts() {
         essenceStatus: { wpn_claym_0017: true },
         weaponNotes: {},
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
       {
         id: 'acc_b',
@@ -46,6 +47,7 @@ function seedTwoAccounts() {
         essenceStatus: {},
         weaponNotes: {},
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
     ],
     activeAccountId: 'acc_a',

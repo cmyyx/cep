@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { WeaponCard } from './weapon-card'
+import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import type { Weapon } from '@/types/matrix'
 
 vi.mock('next-intl', () => ({
@@ -41,7 +42,10 @@ vi.mock('@/hooks/use-mobile-long-press-tooltip', () => ({
   }),
 }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  useEssenceSettingsStore.getState().resetAllSettings()
+})
 
 const weapon: Weapon = {
   id: 'wpn_sword_0022',
@@ -90,4 +94,53 @@ it('still localizes the weapon name in the tooltip header', () => {
   const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
   expect(within(tooltip).getByText('weapons.wpn_sword_0022')).toBeTruthy()
   expect(screen.getAllByText('weapons.wpn_sword_0022').length).toBeGreaterThan(0)
+})
+
+it('writes a fold override for the active account from the tooltip switch', () => {
+  render(<WeaponCard weapon={weapon} isSelected={false} collapseDefault={false} />)
+
+  const toggle = screen.getByRole('switch', { name: 'essence.weaponFoldToggle' })
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  fireEvent.click(toggle)
+
+  expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+    [weapon.id]: 'collapse',
+  })
+})
+
+it('clears an explicit override with the reset action', () => {
+  useEssenceSettingsStore.getState().setWeaponCollapseOverride(weapon.id, 'expand')
+  render(<WeaponCard weapon={weapon} isSelected={false} collapseDefault={false} collapseOverride="expand" />)
+
+  const toggle = screen.getByRole('switch', { name: 'essence.weaponFoldToggle' })
+  expect(toggle.getAttribute('aria-description')).toContain('essence.weaponFoldCustomized')
+  fireEvent.click(screen.getByRole('button', { name: 'essence.weaponFoldReset' }))
+
+  expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})
+})
+
+it('supports keyboard fold and reset shortcuts on the card', () => {
+  const { rerender } = render(<WeaponCard weapon={weapon} isSelected={false} collapseDefault={false} />)
+  const card = screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ })
+
+  fireEvent.keyDown(card, { key: 'f' })
+  expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({
+    [weapon.id]: 'collapse',
+  })
+
+  rerender(
+    <WeaponCard
+      weapon={weapon}
+      isSelected={false}
+      collapseDefault={false}
+      collapseOverride="collapse"
+    />,
+  )
+  fireEvent.keyDown(screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ }), { key: 'r' })
+  expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})
+})
+
+it('does not render the fold control without grid-supplied state', () => {
+  render(<WeaponCard weapon={weapon} isSelected={false} />)
+  expect(screen.queryByRole('switch', { name: 'essence.weaponFoldToggle' })).toBeNull()
 })

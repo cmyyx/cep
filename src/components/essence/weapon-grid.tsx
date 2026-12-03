@@ -13,9 +13,14 @@ import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { useBannerStore } from '@/stores/useBannerStore'
 import { OwnershipBadge, EditableNote } from './ownership-badge'
 import { ALL_PRIMARY_STATS, ALL_ELEMENTAL_DAMAGE, ALL_SPECIAL_ABILITIES } from '@/lib/essence-utils'
-import { isHiddenByAcquisitionCategory, acquisitionCategoryIds, acquisitionCategoryLabelText } from '@/lib/weapon-acquisition'
+import { acquisitionCategoryIds, acquisitionCategoryLabelText } from '@/lib/weapon-acquisition'
 import { useWikiTranslations } from '@/hooks/use-wiki-translations'
 import { getValidWeaponFilterOptions, matchesWeaponFilters, WEAPON_FILTER_KEYS, type WeaponFilterKey, type WeaponFilterSets } from '@/lib/weapon-filters'
+import {
+  EMPTY_WEAPON_COLLAPSE_OVERRIDES,
+  isWeaponCollapsedBySettings,
+  resolveWeaponCollapsed,
+} from '@/lib/weapon-collapse'
 
 
 const ATTR_KEYS: WeaponFilterKey[] = WEAPON_FILTER_KEYS
@@ -127,6 +132,12 @@ export const WeaponGrid = memo(function WeaponGrid({ onViewAll }: WeaponGridProp
   const essenceStatus = useEssenceSettingsStore((s) => s.essenceStatus)
   const weaponNotes = useEssenceSettingsStore((s) => s.weaponNotes)
   const customWeapons = useEssenceSettingsStore((s) => s.customWeapons)
+  // Fold overrides are per game account; read the active one from accounts[]
+  // instead of duplicating it into another flat store mirror.
+  const collapseOverrides = useEssenceSettingsStore((s) => {
+    const active = s.accounts.find((account) => account.id === s.activeAccountId) ?? s.accounts[0]
+    return active?.weaponCollapseOverrides ?? EMPTY_WEAPON_COLLAPSE_OVERRIDES
+  })
   const setWeaponOwnership = useEssenceSettingsStore((s) => s.setWeaponOwnership)
   const setEssenceStatus = useEssenceSettingsStore((s) => s.setEssenceStatus)
   const setWeaponNote = useEssenceSettingsStore((s) => s.setWeaponNote)
@@ -209,18 +220,29 @@ export const WeaponGrid = memo(function WeaponGrid({ onViewAll }: WeaponGridProp
     return t.has(key) ? t(key) : weapon.name
   }, [t])
 
-  /** Hide-setting predicate: true when the weapon is excluded by any hide toggle. */
-  const isHiddenBySettings = useCallback((w: Weapon) => {
-    if (isHiddenByAcquisitionCategory(w.acquisitionSources, hiddenAcquisitionCategories)) return true
-    if ((hideFourStar && w.rarity === 4) || (hideThreeStar && w.rarity === 3)) return true
-    if (hideUnowned && weaponOwnership[w.id] !== true) return true
-    if (hideEssenceOwned) {
-      const eOwned = essenceStatus[w.id] === true
-      const wOwned = weaponOwnership[w.id] === true
-      return onlyBothOwned ? eOwned && wOwned : eOwned
-    }
-    return false
-  }, [hiddenAcquisitionCategories, hideFourStar, hideThreeStar, hideUnowned, hideEssenceOwned, onlyBothOwned, weaponOwnership, essenceStatus])
+  /** Settings snapshot used to derive each weapon's default folded state. */
+  const visibilitySettings = useMemo(() => ({
+    hideFourStar,
+    hideThreeStar,
+    hideUnowned,
+    hideEssenceOwned,
+    onlyBothOwned,
+    hiddenAcquisitionCategories,
+    weaponOwnership,
+    essenceStatus,
+  }), [hideFourStar, hideThreeStar, hideUnowned, hideEssenceOwned, onlyBothOwned, hiddenAcquisitionCategories, weaponOwnership, essenceStatus])
+
+  /** Settings-derived fold state, before per-weapon overrides. */
+  const isDefaultCollapsed = useCallback(
+    (weapon: Weapon) => isWeaponCollapsedBySettings(weapon, visibilitySettings),
+    [visibilitySettings],
+  )
+
+  /** Final fold state: explicit account override wins over every hide setting. */
+  const isEffectivelyCollapsed = useCallback(
+    (weapon: Weapon) => resolveWeaponCollapsed(collapseOverrides[weapon.id], isDefaultCollapsed(weapon)),
+    [collapseOverrides, isDefaultCollapsed],
+  )
 
   /** Search predicate: query only. */
   const matchesQuery = useCallback((w: Weapon) => {
@@ -228,8 +250,8 @@ export const WeaponGrid = memo(function WeaponGrid({ onViewAll }: WeaponGridProp
     return matchesWeaponQuery(weaponSearchHaystack(w, localizedWeaponName(w), weaponTypeLabel(w.type, t)), query)
   }, [query, localizedWeaponName, t])
 
-  // Base filter predicate: query + hide settings
-  const matchesBaseFilters = useCallback((w: Weapon) => matchesQuery(w) && !isHiddenBySettings(w), [matchesQuery, isHiddenBySettings])
+  // Base filter predicate: query + final fold state
+  const matchesBaseFilters = useCallback((w: Weapon) => matchesQuery(w) && !isEffectivelyCollapsed(w), [matchesQuery, isEffectivelyCollapsed])
 
   const validOptions = useMemo(() => {
     const eligibleWeapons = allWeapons.filter(matchesBaseFilters)
@@ -241,11 +263,11 @@ export const WeaponGrid = memo(function WeaponGrid({ onViewAll }: WeaponGridProp
     [allWeapons, filters, matchesBaseFilters]
   )
 
-  // Weapons excluded by hide settings but still matching search/attr filters —
-  // rendered in a collapsed section at the bottom of the grid.
+  // Weapons folded by settings or by a per-weapon override but still matching
+  // search/attr filters — rendered in a collapsed section at the bottom.
   const hiddenFilteredWeapons = useMemo(
-    () => allWeapons.filter((weapon) => matchesQuery(weapon) && isHiddenBySettings(weapon) && matchesWeaponFilters(weapon, filters)),
-    [allWeapons, filters, matchesQuery, isHiddenBySettings]
+    () => allWeapons.filter((weapon) => matchesQuery(weapon) && isEffectivelyCollapsed(weapon) && matchesWeaponFilters(weapon, filters)),
+    [allWeapons, filters, matchesQuery, isEffectivelyCollapsed]
   )
 
   // Write visible weapon IDs to shared store so select-all button can read them
@@ -266,41 +288,47 @@ export const WeaponGrid = memo(function WeaponGrid({ onViewAll }: WeaponGridProp
 
   /** Shared cell renderer for both the visible grid and the hidden-weapons section. */
   const renderWeaponCells = (list: Weapon[]) =>
-    list.map((weapon) => (
-      <div key={weapon.id} className="flex flex-col gap-0.5">
-        <WeaponCard
-          weapon={weapon}
-          isSelected={selectedSet.has(weapon.id)}
-          isOnBanner={isWeaponUp(weapon)}
-        />
-        {enableOwnershipEdit && (
-          <div className="flex items-center justify-center gap-1">
-            <OwnershipBadge
-              active={weaponOwnership[weapon.id] === true}
-              onToggle={() =>
-                setWeaponOwnership(weapon.id, !weaponOwnership[weapon.id])
-              }
-              label={t('essence.weaponOwnershipLabel')}
-              activeColor="emerald"
-            />
-            <OwnershipBadge
-              active={essenceStatus[weapon.id] === true}
-              onToggle={() =>
-                setEssenceStatus(weapon.id, !essenceStatus[weapon.id])
-              }
-              label={t('essence.essenceOwnershipLabel')}
-              activeColor="sky"
-            />
-          </div>
-        )}
-        {enableNotes && (
-          <EditableNote
-            note={weaponNotes[weapon.id] || ''}
-            onSave={(value) => setWeaponNote(weapon.id, value)}
+    list.map((weapon) => {
+      const defaultCollapsed = isDefaultCollapsed(weapon)
+      const collapseOverride = collapseOverrides[weapon.id]
+      return (
+        <div key={weapon.id} className="flex flex-col gap-0.5">
+          <WeaponCard
+            weapon={weapon}
+            isSelected={selectedSet.has(weapon.id)}
+            isOnBanner={isWeaponUp(weapon)}
+            collapseDefault={defaultCollapsed}
+            collapseOverride={collapseOverride}
           />
-        )}
-      </div>
-    ))
+          {enableOwnershipEdit && (
+            <div className="flex items-center justify-center gap-1">
+              <OwnershipBadge
+                active={weaponOwnership[weapon.id] === true}
+                onToggle={() =>
+                  setWeaponOwnership(weapon.id, !weaponOwnership[weapon.id])
+                }
+                label={t('essence.weaponOwnershipLabel')}
+                activeColor="emerald"
+              />
+              <OwnershipBadge
+                active={essenceStatus[weapon.id] === true}
+                onToggle={() =>
+                  setEssenceStatus(weapon.id, !essenceStatus[weapon.id])
+                }
+                label={t('essence.essenceOwnershipLabel')}
+                activeColor="sky"
+              />
+            </div>
+          )}
+          {enableNotes && (
+            <EditableNote
+              note={weaponNotes[weapon.id] || ''}
+              onSave={(value) => setWeaponNote(weapon.id, value)}
+            />
+          )}
+        </div>
+      )
+    })
 
   return (
     <div className="flex flex-col gap-3">

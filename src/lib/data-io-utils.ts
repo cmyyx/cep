@@ -39,6 +39,7 @@ export function countItems(moduleId: string, data: unknown): number {
       // (see useEssenceSettingsStore) and must not be counted twice.
       const accounts = Array.isArray(d.accounts) ? d.accounts : []
       let marks = 0
+      let foldOverrides = 0
       if (accounts.length > 0) {
         for (const account of accounts) {
           if (account === null || typeof account !== 'object') continue
@@ -48,6 +49,9 @@ export function countItems(moduleId: string, data: unknown): number {
           marks += Object.keys((a.weaponNotes as object) ?? {}).length
           // 按账号分隔的基质已选武器也是用户数据（旧文件没有这个字段）。
           marks += Array.isArray(a.selectedWeaponIds) ? a.selectedWeaponIds.length : 0
+          if (a.weaponCollapseOverrides && typeof a.weaponCollapseOverrides === 'object' && !Array.isArray(a.weaponCollapseOverrides)) {
+            foldOverrides += Object.keys(a.weaponCollapseOverrides).length
+          }
         }
       } else {
         marks += Object.keys((d.weaponOwnership as object) ?? {}).length
@@ -61,7 +65,7 @@ export function countItems(moduleId: string, data: unknown): number {
       for (const k of flagKeys) { if (d[k] === true) flags++ }
       const regions = (d.regionFirst || d.regionSecond) ? 1 : 0
       const hiddenCategories = (Array.isArray(d.hiddenAcquisitionCategoriesList) ? d.hiddenAcquisitionCategoriesList.length : 0) + (Array.isArray(d.hiddenAcquisitionCategoriesPlans) ? d.hiddenAcquisitionCategoriesPlans.length : 0)
-      return marks + cw + flags + regions + hiddenCategories
+      return marks + cw + flags + regions + hiddenCategories + foldOverrides
     }
     case 'matrix-session': {
       const d = data as Record<string, unknown>

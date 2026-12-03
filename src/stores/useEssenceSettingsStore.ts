@@ -3,13 +3,16 @@ import { persist } from 'zustand/middleware'
 import type {
   AccountMarksPatch,
   EssenceAccount,
+  EssenceRestorePreferences,
   EssenceSettingsState,
   SettingKey,
+  WeaponCollapseOverride,
 } from '@/types/essence-settings'
 import type { Weapon } from '@/types/matrix'
 import { isValidWeaponId, sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { resolveWeaponId, resolveWeaponIdKeys } from '@/lib/resolve-weapon-id'
 import { createAccountId, MAX_ACCOUNTS, sanitizeCloudAccounts } from '@/lib/essence-accounts'
+import { MAX_WEAPON_COLLAPSE_OVERRIDES, sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
 
 // ─── Defaults ──────────────────────────────────────────────────────────────
 
@@ -63,7 +66,7 @@ export function normalizeCategoryList(value: unknown): string[] {
  */
 function mergeWithDefaults(
   persisted: Record<string, unknown>,
-): Omit<EssenceSettingsState, 'toggleFlag' | 'setWeaponOwnership' | 'setEssenceStatus' | 'setWeaponNote' | 'addCustomWeapon' | 'removeCustomWeapon' | 'updateCustomWeapon' | 'addAccount' | 'renameAccount' | 'removeAccount' | 'setActiveAccount' | 'applyAccounts' | 'restoreAccounts' | 'replaceAccountMarks' | 'setAccountSelection' | 'setHiddenAcquisitionCategories' | 'setRegionFirst' | 'setRegionSecond' | 'toggleWeaponFilterCollapsed' | 'toggleHiddenWeaponsCollapsed' | 'setAutoSyncEnabled' | 'setNotifyOnSync' | 'setNotifyOnPull' | 'resetAllSettings'> {
+): Omit<EssenceSettingsState, 'toggleFlag' | 'setWeaponOwnership' | 'setEssenceStatus' | 'setWeaponNote' | 'setWeaponCollapseOverride' | 'addCustomWeapon' | 'removeCustomWeapon' | 'updateCustomWeapon' | 'addAccount' | 'renameAccount' | 'removeAccount' | 'setActiveAccount' | 'applyAccounts' | 'restoreAccounts' | 'restoreBackup' | 'replaceAccountMarks' | 'setAccountSelection' | 'setHiddenAcquisitionCategories' | 'setRegionFirst' | 'setRegionSecond' | 'toggleWeaponFilterCollapsed' | 'toggleHiddenWeaponsCollapsed' | 'setAutoSyncEnabled' | 'setNotifyOnSync' | 'setNotifyOnPull' | 'resetAllSettings'> {
   const flags = normalizeEssenceSettingsFlags(persisted)
 
   // Compute customWeapons first — we need the active set to filter
@@ -114,13 +117,23 @@ function mergeWithDefaults(
     essenceStatus: filterMarks(raw.essenceStatus, (v): v is boolean => v === true),
     weaponNotes: filterMarks(raw.weaponNotes, (v): v is string => typeof v === 'string'),
     selectedWeaponIds: filterIdList(raw.selectedWeaponIds),
+    weaponCollapseOverrides: sanitizeWeaponCollapseOverrides(
+      raw.weaponCollapseOverrides,
+      activeCustomIds,
+    ),
   })
 
-  const persistedAccounts = sanitizeCloudAccounts(persisted.accounts)
+  const persistedAccounts = sanitizeCloudAccounts(persisted.accounts, activeCustomIds)
   const accounts: EssenceAccount[] = persistedAccounts.length > 0
     ? persistedAccounts.map((account) => ({
         ...account,
-        ...sanitizeAccountMarks({ weaponOwnership: account.weaponOwnership, essenceStatus: account.essenceStatus, weaponNotes: account.weaponNotes, selectedWeaponIds: account.selectedWeaponIds }),
+        ...sanitizeAccountMarks({
+          weaponOwnership: account.weaponOwnership,
+          essenceStatus: account.essenceStatus,
+          weaponNotes: account.weaponNotes,
+          selectedWeaponIds: account.selectedWeaponIds,
+          weaponCollapseOverrides: account.weaponCollapseOverrides,
+        }),
       }))
     : [{
         id: createAccountId(),
@@ -171,6 +184,15 @@ function mergeWithDefaults(
 
 // ─── Store ─────────────────────────────────────────────────────────────────
 
+/** Suppress the post-rehydrate localStorage write when rehydrating from a
+ *  cross-tab storage event, otherwise two tabs would ping-pong forever. */
+let storageRehydrateDepth = 0
+
+/** True while an external storage event is rehydrating the settings store. */
+export function isExternalSettingsHydration(): boolean {
+  return storageRehydrateDepth > 0
+}
+
 /** Stable default account id used before hydration / after resets. */
 const DEFAULT_ACCOUNT_ID = createAccountId()
 /** Default remark for the first account (the UI passes a translated name for new accounts). */
@@ -211,6 +233,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
         essenceStatus: {},
         weaponNotes: {},
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       }],
       activeAccountId: DEFAULT_ACCOUNT_ID,
       weaponOwnership: {},
@@ -262,6 +285,39 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
           return patchActiveAccountMarks(s, { weaponNotes: next })
         }),
 
+      setWeaponCollapseOverride: (weaponId: string, value: WeaponCollapseOverride | null) => {
+        const state = get()
+        const target =
+          state.accounts.find((account) => account.id === state.activeAccountId) ??
+          state.accounts[0]
+        if (!target) return false
+        if (!isValidWeaponId(weaponId)) return false
+        if (weaponId.startsWith('custom-') && !state.customWeapons.some((w) => w.id === weaponId)) {
+          return false
+        }
+        const current = target.weaponCollapseOverrides
+        if (value === null ? !(weaponId in current) : current[weaponId] === value) return true
+        // Keep the write-side cap identical to the read-side sanitizer;
+        // otherwise an over-cap map silently loses entries on the next load.
+        if (
+          value !== null
+          && current[weaponId] === undefined
+          && Object.keys(current).length >= MAX_WEAPON_COLLAPSE_OVERRIDES
+        ) {
+          return false
+        }
+        const next = { ...current }
+        if (value === null) delete next[weaponId]
+        else next[weaponId] = value
+        set((s) => ({
+          accounts: s.accounts.map((account) =>
+            account.id === target.id ? { ...account, weaponCollapseOverrides: next } : account,
+          ),
+          ...(target.id !== s.activeAccountId ? { activeAccountId: target.id } : {}),
+        }))
+        return true
+      },
+
       addAccount: (name?: string) => {
         // 容量满时返回 null(调用方不能拿到一个"看似成功"的 id)
         if (get().accounts.length >= MAX_ACCOUNTS) return null
@@ -274,6 +330,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             essenceStatus: {},
             weaponNotes: {},
             selectedWeaponIds: [],
+            weaponCollapseOverrides: {},
           }
           return {
             accounts: [...s.accounts, account],
@@ -324,7 +381,8 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
       applyAccounts: (accounts: EssenceAccount[]) => {
         if (accounts.length === 0) return
         set((s) => {
-          const next = sanitizeCloudAccounts(accounts)
+          const activeCustomIds = new Set(s.customWeapons.map((weapon) => weapon.id))
+          const next = sanitizeCloudAccounts(accounts, activeCustomIds)
           if (next.length === 0) return s
           const active = next.find((a) => a.id === s.activeAccountId) ?? next[0]
           return {
@@ -344,9 +402,16 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
        * a backup round-trip must reproduce the exported active profile. Ids are
        * preserved by sanitizeCloudAccounts so re-importing stays idempotent.
        */
-      restoreAccounts: (accounts: unknown, activeAccountId?: unknown) =>
+      restoreAccounts: (
+        accounts: unknown,
+        activeAccountId?: unknown,
+        activeCustomIds?: ReadonlySet<string>,
+      ) =>
         set((s) => {
-          const next = sanitizeCloudAccounts(accounts)
+          const next = sanitizeCloudAccounts(
+            accounts,
+            activeCustomIds ?? new Set(s.customWeapons.map((weapon) => weapon.id)),
+          )
           if (next.length === 0) return s
           const preferred = typeof activeAccountId === 'string' ? activeAccountId : ''
           const active =
@@ -361,6 +426,39 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             weaponNotes: active.weaponNotes,
           }
         }),
+
+      /**
+       * Restore accounts + global preferences from a backup in one persist
+       * write, so rehydration never sees a custom-weapon list that doesn't
+       * match the account marks stored beside it.
+       */
+      restoreBackup: (
+        accounts: unknown,
+        activeAccountId: unknown,
+        activeCustomIds: ReadonlySet<string>,
+        preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
+      ) => {
+        let applied = false
+        set((s) => {
+          const next = sanitizeCloudAccounts(accounts, activeCustomIds)
+          if (next.length === 0) return s
+          const preferred = typeof activeAccountId === 'string' ? activeAccountId : ''
+          const active =
+            next.find((account) => account.id === preferred) ??
+            next.find((account) => account.id === s.activeAccountId) ??
+            next[0]
+          applied = true
+          return {
+            ...preferences,
+            accounts: next,
+            activeAccountId: active.id,
+            weaponOwnership: active.weaponOwnership,
+            essenceStatus: active.essenceStatus,
+            weaponNotes: active.weaponNotes,
+          }
+        })
+        return applied
+      },
 
       /**
        * Patch one profile's marks (single-account import / third-party data).
@@ -378,6 +476,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             s.accounts.find((account) => account.id === s.activeAccountId) ??
             s.accounts[0]
           if (!target) return s
+          const activeCustomIds = new Set(s.customWeapons.map((weapon) => weapon.id))
           const [sanitized] = sanitizeCloudAccounts([{
             id: target.id,
             name: target.name,
@@ -385,7 +484,8 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             essenceStatus: marks.essenceStatus ?? target.essenceStatus,
             weaponNotes: marks.weaponNotes ?? target.weaponNotes,
             selectedWeaponIds: marks.selectedWeaponIds ?? target.selectedWeaponIds,
-          }])
+            weaponCollapseOverrides: marks.weaponCollapseOverrides ?? target.weaponCollapseOverrides,
+          }], activeCustomIds)
           if (!sanitized) return s
           const next: EssenceAccount = {
             id: target.id,
@@ -397,6 +497,10 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             selectedWeaponIds: marks.selectedWeaponIds === undefined
               ? target.selectedWeaponIds
               : sanitized.selectedWeaponIds,
+            // 省略 weaponCollapseOverrides = 保留目标账号已有折叠设置（旧备份文件）。
+            weaponCollapseOverrides: marks.weaponCollapseOverrides === undefined
+              ? target.weaponCollapseOverrides
+              : sanitized.weaponCollapseOverrides,
           }
           const accounts = s.accounts.map((account) => (account.id === target.id ? next : account))
           if (target.id !== s.activeAccountId) return { accounts }
@@ -448,6 +552,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             weaponOwnership: strip(account.weaponOwnership),
             essenceStatus: strip(account.essenceStatus),
             weaponNotes: strip(account.weaponNotes),
+            weaponCollapseOverrides: strip(account.weaponCollapseOverrides),
             // 已选武器里的自定义武器 id 同步清理，否则切换账号时会残留。
             selectedWeaponIds: account.selectedWeaponIds.filter((id) => id !== weaponId),
           }))
@@ -476,6 +581,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             essenceStatus: {},
             weaponNotes: {},
             selectedWeaponIds: [],
+            weaponCollapseOverrides: {},
           }
           return {
             ...FLAG_DEFAULTS,
@@ -540,12 +646,14 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
           setWeaponOwnership: current.setWeaponOwnership,
           setEssenceStatus: current.setEssenceStatus,
           setWeaponNote: current.setWeaponNote,
+          setWeaponCollapseOverride: current.setWeaponCollapseOverride,
           addAccount: current.addAccount,
           renameAccount: current.renameAccount,
           removeAccount: current.removeAccount,
           setActiveAccount: current.setActiveAccount,
           applyAccounts: current.applyAccounts,
           restoreAccounts: current.restoreAccounts,
+          restoreBackup: current.restoreBackup,
           replaceAccountMarks: current.replaceAccountMarks,
           addCustomWeapon: current.addCustomWeapon,
           removeCustomWeapon: current.removeCustomWeapon,
@@ -579,6 +687,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
        */
       onRehydrateStorage: () => {
         return () => {
+          if (storageRehydrateDepth > 0) return
           try {
             const resolvedState = useEssenceSettingsStore.getState()
             // Serialize with the same envelope zustand/persist uses.
@@ -598,3 +707,24 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
     },
   ),
 )
+
+// Another tab may change fold overrides/marks through the same persisted key.
+// Rehydrate on the browser storage event so independent tab edits converge
+// instead of the later full-store write dropping the other tab's changes.
+if (typeof window !== 'undefined') {
+  const crossTabWindow = window as Window & { __cepEssenceSettingsListener?: boolean }
+  if (!crossTabWindow.__cepEssenceSettingsListener) {
+    crossTabWindow.__cepEssenceSettingsListener = true
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'essence-settings' || !event.newValue) return
+      storageRehydrateDepth += 1
+      try {
+        void Promise.resolve(useEssenceSettingsStore.persist.rehydrate()).finally(() => {
+          storageRehydrateDepth -= 1
+        })
+      } catch {
+        storageRehydrateDepth -= 1
+      }
+    })
+  }
+}

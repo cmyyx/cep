@@ -4,13 +4,14 @@ import { useEffect, useRef, useCallback } from 'react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useMatrixStore } from '@/stores/useMatrixStore'
 import { useRefinementStore } from '@/stores/useRefinementStore'
-import { DEFAULT_ACCOUNT_NAME, normalizeEssenceSettingsFlags, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
+import { DEFAULT_ACCOUNT_NAME, normalizeCategoryList, normalizeEssenceSettingsFlags, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { getSyncDataApi, postSyncDataApi, getTokens } from '@/lib/api'
 import { FEATURES } from '@/lib/features'
 import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
-import type { EssenceAccount } from '@/types/essence-settings'
+import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
+import { isCurrentSyncRequestId, nextSyncRequestId } from '@/lib/sync-request-sequence'
 
 import { regionI18nKey } from '@/data/region-i18n'
 
@@ -64,21 +65,44 @@ function syncStoresFromCloudPayload(raw: Record<string, unknown>) {
   try {
     const es = raw.essenceSettings as Record<string, unknown> | undefined
     if (es) {
-      const next: Record<string, unknown> = {}
-      if (Array.isArray(es.accounts)) {
-        // 通过 applyAccounts 应用账户:同步校正 activeAccountId 并刷新
-        // weaponOwnership/essenceStatus/weaponNotes 镜像字段
-        useEssenceSettingsStore.getState().applyAccounts(es.accounts as EssenceAccount[])
+      const current = useEssenceSettingsStore.getState()
+      // Custom weapons are global definitions, so resolve them BEFORE accounts:
+      // account fold overrides for a newly-added custom weapon must validate
+      // against the incoming custom-weapon set.
+      const incomingCustomWeapons = Array.isArray(es.customWeapons)
+        ? sanitizeCustomWeapons(es.customWeapons)
+        : current.customWeapons
+      const activeCustomIds = new Set(incomingCustomWeapons.map((weapon) => weapon.id))
+      const next: Record<string, unknown> = Array.isArray(es.customWeapons)
+        ? { customWeapons: incomingCustomWeapons }
+        : {}
+
+      const incomingAccounts = Array.isArray(es.accounts)
+        ? sanitizeCloudAccounts(es.accounts, activeCustomIds)
+        : []
+      if (incomingAccounts.length > 0) {
+        const active =
+          incomingAccounts.find((account) => account.id === current.activeAccountId) ??
+          incomingAccounts[0]
+        // One setState: customWeapons + accounts + flags persist together.
+        // Persisting them in separate writes lets a crash leave a mismatched
+        // pair that rehydration would prune.
+        Object.assign(next, {
+          accounts: incomingAccounts,
+          activeAccountId: active.id,
+          weaponOwnership: active.weaponOwnership,
+          essenceStatus: active.essenceStatus,
+          weaponNotes: active.weaponNotes,
+        })
+      } else if (es.accounts !== undefined) {
+        if (process.env.NODE_ENV !== 'production') console.warn('[syncStores] essenceSettings.accounts invalid or empty')
       }
-      if (es.accounts !== undefined && !Array.isArray(es.accounts)) {
-        if (process.env.NODE_ENV !== 'production') console.warn('[syncStores] essenceSettings.accounts invalid shape')
-      }
-      if (Array.isArray(es.customWeapons)) next.customWeapons = sanitizeCustomWeapons(es.customWeapons)
+
       Object.assign(next, normalizeEssenceSettingsFlags(es.flags))
       if (es.regionFirst !== undefined) next.regionFirst = es.regionFirst
       if (es.regionSecond !== undefined) next.regionSecond = es.regionSecond
-      if (Array.isArray(es.hiddenAcquisitionCategoriesList)) next.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter((id): id is string => typeof id === 'string')
-      if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) next.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter((id): id is string => typeof id === 'string')
+      if (Array.isArray(es.hiddenAcquisitionCategoriesList)) next.hiddenAcquisitionCategoriesList = normalizeCategoryList(es.hiddenAcquisitionCategoriesList)
+      if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) next.hiddenAcquisitionCategoriesPlans = normalizeCategoryList(es.hiddenAcquisitionCategoriesPlans)
       if (Object.keys(next).length > 0) {
         useEssenceSettingsStore.setState(next as Partial<ReturnType<typeof useEssenceSettingsStore.getState>>)
       }
@@ -126,6 +150,10 @@ function hasExistingLocalData(local: Record<string, unknown>): boolean {
       // 按账号保存的已选武器同样是用户数据（否则只选了武器的新设备
       // 会在首次拉取时被云端静默覆盖）。
       if (Array.isArray(raw.selectedWeaponIds) && raw.selectedWeaponIds.length > 0) return true
+      // Per-account fold overrides are explicit user data too. Treat a
+      // fold-only account as non-empty so the first pull cannot wipe it.
+      const overrides = raw.weaponCollapseOverrides
+      if (overrides && typeof overrides === 'object' && Object.keys(overrides).length > 0) return true
     }
     const cw = es.customWeapons as unknown[] | undefined
     if (Array.isArray(cw) && cw.length > 0) return true
@@ -184,6 +212,7 @@ function buildSummaryRows(data: Record<string, unknown>): Record<string, string>
     essence: String(sumOf('essenceStatus')),
     customWeapons: String(Array.isArray(es?.customWeapons) ? es!.customWeapons.length : 0),
     weaponNotes: String(sumOf('weaponNotes')),
+    foldOverrides: String(sumOf('weaponCollapseOverrides')),
   }
 }
 
@@ -387,9 +416,11 @@ function collectSyncData(): Record<string, unknown> {
       const rawAccounts = Array.isArray(s.accounts) && s.accounts.length > 0
         ? s.accounts
         : [{ id: 'acc_legacy', name: '账号 1', weaponOwnership: s.weaponOwnership ?? {}, essenceStatus: s.essenceStatus ?? {}, weaponNotes: s.weaponNotes ?? {} }]
+      const customWeapons = sanitizeCustomWeapons(s.customWeapons)
+      const activeCustomIds = new Set(customWeapons.map((weapon) => weapon.id))
       data.essenceSettings = {
-        accounts: sanitizeCloudAccounts(rawAccounts),
-        customWeapons: s.customWeapons ?? [],
+        accounts: sanitizeCloudAccounts(rawAccounts, activeCustomIds),
+        customWeapons,
         flags: normalizeEssenceSettingsFlags(s),
         regionFirst: s.regionFirst ?? null, regionSecond: s.regionSecond ?? null,
         hiddenAcquisitionCategoriesList: Array.isArray(s.hiddenAcquisitionCategoriesList) ? s.hiddenAcquisitionCategoriesList : [],
@@ -509,16 +540,7 @@ export function useAutoSync() {
     }
     try {
       const es = raw.essenceSettings as Record<string, unknown> | undefined
-      if (es) {
-        const current = JSON.parse(localStorage.getItem('essence-settings') || '{}')
-        const state = current?.state ?? current
-        if (Array.isArray(es.accounts)) state.accounts = sanitizeCloudAccounts(es.accounts)
-        if (Array.isArray(es.customWeapons)) state.customWeapons = sanitizeCustomWeapons(es.customWeapons)
-        Object.assign(state, normalizeEssenceSettingsFlags(es.flags))
-        if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
-        if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
-        localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
-      }
+      if (es) applyCloudEssenceSettingsToLocalStorage(es)
     } catch {
       if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: essence-settings write failed')
     }
@@ -582,7 +604,7 @@ export function useAutoSync() {
           const cloudRaw = latest.data as Record<string, unknown> | null
           const localData = collectSyncData()
           const localRows = buildSummaryRows(localData)
-          const cloudRows = cloudRaw ? buildSummaryRows(cloudRaw) : { weapons: '0', equip: '', ownership: '0', essence: '0', customWeapons: '0', weaponNotes: '0' }
+          const cloudRows = cloudRaw ? buildSummaryRows(cloudRaw) : { weapons: '0', equip: '', ownership: '0', essence: '0', customWeapons: '0', weaponNotes: '0', foldOverrides: '0' }
           const settingsDiff = cloudRaw ? buildSettingsDiff(localData, cloudRaw) : []
           const pushInfo: SyncConflictInfo = {
             type: 'push_conflict',
@@ -645,6 +667,7 @@ export function useAutoSync() {
 
   // ── Pull from cloud ────────────────────────────────────
   const pullFromCloud = useCallback(async () => {
+    const pullRequestId = nextSyncRequestId()
     if (!getTokens().accessToken) {
       // Token not yet available — mark pull as "completed" so it doesn't
       // permanently block auto-pushes. The first real pull will happen
@@ -654,6 +677,9 @@ export function useAutoSync() {
     }
     try {
       const res = await getSyncDataApi()
+      // Discard a stale response if a newer pull started while this one was in
+      // flight; otherwise an older version can replace the newer local state.
+      if (!isCurrentSyncRequestId(pullRequestId)) return
       // Cache result so Account page can reuse it instead of making its own GET
       _lastPullResult = { data: res.data, version: res.version, updatedAt: res.updatedAt }
       notifyPullResult()

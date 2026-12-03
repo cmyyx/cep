@@ -2,8 +2,9 @@
  * Game-account profile helpers for the essence planner (protocol v3).
  *
  * A website user may maintain multiple game accounts; each game account
- * owns its own marks (weapon ownership / essence status / weapon notes).
- * Custom weapons and UI preferences stay global.
+ * owns its own marks (weapon ownership / essence status / weapon notes) and
+ * per-weapon fold overrides. Custom weapons and general UI preferences stay
+ * global.
  *
  * Sync limits are enforced as SUMS across accounts (the game accounts share
  * the website account's quota) — see cep-backend validateSyncPayload.
@@ -12,6 +13,7 @@
 import type { EssenceAccount } from '@/types/essence-settings'
 import { resolveWeaponId, resolveWeaponIdKeys } from '@/lib/resolve-weapon-id'
 import { isValidWeaponId } from '@/lib/persist-sanitizer'
+import { sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
 
 /** Max game-account profiles per website account (must match backend). */
 export const MAX_ACCOUNTS = 10
@@ -73,7 +75,10 @@ export function clampAccountName(name: string): string {
  * well-formed accounts: resolves preview:* ids, drops unknown weapon ids,
  * normalizes names/ids, and caps the list at MAX_ACCOUNTS.
  */
-export function sanitizeCloudAccounts(value: unknown): EssenceAccount[] {
+export function sanitizeCloudAccounts(
+  value: unknown,
+  activeCustomIds?: ReadonlySet<string>,
+): EssenceAccount[] {
   if (!Array.isArray(value)) return []
   const accounts: EssenceAccount[] = []
   const usedIds = new Set<string>()
@@ -98,6 +103,10 @@ export function sanitizeCloudAccounts(value: unknown): EssenceAccount[] {
       essenceStatus: sanitizeMarks(raw.essenceStatus, isBoolean),
       weaponNotes: sanitizeMarks(raw.weaponNotes, isString),
       selectedWeaponIds: sanitizeWeaponIdList(raw.selectedWeaponIds),
+      weaponCollapseOverrides: sanitizeWeaponCollapseOverrides(
+        raw.weaponCollapseOverrides,
+        activeCustomIds,
+      ),
     })
   }
   return accounts

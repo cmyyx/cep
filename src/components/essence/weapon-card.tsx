@@ -1,13 +1,17 @@
 'use client'
 
-import { memo, useCallback } from 'react'
+import { memo, useCallback, type KeyboardEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
 import { useMatrixStore } from '@/stores/useMatrixStore'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
-import { Check } from 'lucide-react'
+import { Switch } from '@/components/ui/switch'
+import { Check, RotateCcw } from 'lucide-react'
+import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
+import { nextWeaponCollapseOverride, resolveWeaponCollapsed } from '@/lib/weapon-collapse'
+import { showAppToast } from '@/lib/app-toast'
 import { useMobileLongPressTooltip } from '@/hooks/use-mobile-long-press-tooltip'
 import { withImageCacheVersion } from '@/lib/image-url'
 import { getWeaponWikiPreview } from '@/lib/weapon-wiki-preview'
@@ -20,6 +24,7 @@ import { weaponStatLabel } from '@/lib/weapon-stats'
 import { PLANNER_SELECTED_BADGE_CLASS, PLANNER_SELECTED_RING_CLASS } from '@/lib/planner-selection-styles'
 
 import type { Weapon } from '@/types/matrix'
+import type { WeaponCollapseOverride } from '@/types/essence-settings'
 import type { WikiLocale } from '@/types/wiki'
 
 interface WeaponCardProps {
@@ -27,6 +32,10 @@ interface WeaponCardProps {
   isSelected: boolean
   isOnBanner?: boolean
   disabled?: boolean
+  /** Settings-derived folded state, supplied by the left-hand weapon grid. */
+  collapseDefault?: boolean
+  /** Explicit per-account override, supplied by the left-hand weapon grid. */
+  collapseOverride?: WeaponCollapseOverride
 }
 
 /**
@@ -39,6 +48,8 @@ export const WeaponCard = memo(function WeaponCard({
   isSelected,
   isOnBanner,
   disabled,
+  collapseDefault,
+  collapseOverride,
 }: WeaponCardProps) {
   const t = useTranslations()
   const { text: wikiText, ready: wikiTextReady } = useWikiTranslations()
@@ -46,6 +57,7 @@ export const WeaponCard = memo(function WeaponCard({
     acquisitionCategoryLabelText(categoryId, wikiText, t)
   const locale = useLocale()
   const toggleWeapon = useMatrixStore((s) => s.toggleWeapon)
+  const setWeaponCollapseOverride = useEssenceSettingsStore((s) => s.setWeaponCollapseOverride)
   const {
     open,
     triggerRef,
@@ -62,6 +74,36 @@ export const WeaponCard = memo(function WeaponCard({
     if (swallowLongPressClick()) return
     toggleWeapon(weapon.id)
   }, [toggleWeapon, weapon.id, swallowLongPressClick])
+
+  const showCollapseControl = typeof collapseDefault === 'boolean'
+  const defaultCollapsed = collapseDefault === true
+  const collapsed = resolveWeaponCollapsed(collapseOverride, defaultCollapsed)
+  const handleCollapseChange = useCallback((nextCollapsed: boolean) => {
+    const applied = setWeaponCollapseOverride(
+      weapon.id,
+      nextWeaponCollapseOverride(nextCollapsed, defaultCollapsed),
+    )
+    if (!applied) {
+      showAppToast({ tone: 'error', text: t('essence.weaponFoldLimitReached') })
+    }
+  }, [defaultCollapsed, setWeaponCollapseOverride, t, weapon.id])
+  const resetCollapse = useCallback(() => {
+    setWeaponCollapseOverride(weapon.id, null)
+  }, [setWeaponCollapseOverride, weapon.id])
+
+  // Keyboard path for the tooltip controls: focus stays on the card (the
+  // tooltip popup is not in the tab order), so F toggles and R resets.
+  const handleCardKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!showCollapseControl || event.metaKey || event.ctrlKey || event.altKey) return
+    const key = event.key.toLowerCase()
+    if (key === 'f') {
+      event.preventDefault()
+      handleCollapseChange(!collapsed)
+    } else if (key === 'r' && collapseOverride) {
+      event.preventDefault()
+      resetCollapse()
+    }
+  }, [collapsed, collapseOverride, handleCollapseChange, resetCollapse, showCollapseControl])
 
   const wid = weapon.id || 'wpn_sword_0001'
   const isCustom = wid.startsWith('custom-')
@@ -88,6 +130,8 @@ export const WeaponCard = memo(function WeaponCard({
       size="card"
       type="button"
       onClick={handleToggle}
+      onKeyDown={handleCardKeyDown}
+      aria-keyshortcuts={showCollapseControl ? 'F R' : undefined}
       disabled={disabled}
       onPointerDown={isMobile ? handlePointerDown : undefined}
       onPointerMove={isMobile ? handlePointerMove : undefined}
@@ -207,7 +251,7 @@ export const WeaponCard = memo(function WeaponCard({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain bg-popover p-3 text-popover-foreground shadow-[var(--shadow-card)]',
+          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] items-start overflow-y-auto overscroll-contain bg-popover p-3 text-popover-foreground shadow-[var(--shadow-card)]',
           isMobile && 'data-closed:animate-none',
         )}
       >
@@ -223,6 +267,33 @@ export const WeaponCard = memo(function WeaponCard({
             { label: weaponStatLabel(weapon.specialAbility, t), ...preview.values[2], truncate: true },
           ].filter((_, index) => [weapon.primaryStat, weapon.elementalDamage, weapon.specialAbility][index] !== null)}
           characters={weapon.chars}
+          toolbar={showCollapseControl ? (
+            <div className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1">
+              <div className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-xs font-medium text-foreground">{t('essence.weaponFoldToggle')}</span>
+                {collapseOverride && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="text-muted-foreground hover:text-foreground"
+                    onClick={resetCollapse}
+                    aria-label={t('essence.weaponFoldReset')}
+                    title={t('essence.weaponFoldReset')}
+                  >
+                    <RotateCcw className="size-3" />
+                  </Button>
+                )}
+              </div>
+              <Switch
+                size="sm"
+                checked={collapsed}
+                onCheckedChange={handleCollapseChange}
+                aria-label={t('essence.weaponFoldToggle')}
+                aria-description={`${t(collapseOverride ? 'essence.weaponFoldCustomized' : 'essence.weaponFoldFollowingSettings')} · ${t(defaultCollapsed ? 'essence.weaponFoldDefaultCollapsed' : 'essence.weaponFoldDefaultVisible')}`}
+              />
+            </div>
+          ) : undefined}
           footer={<p className="text-xs text-muted-foreground">{t('essence.acquisitionSourceLabel')}: {acquisitionLabel}</p>}
           wikiHref={!isCustom && !isPreview ? preview.wikiHref : undefined}
         />

@@ -107,6 +107,18 @@ it('collapses administrator variants behind one localized name', () => {
   expect(screen.getAllByText('L:chr_9000_endmin')).toHaveLength(1)
 })
 
+it('renders an optional toolbar directly under the header', () => {
+  render(
+    <PlannerWikiPreview
+      title="Test weapon"
+      rarity={6}
+      rows={[]}
+      toolbar={<span>Fold controls</span>}
+    />,
+  )
+  expect(screen.getByText('Fold controls')).toBeTruthy()
+})
+
 it('keeps the header unchanged when no characters are associated', () => {
   render(<PlannerWikiPreview title="Custom" rarity={6} rows={[]} />)
 

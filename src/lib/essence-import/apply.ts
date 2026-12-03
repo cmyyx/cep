@@ -7,7 +7,7 @@
 
 import { useEssenceSettingsStore, normalizeEssenceSettingsFlags, normalizeCategoryList } from '@/stores/useEssenceSettingsStore'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
-import type { AccountMarksPatch, EssenceSettingsState, SettingKey } from '@/types/essence-settings'
+import type { AccountMarksPatch, EssenceRestorePreferences, SettingKey } from '@/types/essence-settings'
 
 /** How a CEP backup applies to the local account list. */
 export type EssenceRestoreMode =
@@ -76,6 +76,7 @@ export function listFileAccounts(data: unknown): FileAccountSummary[] {
       if (isRecord(account[field])) markCount += Object.keys(account[field] as object).length
     }
     if (Array.isArray(account.selectedWeaponIds)) markCount += account.selectedWeaponIds.length
+    if (isRecord(account.weaponCollapseOverrides)) markCount += Object.keys(account.weaponCollapseOverrides).length
     return {
       id: key,
       name: typeof account.name === 'string' ? account.name : '',
@@ -105,6 +106,7 @@ function readFileMarks(data: Record<string, unknown>, sourceAccountId?: string):
       essenceStatus: raw.essenceStatus ?? {},
       weaponNotes: raw.weaponNotes ?? {},
       ...(Array.isArray(raw.selectedWeaponIds) ? { selectedWeaponIds: raw.selectedWeaponIds } : {}),
+      ...(isRecord(raw.weaponCollapseOverrides) ? { weaponCollapseOverrides: raw.weaponCollapseOverrides } : {}),
     }
   }
   return {
@@ -112,26 +114,14 @@ function readFileMarks(data: Record<string, unknown>, sourceAccountId?: string):
     essenceStatus: data.essenceStatus ?? {},
     weaponNotes: data.weaponNotes ?? {},
     ...(Array.isArray(data.selectedWeaponIds) ? { selectedWeaponIds: data.selectedWeaponIds } : {}),
+    ...(isRecord(data.weaponCollapseOverrides) ? { weaponCollapseOverrides: data.weaponCollapseOverrides } : {}),
   }
 }
 
 // ─── Global (account-independent) preferences ───────────────
 
 /** Everything the `essence-settings` module carries that is NOT per-account. */
-type GlobalPreferences = Pick<
-  EssenceSettingsState,
-  | 'customWeapons'
-  | 'regionFirst'
-  | 'regionSecond'
-  | 'hiddenAcquisitionCategoriesList'
-  | 'hiddenAcquisitionCategoriesPlans'
-  | 'weaponFilterCollapsed'
-  | 'hiddenWeaponsCollapsed'
-  | 'autoSyncEnabled'
-  | 'notifyOnSync'
-  | 'notifyOnPull'
-> &
-  Record<SettingKey, boolean>
+type GlobalPreferences = EssenceRestorePreferences & Record<SettingKey, boolean>
 
 /**
  * Read the file's global preferences. A missing field falls back to the app
@@ -172,8 +162,27 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
   const mode = options.mode ?? (accounts.length > 0 ? 'restore' : 'active')
 
   if (mode === 'restore' && accounts.length > 0) {
-    store.restoreAccounts(accounts, data.activeAccountId)
-    useEssenceSettingsStore.setState(readGlobalPreferences(data))
+    // Global custom weapons define which custom-* overrides are valid. Read the
+    // file's set first and hand it to restoreAccounts instead of relying on the
+    // old store value, otherwise a newly-added custom weapon's override is lost.
+    const preferences = readGlobalPreferences(data)
+    const activeCustomIds = new Set(preferences.customWeapons.map((weapon) => weapon.id))
+    // One store write: rehydration must never observe the new custom-weapon
+    // list with the old accounts (or vice versa), or it would prune marks.
+    const restored = store.restoreBackup(accounts, data.activeAccountId, activeCustomIds, preferences)
+    if (!restored) {
+      // Malformed backup (all account entries dropped): apply the file's global
+      // preferences and prune retained custom-* overrides against its custom
+      // weapon set in one write.
+      const current = useEssenceSettingsStore.getState()
+      const pruned = store.restoreBackup(
+        current.accounts,
+        current.activeAccountId,
+        activeCustomIds,
+        preferences,
+      )
+      if (!pruned) useEssenceSettingsStore.setState(preferences)
+    }
     return
   }
 

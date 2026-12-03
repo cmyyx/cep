@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { sanitizeWeaponIdArray, getActiveCustomWeaponIds } from '@/lib/persist-sanitizer'
-import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
+import { isExternalSettingsHydration, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { weapons } from '@/data/weapons'
 import { resolveWeaponId } from '@/lib/resolve-weapon-id'
 import { dungeons } from '@/data/dungeons'
@@ -49,9 +49,15 @@ function loadAccountSelection(accountId: string): string[] {
  * account keeps what the user just had, the incoming one gets its own list.
  * Exported for tests (the live path is the store subscription below).
  */
-export function swapAccountSelection(prevAccountId: string, nextAccountId: string): void {
+export function swapAccountSelection(
+  prevAccountId: string,
+  nextAccountId: string,
+  persistOutgoing = true,
+): void {
   if (prevAccountId === nextAccountId) return
-  storeAccountSelection(prevAccountId, useMatrixStore.getState().selectedWeaponIds)
+  if (persistOutgoing) {
+    storeAccountSelection(prevAccountId, useMatrixStore.getState().selectedWeaponIds)
+  }
   const next = loadAccountSelection(nextAccountId)
   cancelPlansUpdate()
   useMatrixStore.setState({ selectedWeaponIds: next, plansStale: true })
@@ -388,6 +394,16 @@ export const useMatrixStore = create<MatrixState>()(
 useEssenceSettingsStore.subscribe((state, prevState) => {
   try {
     if (!state.separateSelectionPerAccount) return
+    // Another tab rehydrated this store. Load its active account's selection
+    // without writing this tab's stale in-memory list back to the outgoing
+    // account (which would erase the other tab's edit).
+    if (isExternalSettingsHydration()) {
+      const next = loadAccountSelection(state.activeAccountId)
+      cancelPlansUpdate()
+      useMatrixStore.setState({ selectedWeaponIds: next, plansStale: true })
+      schedulePlansUpdate(useMatrixStore.setState, useMatrixStore.getState)
+      return
+    }
     // 开关刚打开：把眼前这份选择登记给当前账号，不清空。
     if (prevState.separateSelectionPerAccount !== state.separateSelectionPerAccount) {
       storeAccountSelection(state.activeAccountId, useMatrixStore.getState().selectedWeaponIds)
@@ -404,6 +420,9 @@ useEssenceSettingsStore.subscribe((state, prevState) => {
 useMatrixStore.subscribe((state, prevState) => {
   if (state.selectedWeaponIds === prevState.selectedWeaponIds) return
   try {
+    // The selection was loaded from an external snapshot, not edited locally;
+    // do not echo it back into the freshly rehydrated account.
+    if (isExternalSettingsHydration()) return
     storeAccountSelection(
       useEssenceSettingsStore.getState().activeAccountId,
       state.selectedWeaponIds,

@@ -131,12 +131,21 @@ describe('countItems: essence-settings', () => {
       weaponNotes: { wpn_claym_0017: 'x' },
     })).toBe(3)
   })
+
+  it('counts per-account fold overrides', () => {
+    expect(countItems('essence-settings', {
+      accounts: [
+        { id: 'a', name: 'A', weaponCollapseOverrides: { wpn_sword_0022: 'collapse', wpn_claym_0017: 'expand' } },
+        { id: 'b', name: 'B', weaponCollapseOverrides: { wpn_funnel_0001: 'collapse' } },
+      ],
+    })).toBe(3)
+  })
 })
 
 describe('projectEssenceSettingsForExport', () => {
   it('drops the duplicated active-account mirror and keeps everything else', () => {
     const projected = projectEssenceSettingsForExport({
-      accounts: [{ id: 'a', name: 'A', weaponOwnership: { wpn_claym_0017: true }, essenceStatus: {}, weaponNotes: {} }],
+      accounts: [{ id: 'a', name: 'A', weaponOwnership: { wpn_claym_0017: true }, essenceStatus: {}, weaponNotes: {}, weaponCollapseOverrides: { wpn_sword_0022: 'collapse' } }],
       activeAccountId: 'a',
       weaponOwnership: { wpn_claym_0017: true },
       essenceStatus: { wpn_sword_0012: true },
@@ -152,6 +161,8 @@ describe('projectEssenceSettingsForExport', () => {
     expect(projected?.activeAccountId).toBe('a')
     expect(projected?.regionFirst).toBe('r1')
     expect(projected?.hideFourStarWeaponsList).toBe(true)
+    expect((projected?.accounts as { weaponCollapseOverrides?: unknown }[])[0].weaponCollapseOverrides)
+      .toEqual({ wpn_sword_0022: 'collapse' })
     expect(projected?.autoSyncEnabled).toBe(false)
     expect('weaponOwnership' in (projected ?? {})).toBe(false)
     expect('essenceStatus' in (projected ?? {})).toBe(false)

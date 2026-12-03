@@ -60,6 +60,7 @@ function seedAccount() {
         essenceStatus: {},
         weaponNotes: {},
         selectedWeaponIds: [],
+        weaponCollapseOverrides: {},
       },
     ],
     activeAccountId: 'acc_a',

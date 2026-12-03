@@ -1,5 +1,16 @@
 import type { Weapon } from './matrix'
 
+/**
+ * Per-weapon fold override for the weapon list.
+ *
+ * 'collapse' forces the weapon into the folded section, 'expand' forces it into
+ * the main grid. An absent entry means "follow the list settings".
+ */
+export type WeaponCollapseOverride = 'collapse' | 'expand'
+
+/** Explicit fold overrides keyed by weapon id, scoped to one game account. */
+export type WeaponCollapseOverrides = Record<string, WeaponCollapseOverride>
+
 /** All boolean settings, keyed for generic toggle. */
 export interface EssenceSettingsFlags {
   // ── 武器列表侧 ──
@@ -28,8 +39,9 @@ export interface EssenceSettingsFlags {
 export type SettingKey = keyof EssenceSettingsFlags
 
 /**
- * One game-account profile. Marks (ownership / essence / notes) are isolated
- * per account; custom weapons and UI preferences are global.
+ * One game-account profile. Marks (ownership / essence / notes), the planner
+ * selection and per-weapon fold overrides are isolated per account; custom
+ * weapons and general UI preferences are global.
  */
 export interface EssenceAccount {
   id: string
@@ -44,6 +56,27 @@ export interface EssenceAccount {
    * `selectedWeaponIds` 始终是「当前账号」的镜像（见 useMatrixStore）。
    */
   selectedWeaponIds: string[]
+  /**
+   * 该账号的单件武器折叠覆盖。
+   *
+   * 只有用户明确折叠/展开过的武器才会出现在这里；缺失表示跟随武器列表设置。
+   * 该字段跟随账号导入/导出/云同步，不与全局 UI 偏好混在一起。
+   */
+  weaponCollapseOverrides: WeaponCollapseOverrides
+}
+
+/** Global preferences restored together with the account list in one write. */
+export interface EssenceRestorePreferences {
+  customWeapons: Weapon[]
+  regionFirst: string | null
+  regionSecond: string | null
+  hiddenAcquisitionCategoriesList: string[]
+  hiddenAcquisitionCategoriesPlans: string[]
+  weaponFilterCollapsed: boolean
+  hiddenWeaponsCollapsed: boolean
+  autoSyncEnabled: boolean
+  notifyOnSync: boolean
+  notifyOnPull: boolean
 }
 
 /**
@@ -56,6 +89,8 @@ export interface AccountMarksPatch {
   weaponNotes?: unknown
   /** 省略 = 保留目标账号已有的选择（旧备份文件不带这个字段）。 */
   selectedWeaponIds?: unknown
+  /** 省略 = 保留目标账号已有的折叠覆盖（旧备份文件不带这个字段）。 */
+  weaponCollapseOverrides?: unknown
 }
 
 /**
@@ -96,6 +131,11 @@ export type EssenceSettingsState = EssenceSettingsFlags &
     setWeaponOwnership: (weaponId: string, owned: boolean) => void
     setEssenceStatus: (weaponId: string, status: boolean) => void
     setWeaponNote: (weaponId: string, note: string) => void
+    /** Set or clear one weapon's fold override on the ACTIVE game account. */
+    setWeaponCollapseOverride: (
+      weaponId: string,
+      value: WeaponCollapseOverride | null,
+    ) => boolean
     addCustomWeapon: (weapon: Weapon) => void
     removeCustomWeapon: (weaponId: string) => void
     updateCustomWeapon: (weaponId: string, weapon: Weapon) => void
@@ -109,7 +149,22 @@ export type EssenceSettingsState = EssenceSettingsFlags &
     /** Replace all profiles from a cloud payload (keeps active id when possible). */
     applyAccounts: (accounts: EssenceAccount[]) => void
     /** Replace all profiles from an import file; prefers the file's active account id. */
-    restoreAccounts: (accounts: unknown, activeAccountId?: unknown) => void
+    restoreAccounts: (
+      accounts: unknown,
+      activeAccountId?: unknown,
+      activeCustomIds?: ReadonlySet<string>,
+    ) => void
+    /**
+     * Atomically restore accounts and global preferences from a backup.
+     * Persisting customWeapons separately from accounts can make rehydration
+     * observe a mismatched pair and prune valid marks.
+     */
+    restoreBackup: (
+      accounts: unknown,
+      activeAccountId: unknown,
+      activeCustomIds: ReadonlySet<string>,
+      preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
+    ) => boolean
     /** Replace one profile's marks (single-account import / third-party essence data). */
     replaceAccountMarks: (accountId: string | undefined, marks: AccountMarksPatch) => void
     /**
