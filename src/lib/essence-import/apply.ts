@@ -171,9 +171,17 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
     // list with the old accounts (or vice versa), or it would prune marks.
     const restored = store.restoreBackup(accounts, data.activeAccountId, activeCustomIds, preferences)
     if (!restored) {
-      // Malformed backup (all account entries dropped): preserve the previous
-      // behavior of still applying the file's global preferences.
-      useEssenceSettingsStore.setState(preferences)
+      // Malformed backup (all account entries dropped): apply the file's global
+      // preferences and prune retained custom-* overrides against its custom
+      // weapon set in one write.
+      const current = useEssenceSettingsStore.getState()
+      const pruned = store.restoreBackup(
+        current.accounts,
+        current.activeAccountId,
+        activeCustomIds,
+        preferences,
+      )
+      if (!pruned) useEssenceSettingsStore.setState(preferences)
     }
     return
   }

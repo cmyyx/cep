@@ -11,6 +11,7 @@ import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
+import { isCurrentSyncRequestId, nextSyncRequestId } from '@/lib/sync-request-sequence'
 
 import { regionI18nKey } from '@/data/region-i18n'
 
@@ -520,8 +521,6 @@ export function useAutoSync() {
   const pullCompletedRef = useRef(false)
   /** Timestamp of last visibility-change pull — 30s cooldown. */
   const lastVisibilityPullRef = useRef(0)
-  /** Monotonic pull sequence; an older response must not overwrite a newer one. */
-  const pullRequestIdRef = useRef(0)
   /** Max retries for pushToCloud while waiting for first pull to complete. */
   const pushRetryCountRef = useRef(0)
 
@@ -668,7 +667,7 @@ export function useAutoSync() {
 
   // ── Pull from cloud ────────────────────────────────────
   const pullFromCloud = useCallback(async () => {
-    const pullRequestId = ++pullRequestIdRef.current
+    const pullRequestId = nextSyncRequestId()
     if (!getTokens().accessToken) {
       // Token not yet available — mark pull as "completed" so it doesn't
       // permanently block auto-pushes. The first real pull will happen
@@ -680,7 +679,7 @@ export function useAutoSync() {
       const res = await getSyncDataApi()
       // Discard a stale response if a newer pull started while this one was in
       // flight; otherwise an older version can replace the newer local state.
-      if (pullRequestId !== pullRequestIdRef.current) return
+      if (!isCurrentSyncRequestId(pullRequestId)) return
       // Cache result so Account page can reuse it instead of making its own GET
       _lastPullResult = { data: res.data, version: res.version, updatedAt: res.updatedAt }
       notifyPullResult()

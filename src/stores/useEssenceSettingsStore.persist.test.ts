@@ -5,6 +5,7 @@ import {
   normalizeEssenceSettingsFlags,
   useEssenceSettingsStore,
 } from './useEssenceSettingsStore'
+import { useMatrixStore } from './useMatrixStore'
 
 const preferences = {
   customWeapons: [],
@@ -35,18 +36,20 @@ function account(id = 'acc_a') {
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
+  useMatrixStore.setState({ selectedWeaponIds: [] })
   useEssenceSettingsStore.getState().resetAllSettings()
 })
 
 describe('restoreBackup persistence', () => {
   it('writes accounts and global preferences in one persist call', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    const activeId = useEssenceSettingsStore.getState().activeAccountId
     const restored = useEssenceSettingsStore.getState().restoreBackup(
       [{
-        ...account(),
+        ...account(activeId),
         weaponCollapseOverrides: { wpn_sword_0022: 'collapse' },
       }],
-      'acc_a',
+      activeId,
       new Set(),
       preferences,
     )
@@ -95,5 +98,32 @@ describe('cross-tab storage sync', () => {
       expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides)
         .toEqual({ wpn_sword_0022: 'expand' })
     })
+  })
+
+  it('loads the incoming active selection without writing the stale one back', async () => {
+    useMatrixStore.setState({ selectedWeaponIds: ['wpn_claym_0017'] })
+    const newValue = JSON.stringify({
+      state: {
+        accounts: [
+          { ...account('acc_a'), selectedWeaponIds: ['wpn_claym_0017'] },
+          { ...account('acc_b'), selectedWeaponIds: ['wpn_sword_0022'] },
+        ],
+        activeAccountId: 'acc_b',
+        customWeapons: [],
+      },
+      version: 0,
+    })
+    localStorage.setItem('essence-settings', newValue)
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: 'essence-settings',
+      newValue,
+    }))
+
+    await vi.waitFor(() => {
+      expect(useMatrixStore.getState().selectedWeaponIds).toEqual(['wpn_sword_0022'])
+    })
+    // The outgoing account's selection must not be overwritten by this tab.
+    expect(useEssenceSettingsStore.getState().accounts[0].selectedWeaponIds)
+      .toEqual(['wpn_claym_0017'])
   })
 })

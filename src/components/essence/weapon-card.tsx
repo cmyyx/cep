@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useCallback } from 'react'
+import { memo, useCallback, type KeyboardEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import Image from 'next/image'
@@ -91,6 +91,20 @@ export const WeaponCard = memo(function WeaponCard({
     setWeaponCollapseOverride(weapon.id, null)
   }, [setWeaponCollapseOverride, weapon.id])
 
+  // Keyboard path for the tooltip controls: focus stays on the card (the
+  // tooltip popup is not in the tab order), so F toggles and R resets.
+  const handleCardKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!showCollapseControl || event.metaKey || event.ctrlKey || event.altKey) return
+    const key = event.key.toLowerCase()
+    if (key === 'f') {
+      event.preventDefault()
+      handleCollapseChange(!collapsed)
+    } else if (key === 'r' && collapseOverride) {
+      event.preventDefault()
+      resetCollapse()
+    }
+  }, [collapsed, collapseOverride, handleCollapseChange, resetCollapse, showCollapseControl])
+
   const wid = weapon.id || 'wpn_sword_0001'
   const isCustom = wid.startsWith('custom-')
   const isPreview = wid.startsWith('preview:')
@@ -116,6 +130,8 @@ export const WeaponCard = memo(function WeaponCard({
       size="card"
       type="button"
       onClick={handleToggle}
+      onKeyDown={handleCardKeyDown}
+      aria-keyshortcuts={showCollapseControl ? 'F R' : undefined}
       disabled={disabled}
       onPointerDown={isMobile ? handlePointerDown : undefined}
       onPointerMove={isMobile ? handlePointerMove : undefined}

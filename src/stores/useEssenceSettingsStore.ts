@@ -188,6 +188,11 @@ function mergeWithDefaults(
  *  cross-tab storage event, otherwise two tabs would ping-pong forever. */
 let storageRehydrateDepth = 0
 
+/** True while an external storage event is rehydrating the settings store. */
+export function isExternalSettingsHydration(): boolean {
+  return storageRehydrateDepth > 0
+}
+
 /** Stable default account id used before hydration / after resets. */
 const DEFAULT_ACCOUNT_ID = createAccountId()
 /** Default remark for the first account (the UI passes a translated name for new accounts). */

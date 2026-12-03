@@ -27,6 +27,7 @@ import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
+import { isCurrentSyncRequestId, nextSyncRequestId } from '@/lib/sync-request-sequence'
 import { AFDIAN_OFFERS, buildAfdianOrderUrl, resolveAfdianPlanKey, type AfdianOffer } from '@/lib/afdian'
 
 // ─── Sync ────────────────────────────────────────────────────
@@ -233,28 +234,26 @@ export default function AccountPage() {
 
   // Sync conflict handling: auto-pull/push may detect conflicts and show dialog
   const [conflict, setConflict] = useState<SyncConflictInfo | null>(null)
-  /** Ignore an older manual GET if a newer one started while it was in flight. */
-  const cloudRequestSeqRef = useRef(0)
 
   const fetchCloud = useCallback(async () => {
     if (!accessToken) return; setSyncStatus('loading'); setSyncError(null)
-    const requestId = ++cloudRequestSeqRef.current
+    const requestId = nextSyncRequestId()
     try {
       const res = await getSyncDataApi()
-      if (requestId !== cloudRequestSeqRef.current) return
+      if (!isCurrentSyncRequestId(requestId)) return
       setCloudData(res); setCloudVersion(res.version); updateCloudVersion(res.version); setSyncStatus('success'); updateLastPull(res.updatedAt)
     }
-    catch (err) { if (requestId !== cloudRequestSeqRef.current) return; setSyncStatus('error'); setSyncError(getSyncErrorKey(err)) }
+    catch (err) { if (!isCurrentSyncRequestId(requestId)) return; setSyncStatus('error'); setSyncError(getSyncErrorKey(err)) }
   }, [accessToken])
 
   // Pull from cloud with conflict detection (called by "从云端下载" button)
   const handlePull = useCallback(async () => {
     if (!accessToken) return
     setSyncStatus('loading'); setSyncError(null)
-    const requestId = ++cloudRequestSeqRef.current
+    const requestId = nextSyncRequestId()
     try {
       const res = await getSyncDataApi()
-      if (requestId !== cloudRequestSeqRef.current) return
+      if (!isCurrentSyncRequestId(requestId)) return
       const raw = res.data as Record<string, unknown> | null
       if (raw) {
         resolveCloudWeaponIds(raw)
@@ -405,7 +404,7 @@ export default function AccountPage() {
         setCloudData(res); setCloudVersion(res.version); updateCloudVersion(res.version); setSyncStatus('success'); updateLastPull(res.updatedAt)
       }
     } catch (err) {
-      if (requestId !== cloudRequestSeqRef.current) return
+      if (!isCurrentSyncRequestId(requestId)) return
       setSyncStatus('error'); setSyncError(getSyncErrorKey(err))
     }
   }, [accessToken, fetchCloud])
