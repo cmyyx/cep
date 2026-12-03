@@ -112,7 +112,7 @@ export function PlannerWikiPreview({
   const avatars = resolveCharacterAvatars(characters)
 
   return (
-    <div className={compact ? 'w-64 max-w-[calc(100vw-4.5rem)] min-w-0 space-y-2 text-foreground' : 'w-80 min-w-0 space-y-3 text-foreground'}>
+    <div className={compact ? 'w-64 max-w-[calc(100vw-4.5rem)] min-w-0 space-y-3 text-foreground' : 'w-80 min-w-0 space-y-3 text-foreground'}>
       <div className={compact ? 'flex min-w-0 items-start justify-between gap-3 bg-popover pb-2' : 'sticky top-0 z-10 flex min-w-0 items-start justify-between gap-3 bg-popover pb-2'}>
         <div className="flex min-w-0 flex-1 items-start gap-1.5">
           <h3 className={compact ? 'min-w-0 line-clamp-2 text-sm font-semibold text-popover-foreground' : 'min-w-0 truncate text-sm font-semibold text-popover-foreground'} title={title}>{title}</h3>

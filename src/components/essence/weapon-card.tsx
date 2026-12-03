@@ -251,7 +251,7 @@ export const WeaponCard = memo(function WeaponCard({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] items-start overflow-y-auto overscroll-contain bg-popover p-2 text-popover-foreground shadow-[var(--shadow-card)] sm:p-3',
+          'max-h-[min(var(--available-height),calc(100svh-2rem))] max-w-[calc(100vw-2rem)] items-start overflow-y-auto overscroll-contain bg-popover p-3 text-popover-foreground shadow-[var(--shadow-card)]',
           isMobile && 'data-closed:animate-none',
         )}
       >
