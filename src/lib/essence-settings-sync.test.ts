@@ -45,7 +45,7 @@ describe('applyCloudEssenceSettingsToLocalStorage', () => {
         selectedWeaponIds: [],
         weaponCollapseOverrides: { 'custom-new': 'collapse' },
       }],
-      hiddenAcquisitionCategoriesList: ['gacha'],
+      hiddenAcquisitionCategoriesList: ['gacha', 'gacha', '', 1],
     })
 
     const state = JSON.parse(localStorage.getItem('essence-settings') || '{}').state

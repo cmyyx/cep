@@ -12,7 +12,7 @@ import type { Weapon } from '@/types/matrix'
 import { isValidWeaponId, sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { resolveWeaponId, resolveWeaponIdKeys } from '@/lib/resolve-weapon-id'
 import { createAccountId, MAX_ACCOUNTS, sanitizeCloudAccounts } from '@/lib/essence-accounts'
-import { sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
+import { MAX_WEAPON_COLLAPSE_OVERRIDES, sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
 
 // ─── Defaults ──────────────────────────────────────────────────────────────
 
@@ -184,6 +184,10 @@ function mergeWithDefaults(
 
 // ─── Store ─────────────────────────────────────────────────────────────────
 
+/** Suppress the post-rehydrate localStorage write when rehydrating from a
+ *  cross-tab storage event, otherwise two tabs would ping-pong forever. */
+let storageRehydrateDepth = 0
+
 /** Stable default account id used before hydration / after resets. */
 const DEFAULT_ACCOUNT_ID = createAccountId()
 /** Default remark for the first account (the UI passes a translated name for new accounts). */
@@ -276,29 +280,38 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
           return patchActiveAccountMarks(s, { weaponNotes: next })
         }),
 
-      setWeaponCollapseOverride: (weaponId: string, value: WeaponCollapseOverride | null) =>
-        set((s) => {
-          const target =
-            s.accounts.find((account) => account.id === s.activeAccountId) ??
-            s.accounts[0]
-          if (!target) return s
-          if (!isValidWeaponId(weaponId)) return s
-          if (weaponId.startsWith('custom-') && !s.customWeapons.some((w) => w.id === weaponId)) {
-            return s
-          }
-          const current = target.weaponCollapseOverrides
-          if (value === null ? !(weaponId in current) : current[weaponId] === value) return s
-          const next = { ...current }
-          if (value === null) delete next[weaponId]
-          else next[weaponId] = value
-          const accounts = s.accounts.map((account) =>
+      setWeaponCollapseOverride: (weaponId: string, value: WeaponCollapseOverride | null) => {
+        const state = get()
+        const target =
+          state.accounts.find((account) => account.id === state.activeAccountId) ??
+          state.accounts[0]
+        if (!target) return false
+        if (!isValidWeaponId(weaponId)) return false
+        if (weaponId.startsWith('custom-') && !state.customWeapons.some((w) => w.id === weaponId)) {
+          return false
+        }
+        const current = target.weaponCollapseOverrides
+        if (value === null ? !(weaponId in current) : current[weaponId] === value) return true
+        // Keep the write-side cap identical to the read-side sanitizer;
+        // otherwise an over-cap map silently loses entries on the next load.
+        if (
+          value !== null
+          && current[weaponId] === undefined
+          && Object.keys(current).length >= MAX_WEAPON_COLLAPSE_OVERRIDES
+        ) {
+          return false
+        }
+        const next = { ...current }
+        if (value === null) delete next[weaponId]
+        else next[weaponId] = value
+        set((s) => ({
+          accounts: s.accounts.map((account) =>
             account.id === target.id ? { ...account, weaponCollapseOverrides: next } : account,
-          )
-          return {
-            accounts,
-            ...(target.id !== s.activeAccountId ? { activeAccountId: target.id } : {}),
-          }
-        }),
+          ),
+          ...(target.id !== s.activeAccountId ? { activeAccountId: target.id } : {}),
+        }))
+        return true
+      },
 
       addAccount: (name?: string) => {
         // 容量满时返回 null(调用方不能拿到一个"看似成功"的 id)
@@ -419,7 +432,8 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
         activeAccountId: unknown,
         activeCustomIds: ReadonlySet<string>,
         preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
-      ) =>
+      ) => {
+        let applied = false
         set((s) => {
           const next = sanitizeCloudAccounts(accounts, activeCustomIds)
           if (next.length === 0) return s
@@ -428,6 +442,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             next.find((account) => account.id === preferred) ??
             next.find((account) => account.id === s.activeAccountId) ??
             next[0]
+          applied = true
           return {
             ...preferences,
             accounts: next,
@@ -436,7 +451,9 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
             essenceStatus: active.essenceStatus,
             weaponNotes: active.weaponNotes,
           }
-        }),
+        })
+        return applied
+      },
 
       /**
        * Patch one profile's marks (single-account import / third-party data).
@@ -665,6 +682,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
        */
       onRehydrateStorage: () => {
         return () => {
+          if (storageRehydrateDepth > 0) return
           try {
             const resolvedState = useEssenceSettingsStore.getState()
             // Serialize with the same envelope zustand/persist uses.
@@ -684,3 +702,24 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
     },
   ),
 )
+
+// Another tab may change fold overrides/marks through the same persisted key.
+// Rehydrate on the browser storage event so independent tab edits converge
+// instead of the later full-store write dropping the other tab's changes.
+if (typeof window !== 'undefined') {
+  const crossTabWindow = window as Window & { __cepEssenceSettingsListener?: boolean }
+  if (!crossTabWindow.__cepEssenceSettingsListener) {
+    crossTabWindow.__cepEssenceSettingsListener = true
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'essence-settings' || !event.newValue) return
+      storageRehydrateDepth += 1
+      try {
+        void Promise.resolve(useEssenceSettingsStore.persist.rehydrate()).finally(() => {
+          storageRehydrateDepth -= 1
+        })
+      } catch {
+        storageRehydrateDepth -= 1
+      }
+    })
+  }
+}

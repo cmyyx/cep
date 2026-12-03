@@ -4,6 +4,25 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import EssencePlannerPage from './page'
 import { useMatrixStore } from '@/stores/useMatrixStore'
+import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
+
+vi.mock('@/components/essence/weapon-card', () => ({
+  WeaponCard: ({
+    weapon,
+    collapseDefault,
+    collapseOverride,
+  }: {
+    weapon: { id: string }
+    collapseDefault?: boolean
+    collapseOverride?: string
+  }) => (
+    <div
+      data-testid={`weapon-card-${weapon.id}`}
+      data-collapse-default={String(collapseDefault)}
+      data-collapse-override={collapseOverride ?? ''}
+    />
+  ),
+}))
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -50,6 +69,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   useMatrixStore.setState({ selectedWeaponIds: [], visibleWeaponIds: [] })
+  useEssenceSettingsStore.getState().resetAllSettings()
 })
 
 describe('EssencePlanner top bar', () => {
@@ -104,5 +124,17 @@ describe('Selected list entry points', () => {
     fireEvent.click(screen.getByRole('button', { name: 'essence.selectedList' }))
     const clear = screen.getByRole('button', { name: 'essence.clearAll' }) as HTMLButtonElement
     expect(clear.disabled).toBe(true)
+  })
+
+  it('passes the active account fold state to selected-sheet cards', () => {
+    stubMatchMedia()
+    useMatrixStore.setState({ selectedWeaponIds: ['wpn_sword_0022'] })
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', 'collapse')
+    render(<EssencePlannerPage />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'essence.selectedList' })[0])
+    const card = screen.getByTestId('weapon-card-wpn_sword_0022')
+    expect(card.getAttribute('data-collapse-default')).toBe('false')
+    expect(card.getAttribute('data-collapse-override')).toBe('collapse')
   })
 })

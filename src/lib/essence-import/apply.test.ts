@@ -505,6 +505,18 @@ describe('applyCepEssenceSettings: per-account fold overrides', () => {
     ])
   })
 
+  it('still applies global preferences when every backup account is invalid', () => {
+    applyCepEssenceSettings({
+      accounts: [null, 'garbage'],
+      regionFirst: 'region_a',
+      hiddenAcquisitionCategoriesList: ['gacha'],
+    })
+
+    const state = useEssenceSettingsStore.getState()
+    expect(state.regionFirst).toBe('region_a')
+    expect(state.hiddenAcquisitionCategoriesList).toEqual(['gacha'])
+  })
+
   it('keeps an override for a custom weapon introduced by the same backup', () => {
     applyCepEssenceSettings({
       accounts: [{

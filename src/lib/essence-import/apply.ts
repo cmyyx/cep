@@ -169,7 +169,12 @@ export function applyCepEssenceSettings(data: unknown, options: CepEssenceImport
     const activeCustomIds = new Set(preferences.customWeapons.map((weapon) => weapon.id))
     // One store write: rehydration must never observe the new custom-weapon
     // list with the old accounts (or vice versa), or it would prune marks.
-    store.restoreBackup(accounts, data.activeAccountId, activeCustomIds, preferences)
+    const restored = store.restoreBackup(accounts, data.activeAccountId, activeCustomIds, preferences)
+    if (!restored) {
+      // Malformed backup (all account entries dropped): preserve the previous
+      // behavior of still applying the file's global preferences.
+      useEssenceSettingsStore.setState(preferences)
+    }
     return
   }
 

@@ -1,6 +1,6 @@
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
-import { normalizeEssenceSettingsFlags } from '@/stores/useEssenceSettingsStore'
+import { normalizeCategoryList, normalizeEssenceSettingsFlags } from '@/stores/useEssenceSettingsStore'
 
 /**
  * Apply a cloud essence-settings block to the persisted store envelope.
@@ -25,14 +25,10 @@ export function applyCloudEssenceSettingsToLocalStorage(es: Record<string, unkno
   if (es.regionFirst !== undefined) state.regionFirst = es.regionFirst
   if (es.regionSecond !== undefined) state.regionSecond = es.regionSecond
   if (Array.isArray(es.hiddenAcquisitionCategoriesList)) {
-    state.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter(
-      (id): id is string => typeof id === 'string',
-    )
+    state.hiddenAcquisitionCategoriesList = normalizeCategoryList(es.hiddenAcquisitionCategoriesList)
   }
   if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) {
-    state.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter(
-      (id): id is string => typeof id === 'string',
-    )
+    state.hiddenAcquisitionCategoriesPlans = normalizeCategoryList(es.hiddenAcquisitionCategoriesPlans)
   }
   localStorage.setItem('essence-settings', JSON.stringify({ ...current, state }))
 }

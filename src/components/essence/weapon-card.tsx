@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch'
 import { Check } from 'lucide-react'
 import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { nextWeaponCollapseOverride, resolveWeaponCollapsed } from '@/lib/weapon-collapse'
+import { showAppToast } from '@/lib/app-toast'
 import { useMobileLongPressTooltip } from '@/hooks/use-mobile-long-press-tooltip'
 import { withImageCacheVersion } from '@/lib/image-url'
 import { getWeaponWikiPreview } from '@/lib/weapon-wiki-preview'
@@ -78,11 +79,14 @@ export const WeaponCard = memo(function WeaponCard({
   const defaultCollapsed = collapseDefault === true
   const collapsed = resolveWeaponCollapsed(collapseOverride, defaultCollapsed)
   const handleCollapseChange = useCallback((nextCollapsed: boolean) => {
-    setWeaponCollapseOverride(
+    const applied = setWeaponCollapseOverride(
       weapon.id,
       nextWeaponCollapseOverride(nextCollapsed, defaultCollapsed),
     )
-  }, [defaultCollapsed, setWeaponCollapseOverride, weapon.id])
+    if (!applied) {
+      showAppToast({ tone: 'error', text: t('essence.weaponFoldLimitReached') })
+    }
+  }, [defaultCollapsed, setWeaponCollapseOverride, t, weapon.id])
   const resetCollapse = useCallback(() => {
     setWeaponCollapseOverride(weapon.id, null)
   }, [setWeaponCollapseOverride, weapon.id])

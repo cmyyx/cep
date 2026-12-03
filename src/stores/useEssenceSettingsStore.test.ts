@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeEssenceSettingsFlags, useEssenceSettingsStore } from './useEssenceSettingsStore'
+import { MAX_WEAPON_COLLAPSE_OVERRIDES } from '@/lib/weapon-collapse'
 
 describe('normalizeEssenceSettingsFlags', () => {
   it('defaults both three-star filters on and split ownership subsettings off', () => {
@@ -222,6 +223,24 @@ describe('useEssenceSettingsStore — game accounts', () => {
 
     useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', null)
     expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides).toEqual({})
+  })
+
+  it('rejects a new override once the read-side cap is reached', () => {
+    resetStore()
+    const state = useEssenceSettingsStore.getState()
+    const accountId = state.accounts[0].id
+    const full = Object.fromEntries(
+      Array.from({ length: MAX_WEAPON_COLLAPSE_OVERRIDES }, (_, index) => [`stale-${index}`, 'collapse' as const]),
+    )
+    useEssenceSettingsStore.setState({
+      accounts: [{ ...state.accounts[0], weaponCollapseOverrides: full }],
+      activeAccountId: accountId,
+    })
+
+    expect(useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', 'collapse'))
+      .toBe(false)
+    expect(useEssenceSettingsStore.getState().accounts[0].weaponCollapseOverrides['wpn_sword_0022'])
+      .toBeUndefined()
   })
 
   it('imports fold overrides through replaceAccountMarks and clears them on reset', () => {

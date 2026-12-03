@@ -108,5 +108,11 @@ describe('WeaponGrid fold overrides', () => {
     // It must move into the folded section, not merely disappear from the grid.
     const foldedSection = screen.getByText('essence.hiddenWeaponsTitle').closest('div')?.parentElement as HTMLElement
     expect(within(foldedSection).getByText('weapons.wpn_sword_0022')).toBeTruthy()
+
+    // Clearing the override returns it to the main grid.
+    useEssenceSettingsStore.getState().setWeaponCollapseOverride('wpn_sword_0022', null)
+    await waitFor(() => {
+      expect(useMatrixStore.getState().visibleWeaponIds).toContain('wpn_sword_0022')
+    })
   })
 })

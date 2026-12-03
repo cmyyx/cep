@@ -4,14 +4,13 @@ import { useEffect, useRef, useCallback } from 'react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useMatrixStore } from '@/stores/useMatrixStore'
 import { useRefinementStore } from '@/stores/useRefinementStore'
-import { DEFAULT_ACCOUNT_NAME, normalizeEssenceSettingsFlags, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
+import { DEFAULT_ACCOUNT_NAME, normalizeCategoryList, normalizeEssenceSettingsFlags, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { getSyncDataApi, postSyncDataApi, getTokens } from '@/lib/api'
 import { FEATURES } from '@/lib/features'
 import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
-import type { EssenceAccount } from '@/types/essence-settings'
 
 import { regionI18nKey } from '@/data/region-i18n'
 
@@ -65,26 +64,44 @@ function syncStoresFromCloudPayload(raw: Record<string, unknown>) {
   try {
     const es = raw.essenceSettings as Record<string, unknown> | undefined
     if (es) {
-      const next: Record<string, unknown> = {}
-      // Custom weapons are global definitions, so apply them BEFORE accounts:
-      // account fold overrides for a newly-added custom weapon must be able to
-      // validate against the incoming custom-weapon set.
-      if (Array.isArray(es.customWeapons)) {
-        useEssenceSettingsStore.setState({ customWeapons: sanitizeCustomWeapons(es.customWeapons) })
+      const current = useEssenceSettingsStore.getState()
+      // Custom weapons are global definitions, so resolve them BEFORE accounts:
+      // account fold overrides for a newly-added custom weapon must validate
+      // against the incoming custom-weapon set.
+      const incomingCustomWeapons = Array.isArray(es.customWeapons)
+        ? sanitizeCustomWeapons(es.customWeapons)
+        : current.customWeapons
+      const activeCustomIds = new Set(incomingCustomWeapons.map((weapon) => weapon.id))
+      const next: Record<string, unknown> = Array.isArray(es.customWeapons)
+        ? { customWeapons: incomingCustomWeapons }
+        : {}
+
+      const incomingAccounts = Array.isArray(es.accounts)
+        ? sanitizeCloudAccounts(es.accounts, activeCustomIds)
+        : []
+      if (incomingAccounts.length > 0) {
+        const active =
+          incomingAccounts.find((account) => account.id === current.activeAccountId) ??
+          incomingAccounts[0]
+        // One setState: customWeapons + accounts + flags persist together.
+        // Persisting them in separate writes lets a crash leave a mismatched
+        // pair that rehydration would prune.
+        Object.assign(next, {
+          accounts: incomingAccounts,
+          activeAccountId: active.id,
+          weaponOwnership: active.weaponOwnership,
+          essenceStatus: active.essenceStatus,
+          weaponNotes: active.weaponNotes,
+        })
+      } else if (es.accounts !== undefined) {
+        if (process.env.NODE_ENV !== 'production') console.warn('[syncStores] essenceSettings.accounts invalid or empty')
       }
-      if (Array.isArray(es.accounts)) {
-        // 通过 applyAccounts 应用账户:同步校正 activeAccountId 并刷新
-        // weaponOwnership/essenceStatus/weaponNotes 镜像字段
-        useEssenceSettingsStore.getState().applyAccounts(es.accounts as EssenceAccount[])
-      }
-      if (es.accounts !== undefined && !Array.isArray(es.accounts)) {
-        if (process.env.NODE_ENV !== 'production') console.warn('[syncStores] essenceSettings.accounts invalid shape')
-      }
+
       Object.assign(next, normalizeEssenceSettingsFlags(es.flags))
       if (es.regionFirst !== undefined) next.regionFirst = es.regionFirst
       if (es.regionSecond !== undefined) next.regionSecond = es.regionSecond
-      if (Array.isArray(es.hiddenAcquisitionCategoriesList)) next.hiddenAcquisitionCategoriesList = es.hiddenAcquisitionCategoriesList.filter((id): id is string => typeof id === 'string')
-      if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) next.hiddenAcquisitionCategoriesPlans = es.hiddenAcquisitionCategoriesPlans.filter((id): id is string => typeof id === 'string')
+      if (Array.isArray(es.hiddenAcquisitionCategoriesList)) next.hiddenAcquisitionCategoriesList = normalizeCategoryList(es.hiddenAcquisitionCategoriesList)
+      if (Array.isArray(es.hiddenAcquisitionCategoriesPlans)) next.hiddenAcquisitionCategoriesPlans = normalizeCategoryList(es.hiddenAcquisitionCategoriesPlans)
       if (Object.keys(next).length > 0) {
         useEssenceSettingsStore.setState(next as Partial<ReturnType<typeof useEssenceSettingsStore.getState>>)
       }
@@ -503,6 +520,8 @@ export function useAutoSync() {
   const pullCompletedRef = useRef(false)
   /** Timestamp of last visibility-change pull — 30s cooldown. */
   const lastVisibilityPullRef = useRef(0)
+  /** Monotonic pull sequence; an older response must not overwrite a newer one. */
+  const pullRequestIdRef = useRef(0)
   /** Max retries for pushToCloud while waiting for first pull to complete. */
   const pushRetryCountRef = useRef(0)
 
@@ -649,6 +668,7 @@ export function useAutoSync() {
 
   // ── Pull from cloud ────────────────────────────────────
   const pullFromCloud = useCallback(async () => {
+    const pullRequestId = ++pullRequestIdRef.current
     if (!getTokens().accessToken) {
       // Token not yet available — mark pull as "completed" so it doesn't
       // permanently block auto-pushes. The first real pull will happen
@@ -658,6 +678,9 @@ export function useAutoSync() {
     }
     try {
       const res = await getSyncDataApi()
+      // Discard a stale response if a newer pull started while this one was in
+      // flight; otherwise an older version can replace the newer local state.
+      if (pullRequestId !== pullRequestIdRef.current) return
       // Cache result so Account page can reuse it instead of making its own GET
       _lastPullResult = { data: res.data, version: res.version, updatedAt: res.updatedAt }
       notifyPullResult()

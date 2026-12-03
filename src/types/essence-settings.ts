@@ -65,10 +65,6 @@ export interface EssenceAccount {
   weaponCollapseOverrides: WeaponCollapseOverrides
 }
 
-/**
- * Untrusted marks patch (import file / third-party data). Values are sanitized
- * by the store, so any shape is accepted here.
- */
 /** Global preferences restored together with the account list in one write. */
 export interface EssenceRestorePreferences {
   customWeapons: Weapon[]
@@ -83,6 +79,10 @@ export interface EssenceRestorePreferences {
   notifyOnPull: boolean
 }
 
+/**
+ * Untrusted marks patch (import file / third-party data). Values are sanitized
+ * by the store, so any shape is accepted here.
+ */
 export interface AccountMarksPatch {
   weaponOwnership?: unknown
   essenceStatus?: unknown
@@ -135,7 +135,7 @@ export type EssenceSettingsState = EssenceSettingsFlags &
     setWeaponCollapseOverride: (
       weaponId: string,
       value: WeaponCollapseOverride | null,
-    ) => void
+    ) => boolean
     addCustomWeapon: (weapon: Weapon) => void
     removeCustomWeapon: (weaponId: string) => void
     updateCustomWeapon: (weaponId: string, weapon: Weapon) => void
@@ -164,7 +164,7 @@ export type EssenceSettingsState = EssenceSettingsFlags &
       activeAccountId: unknown,
       activeCustomIds: ReadonlySet<string>,
       preferences: EssenceRestorePreferences & Record<SettingKey, boolean>,
-    ) => void
+    ) => boolean
     /** Replace one profile's marks (single-account import / third-party essence data). */
     replaceAccountMarks: (accountId: string | undefined, marks: AccountMarksPatch) => void
     /**
