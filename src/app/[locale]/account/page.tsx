@@ -233,19 +233,28 @@ export default function AccountPage() {
 
   // Sync conflict handling: auto-pull/push may detect conflicts and show dialog
   const [conflict, setConflict] = useState<SyncConflictInfo | null>(null)
+  /** Ignore an older manual GET if a newer one started while it was in flight. */
+  const cloudRequestSeqRef = useRef(0)
 
   const fetchCloud = useCallback(async () => {
     if (!accessToken) return; setSyncStatus('loading'); setSyncError(null)
-    try { const res = await getSyncDataApi(); setCloudData(res); setCloudVersion(res.version); updateCloudVersion(res.version); setSyncStatus('success'); updateLastPull(res.updatedAt) }
-    catch (err) { setSyncStatus('error'); setSyncError(getSyncErrorKey(err)) }
+    const requestId = ++cloudRequestSeqRef.current
+    try {
+      const res = await getSyncDataApi()
+      if (requestId !== cloudRequestSeqRef.current) return
+      setCloudData(res); setCloudVersion(res.version); updateCloudVersion(res.version); setSyncStatus('success'); updateLastPull(res.updatedAt)
+    }
+    catch (err) { if (requestId !== cloudRequestSeqRef.current) return; setSyncStatus('error'); setSyncError(getSyncErrorKey(err)) }
   }, [accessToken])
 
   // Pull from cloud with conflict detection (called by "从云端下载" button)
   const handlePull = useCallback(async () => {
     if (!accessToken) return
     setSyncStatus('loading'); setSyncError(null)
+    const requestId = ++cloudRequestSeqRef.current
     try {
       const res = await getSyncDataApi()
+      if (requestId !== cloudRequestSeqRef.current) return
       const raw = res.data as Record<string, unknown> | null
       if (raw) {
         resolveCloudWeaponIds(raw)
@@ -396,6 +405,7 @@ export default function AccountPage() {
         setCloudData(res); setCloudVersion(res.version); updateCloudVersion(res.version); setSyncStatus('success'); updateLastPull(res.updatedAt)
       }
     } catch (err) {
+      if (requestId !== cloudRequestSeqRef.current) return
       setSyncStatus('error'); setSyncError(getSyncErrorKey(err))
     }
   }, [accessToken, fetchCloud])
