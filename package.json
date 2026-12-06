@@ -50,7 +50,7 @@
     "@playwright/test": "^1.65.1",
     "@sentry/cli": "^3.8.2",
     "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^24",
     "@types/react": "^19",
