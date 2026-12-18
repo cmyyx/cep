@@ -43,15 +43,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_lance_0010": {
+  "wpn_claym_0018": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_agi_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -59,11 +59,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_high",
+          "skillId": "wpn_sp_attr_crystdam_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_high",
+          "skillId": "wpn_sp_attr_crystdam_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -71,11 +71,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_lance_0010",
+          "skillId": "sk_wpn_claym_0018",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_lance_0010",
+          "skillId": "sk_wpn_claym_0018",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -163,46 +163,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_lance_0016": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_heal_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_heal_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0016",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0016",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_claym_0007": {
     "stats": [
       {
@@ -236,46 +196,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_claym_0007",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_funnel_0007": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_funnel_0007",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_funnel_0007",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -323,46 +243,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_funnel_0011": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_usgs_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_usgs_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_funnel_0011",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_funnel_0011",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_claym_0009": {
     "stats": [
       {
@@ -403,46 +283,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_lance_0013": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0013",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0013",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_claym_0010": {
     "stats": [
       {
@@ -464,46 +304,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_claym_0010",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_claym_0019": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_wisd_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_wisd_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_crystdam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_crystdam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_claym_0019",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_claym_0019",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -551,15 +351,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_pistol_0008": {
+  "wpn_sword_0009": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_wisd_low",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_wisd_low",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -567,11 +367,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_crirate_high",
+          "skillId": "wpn_sp_attr_atk_low",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_crirate_high",
+          "skillId": "wpn_sp_attr_atk_low",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -579,11 +379,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_pistol_0008",
+          "skillId": "sk_wpn_sword_0009",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_pistol_0008",
+          "skillId": "sk_wpn_sword_0009",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -631,46 +431,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_funnel_0017": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_electrondam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_electrondam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_funnel_0017",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_funnel_0017",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_claym_0013": {
     "stats": [
       {
@@ -704,46 +464,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_claym_0013",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_funnel_0001": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_wisd_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_wisd_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_magicdam_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_magicdam_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_funnel_0001",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_funnel_0001",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -831,15 +551,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_pistol_0002": {
+  "wpn_sword_0005": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_wisd_low",
+          "skillId": "wpn_attr_agi_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_wisd_low",
+          "skillId": "wpn_attr_agi_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -847,11 +567,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_atk_low",
+          "skillId": "wpn_sp_attr_phydam_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_low",
+          "skillId": "wpn_sp_attr_phydam_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -859,11 +579,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_pistol_0002",
+          "skillId": "sk_wpn_sword_0005",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_pistol_0002",
+          "skillId": "sk_wpn_sword_0005",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -951,15 +671,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_funnel_0006": {
+  "wpn_claym_0019": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_will_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_will_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -967,11 +687,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_naturaldam_high",
+          "skillId": "wpn_sp_attr_crystdam_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_naturaldam_high",
+          "skillId": "wpn_sp_attr_crystdam_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -979,11 +699,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_funnel_0006",
+          "skillId": "sk_wpn_claym_0019",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_funnel_0006",
+          "skillId": "sk_wpn_claym_0019",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -991,15 +711,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_claym_0018": {
+  "wpn_lance_0009": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_wisd_high",
+          "skillId": "wpn_attr_main_low",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_wisd_high",
+          "skillId": "wpn_attr_main_low",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1007,11 +727,27 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_crystdam_high",
+          "skillId": "sk_wpn_lance_0009",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_crystdam_high",
+          "skillId": "sk_wpn_lance_0009",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_funnel_0001": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_wisd_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_wisd_low",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1019,11 +755,103 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_claym_0018",
+          "skillId": "wpn_sp_attr_magicdam_low",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_claym_0018",
+          "skillId": "wpn_sp_attr_magicdam_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_funnel_0001",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_funnel_0001",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0006": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_electrondam_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_electrondam_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0006",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0006",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0011": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_main_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_main_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0011",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0011",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1052,46 +880,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_funnel_0002",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0017": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_crirate_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_crirate_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0017",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0017",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1132,46 +920,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_funnel_0003",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0007": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_wisd_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_wisd_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0007",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0007",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1252,6 +1000,86 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_funnel_0005",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_funnel_0006": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_naturaldam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_naturaldam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_funnel_0006",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_funnel_0006",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_funnel_0007": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_usgs_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_usgs_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_funnel_0007",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_funnel_0007",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1379,6 +1207,206 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
+  "wpn_lance_0017": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_str_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_str_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_naturaldam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_naturaldam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0017",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0017",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_funnel_0011": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_usgs_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_usgs_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_funnel_0011",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_funnel_0011",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0007": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_usgs_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_usgs_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0007",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0007",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0010": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_phydam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_phydam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0010",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0010",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0012": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_phydam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_phydam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0012",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0012",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
   "wpn_funnel_0012": {
     "stats": [
       {
@@ -1412,46 +1440,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_funnel_0012",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0016": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0016",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0016",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1499,46 +1487,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0026": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_main_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_main_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_phy_spell_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_phy_spell_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0026",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0026",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_funnel_0014": {
     "stats": [
       {
@@ -1579,15 +1527,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_lance_0011": {
+  "wpn_sword_0024": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_will_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_will_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1595,11 +1543,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_atk_high",
+          "skillId": "wpn_sp_attr_electrondam_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_high",
+          "skillId": "wpn_sp_attr_electrondam_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1607,11 +1555,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_lance_0011",
+          "skillId": "sk_wpn_sword_0024",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_lance_0011",
+          "skillId": "sk_wpn_sword_0024",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1659,15 +1607,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0006": {
+  "wpn_sword_0014": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_wisd_high",
+          "skillId": "wpn_attr_main_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_wisd_high",
+          "skillId": "wpn_attr_main_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1675,11 +1623,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_atk_high",
+          "skillId": "wpn_sp_attr_phy_spell_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_high",
+          "skillId": "wpn_sp_attr_phy_spell_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1687,11 +1635,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0006",
+          "skillId": "sk_wpn_sword_0014",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0006",
+          "skillId": "sk_wpn_sword_0014",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1739,6 +1687,46 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
+  "wpn_funnel_0017": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_electrondam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_electrondam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_funnel_0017",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_funnel_0017",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
   "wpn_funnel_0018": {
     "stats": [
       {
@@ -1772,6 +1760,46 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_funnel_0018",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0019": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0019",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0019",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1859,46 +1887,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_pistol_0007": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_crystdam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_crystdam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_pistol_0007",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_pistol_0007",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_lance_0003": {
     "stats": [
       {
@@ -1932,6 +1920,86 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_lance_0003",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_lance_0014": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_heal_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_heal_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0014",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0014",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_pistol_0007": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_crystdam_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_crystdam_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_pistol_0007",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_pistol_0007",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1979,15 +2047,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0003": {
+  "wpn_lance_0013": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_main_low",
+          "skillId": "wpn_attr_will_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_main_low",
+          "skillId": "wpn_attr_will_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -1995,11 +2063,23 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0003",
+          "skillId": "wpn_sp_attr_phydam_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0003",
+          "skillId": "wpn_sp_attr_phydam_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_lance_0013",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_lance_0013",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -2007,15 +2087,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0022": {
+  "wpn_pistol_0008": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_agi_high",
+          "skillId": "wpn_attr_main_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
+          "skillId": "wpn_attr_main_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -2035,211 +2115,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0022",
+          "skillId": "sk_wpn_pistol_0008",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0022",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_lance_0006": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_electrondam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_electrondam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0006",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0006",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_lance_0007": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_usgs_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_usgs_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0007",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0007",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_pistol_0004": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_str_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_str_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_firedam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_firedam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_pistol_0004",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_pistol_0004",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0009": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_wisd_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_wisd_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_atk_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0009",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0009",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0025": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_will_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_will_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0025",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0025",
+          "skillId": "sk_wpn_pistol_0008",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -2327,115 +2207,7 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_lance_0009": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_main_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_main_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0009",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0009",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_lance_0012": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0012",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0012",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_pistol_0012": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_usgs_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_pistol_0012",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_pistol_0012",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_lance_0014": {
+  "wpn_lance_0016": {
     "stats": [
       {
         "levelOne": {
@@ -2463,91 +2235,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_lance_0014",
+          "skillId": "sk_wpn_lance_0016",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_lance_0014",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_lance_0017": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_str_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_str_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_naturaldam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_naturaldam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_lance_0017",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_lance_0017",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_pistol_0003": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_str_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_str_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_magicdam_low",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_magicdam_low",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_pistol_0003",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_pistol_0003",
+          "skillId": "sk_wpn_lance_0016",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -2623,6 +2315,206 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
+  "wpn_pistol_0002": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_wisd_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_wisd_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_pistol_0002",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_pistol_0002",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_pistol_0003": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_str_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_str_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_magicdam_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_magicdam_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_pistol_0003",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_pistol_0003",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0021": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0021",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0021",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_pistol_0004": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_str_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_str_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_firedam_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_firedam_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_pistol_0004",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_pistol_0004",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0011": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_main_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_main_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0011",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0011",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
   "wpn_pistol_0005": {
     "stats": [
       {
@@ -2663,126 +2555,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0010": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_wisd_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_wisd_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_firedam_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_firedam_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0010",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0010",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0015": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0015",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0015",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0019": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_atk_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0019",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0019",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_pistol_0006": {
     "stats": [
       {
@@ -2816,86 +2588,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
         },
         "maxLevel": {
           "skillId": "sk_wpn_pistol_0006",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0005": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0005",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0005",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
-  "wpn_sword_0020": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_str_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_str_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_crystdam_mid",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_crystdam_mid",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0020",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0020",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3023,15 +2715,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0008": {
+  "wpn_pistol_0012": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_agi_low",
+          "skillId": "wpn_attr_agi_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_agi_low",
+          "skillId": "wpn_attr_agi_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3039,11 +2731,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_phydam_low",
+          "skillId": "wpn_sp_attr_usgs_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_phydam_low",
+          "skillId": "wpn_sp_attr_usgs_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3051,11 +2743,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0008",
+          "skillId": "sk_wpn_pistol_0012",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0008",
+          "skillId": "sk_wpn_pistol_0012",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3063,15 +2755,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0011": {
+  "wpn_pistol_0013": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_str_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_str_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3079,11 +2771,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_crirate_high",
+          "skillId": "wpn_sp_attr_usgs_mid",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_crirate_high",
+          "skillId": "wpn_sp_attr_usgs_mid",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3091,11 +2783,119 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0011",
+          "skillId": "sk_wpn_pistol_0013",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0011",
+          "skillId": "sk_wpn_pistol_0013",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0003": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_main_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_main_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0003",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0003",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0006": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_wisd_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_wisd_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0006",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0006",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0007": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_wisd_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_wisd_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_usgs_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_usgs_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0007",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0007",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3143,6 +2943,46 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
+  "wpn_sword_0008": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_phydam_low",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_phydam_low",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0008",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0008",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
   "wpn_sword_0013": {
     "stats": [
       {
@@ -3183,15 +3023,15 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0014": {
+  "wpn_sword_0010": {
     "stats": [
       {
         "levelOne": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_attr_main_high",
+          "skillId": "wpn_attr_wisd_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3199,11 +3039,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_phy_spell_high",
+          "skillId": "wpn_sp_attr_firedam_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_phy_spell_high",
+          "skillId": "wpn_sp_attr_firedam_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3211,11 +3051,171 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0014",
+          "skillId": "sk_wpn_sword_0010",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0014",
+          "skillId": "sk_wpn_sword_0010",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0015": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_phydam_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_phydam_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0015",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0015",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0016": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_will_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_will_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_atk_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0016",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0016",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0017": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0017",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0017",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0022": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_agi_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_crirate_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0022",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0022",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3263,46 +3263,6 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0021": {
-    "stats": [
-      {
-        "levelOne": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_attr_agi_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "wpn_sp_attr_atk_high",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      },
-      {
-        "levelOne": {
-          "skillId": "sk_wpn_sword_0021",
-          "level": 1
-        },
-        "maxLevel": {
-          "skillId": "sk_wpn_sword_0021",
-          "level": 9
-        },
-        "levelOneLabel": "Lv.1",
-        "maxLevelLabel": "Lv.9"
-      }
-    ]
-  },
   "wpn_sword_0023": {
     "stats": [
       {
@@ -3343,7 +3303,47 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       }
     ]
   },
-  "wpn_sword_0024": {
+  "wpn_sword_0020": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_str_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_str_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_crystdam_mid",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_crystdam_mid",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0020",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0020",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0025": {
     "stats": [
       {
         "levelOne": {
@@ -3359,11 +3359,11 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "wpn_sp_attr_electrondam_high",
+          "skillId": "wpn_sp_attr_atk_high",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "wpn_sp_attr_electrondam_high",
+          "skillId": "wpn_sp_attr_atk_high",
           "level": 9
         },
         "levelOneLabel": "Lv.1",
@@ -3371,11 +3371,51 @@ export const wikiWeaponPlannerPreviews: Record<string, WikiWeaponPlannerPreview>
       },
       {
         "levelOne": {
-          "skillId": "sk_wpn_sword_0024",
+          "skillId": "sk_wpn_sword_0025",
           "level": 1
         },
         "maxLevel": {
-          "skillId": "sk_wpn_sword_0024",
+          "skillId": "sk_wpn_sword_0025",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      }
+    ]
+  },
+  "wpn_sword_0026": {
+    "stats": [
+      {
+        "levelOne": {
+          "skillId": "wpn_attr_main_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_attr_main_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "wpn_sp_attr_phy_spell_high",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "wpn_sp_attr_phy_spell_high",
+          "level": 9
+        },
+        "levelOneLabel": "Lv.1",
+        "maxLevelLabel": "Lv.9"
+      },
+      {
+        "levelOne": {
+          "skillId": "sk_wpn_sword_0026",
+          "level": 1
+        },
+        "maxLevel": {
+          "skillId": "sk_wpn_sword_0026",
           "level": 9
         },
         "levelOneLabel": "Lv.1",

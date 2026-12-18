@@ -1,0 +1,5800 @@
+{
+  "id": "chr_0039_mimino",
+  "category": "characters",
+  "maxLevel": 90,
+  "levels": [
+    {
+      "level": 1,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 20.87629
+        },
+        {
+          "attributeId": "40",
+          "value": 9.27835
+        },
+        {
+          "attributeId": "41",
+          "value": 9.27835
+        },
+        {
+          "attributeId": "42",
+          "value": 13.60825
+        },
+        {
+          "attributeId": "1",
+          "value": 500
+        },
+        {
+          "attributeId": "2",
+          "value": 30
+        },
+        {
+          "attributeId": "49",
+          "value": 1
+        },
+        {
+          "attributeId": "25",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 22.57195
+        },
+        {
+          "attributeId": "40",
+          "value": 10.20619
+        },
+        {
+          "attributeId": "41",
+          "value": 10.20619
+        },
+        {
+          "attributeId": "42",
+          "value": 14.71912
+        },
+        {
+          "attributeId": "1",
+          "value": 556
+        },
+        {
+          "attributeId": "2",
+          "value": 33
+        },
+        {
+          "attributeId": "49",
+          "value": 1.0051
+        },
+        {
+          "attributeId": "25",
+          "value": 1.00255
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 24.26762
+        },
+        {
+          "attributeId": "40",
+          "value": 11.13402
+        },
+        {
+          "attributeId": "41",
+          "value": 11.13402
+        },
+        {
+          "attributeId": "42",
+          "value": 15.83
+        },
+        {
+          "attributeId": "1",
+          "value": 612
+        },
+        {
+          "attributeId": "2",
+          "value": 36
+        },
+        {
+          "attributeId": "49",
+          "value": 1.0102
+        },
+        {
+          "attributeId": "25",
+          "value": 1.0051
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 25.96329
+        },
+        {
+          "attributeId": "40",
+          "value": 12.06186
+        },
+        {
+          "attributeId": "41",
+          "value": 12.06186
+        },
+        {
+          "attributeId": "42",
+          "value": 16.94088
+        },
+        {
+          "attributeId": "1",
+          "value": 668
+        },
+        {
+          "attributeId": "2",
+          "value": 39
+        },
+        {
+          "attributeId": "49",
+          "value": 1.01531
+        },
+        {
+          "attributeId": "25",
+          "value": 1.00765
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 27.65895
+        },
+        {
+          "attributeId": "40",
+          "value": 12.98969
+        },
+        {
+          "attributeId": "41",
+          "value": 12.98969
+        },
+        {
+          "attributeId": "42",
+          "value": 18.05176
+        },
+        {
+          "attributeId": "1",
+          "value": 724
+        },
+        {
+          "attributeId": "2",
+          "value": 42
+        },
+        {
+          "attributeId": "49",
+          "value": 1.02041
+        },
+        {
+          "attributeId": "25",
+          "value": 1.0102
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 29.35462
+        },
+        {
+          "attributeId": "40",
+          "value": 13.91753
+        },
+        {
+          "attributeId": "41",
+          "value": 13.91753
+        },
+        {
+          "attributeId": "42",
+          "value": 19.16263
+        },
+        {
+          "attributeId": "1",
+          "value": 781
+        },
+        {
+          "attributeId": "2",
+          "value": 45
+        },
+        {
+          "attributeId": "49",
+          "value": 1.02551
+        },
+        {
+          "attributeId": "25",
+          "value": 1.01276
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 31.05028
+        },
+        {
+          "attributeId": "40",
+          "value": 14.84536
+        },
+        {
+          "attributeId": "41",
+          "value": 14.84536
+        },
+        {
+          "attributeId": "42",
+          "value": 20.27351
+        },
+        {
+          "attributeId": "1",
+          "value": 837
+        },
+        {
+          "attributeId": "2",
+          "value": 48
+        },
+        {
+          "attributeId": "49",
+          "value": 1.03061
+        },
+        {
+          "attributeId": "25",
+          "value": 1.01531
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 32.74595
+        },
+        {
+          "attributeId": "40",
+          "value": 15.7732
+        },
+        {
+          "attributeId": "41",
+          "value": 15.7732
+        },
+        {
+          "attributeId": "42",
+          "value": 21.38439
+        },
+        {
+          "attributeId": "1",
+          "value": 893
+        },
+        {
+          "attributeId": "2",
+          "value": 51
+        },
+        {
+          "attributeId": "49",
+          "value": 1.03571
+        },
+        {
+          "attributeId": "25",
+          "value": 1.01786
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 34.44162
+        },
+        {
+          "attributeId": "40",
+          "value": 16.70103
+        },
+        {
+          "attributeId": "41",
+          "value": 16.70103
+        },
+        {
+          "attributeId": "42",
+          "value": 22.49527
+        },
+        {
+          "attributeId": "1",
+          "value": 949
+        },
+        {
+          "attributeId": "2",
+          "value": 54
+        },
+        {
+          "attributeId": "49",
+          "value": 1.04082
+        },
+        {
+          "attributeId": "25",
+          "value": 1.02041
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 36.13728
+        },
+        {
+          "attributeId": "40",
+          "value": 17.62887
+        },
+        {
+          "attributeId": "41",
+          "value": 17.62887
+        },
+        {
+          "attributeId": "42",
+          "value": 23.60614
+        },
+        {
+          "attributeId": "1",
+          "value": 1005
+        },
+        {
+          "attributeId": "2",
+          "value": 57
+        },
+        {
+          "attributeId": "49",
+          "value": 1.04592
+        },
+        {
+          "attributeId": "25",
+          "value": 1.02296
+        }
+      ]
+    },
+    {
+      "level": 11,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 37.83295
+        },
+        {
+          "attributeId": "40",
+          "value": 18.5567
+        },
+        {
+          "attributeId": "41",
+          "value": 18.5567
+        },
+        {
+          "attributeId": "42",
+          "value": 24.71702
+        },
+        {
+          "attributeId": "1",
+          "value": 1061
+        },
+        {
+          "attributeId": "2",
+          "value": 60
+        },
+        {
+          "attributeId": "49",
+          "value": 1.05102
+        },
+        {
+          "attributeId": "25",
+          "value": 1.02551
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 39.52861
+        },
+        {
+          "attributeId": "40",
+          "value": 19.48454
+        },
+        {
+          "attributeId": "41",
+          "value": 19.48454
+        },
+        {
+          "attributeId": "42",
+          "value": 25.8279
+        },
+        {
+          "attributeId": "1",
+          "value": 1117
+        },
+        {
+          "attributeId": "2",
+          "value": 63
+        },
+        {
+          "attributeId": "49",
+          "value": 1.05612
+        },
+        {
+          "attributeId": "25",
+          "value": 1.02806
+        }
+      ]
+    },
+    {
+      "level": 13,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 41.22428
+        },
+        {
+          "attributeId": "40",
+          "value": 20.41237
+        },
+        {
+          "attributeId": "41",
+          "value": 20.41237
+        },
+        {
+          "attributeId": "42",
+          "value": 26.93878
+        },
+        {
+          "attributeId": "1",
+          "value": 1173
+        },
+        {
+          "attributeId": "2",
+          "value": 66
+        },
+        {
+          "attributeId": "49",
+          "value": 1.06122
+        },
+        {
+          "attributeId": "25",
+          "value": 1.03061
+        }
+      ]
+    },
+    {
+      "level": 14,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 42.91995
+        },
+        {
+          "attributeId": "40",
+          "value": 21.34021
+        },
+        {
+          "attributeId": "41",
+          "value": 21.34021
+        },
+        {
+          "attributeId": "42",
+          "value": 28.04965
+        },
+        {
+          "attributeId": "1",
+          "value": 1230
+        },
+        {
+          "attributeId": "2",
+          "value": 69
+        },
+        {
+          "attributeId": "49",
+          "value": 1.06633
+        },
+        {
+          "attributeId": "25",
+          "value": 1.03316
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 44.61561
+        },
+        {
+          "attributeId": "40",
+          "value": 22.26804
+        },
+        {
+          "attributeId": "41",
+          "value": 22.26804
+        },
+        {
+          "attributeId": "42",
+          "value": 29.16053
+        },
+        {
+          "attributeId": "1",
+          "value": 1286
+        },
+        {
+          "attributeId": "2",
+          "value": 72
+        },
+        {
+          "attributeId": "49",
+          "value": 1.07143
+        },
+        {
+          "attributeId": "25",
+          "value": 1.03571
+        }
+      ]
+    },
+    {
+      "level": 16,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 46.31128
+        },
+        {
+          "attributeId": "40",
+          "value": 23.19588
+        },
+        {
+          "attributeId": "41",
+          "value": 23.19588
+        },
+        {
+          "attributeId": "42",
+          "value": 30.27141
+        },
+        {
+          "attributeId": "1",
+          "value": 1342
+        },
+        {
+          "attributeId": "2",
+          "value": 75
+        },
+        {
+          "attributeId": "49",
+          "value": 1.07653
+        },
+        {
+          "attributeId": "25",
+          "value": 1.03827
+        }
+      ]
+    },
+    {
+      "level": 17,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 48.00694
+        },
+        {
+          "attributeId": "40",
+          "value": 24.12371
+        },
+        {
+          "attributeId": "41",
+          "value": 24.12371
+        },
+        {
+          "attributeId": "42",
+          "value": 31.38228
+        },
+        {
+          "attributeId": "1",
+          "value": 1398
+        },
+        {
+          "attributeId": "2",
+          "value": 77
+        },
+        {
+          "attributeId": "49",
+          "value": 1.08163
+        },
+        {
+          "attributeId": "25",
+          "value": 1.04082
+        }
+      ]
+    },
+    {
+      "level": 18,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 49.70261
+        },
+        {
+          "attributeId": "40",
+          "value": 25.05155
+        },
+        {
+          "attributeId": "41",
+          "value": 25.05155
+        },
+        {
+          "attributeId": "42",
+          "value": 32.49316
+        },
+        {
+          "attributeId": "1",
+          "value": 1454
+        },
+        {
+          "attributeId": "2",
+          "value": 80
+        },
+        {
+          "attributeId": "49",
+          "value": 1.08673
+        },
+        {
+          "attributeId": "25",
+          "value": 1.04337
+        }
+      ]
+    },
+    {
+      "level": 19,
+      "breakStage": 0,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 51.39827
+        },
+        {
+          "attributeId": "40",
+          "value": 25.97938
+        },
+        {
+          "attributeId": "41",
+          "value": 25.97938
+        },
+        {
+          "attributeId": "42",
+          "value": 33.60404
+        },
+        {
+          "attributeId": "1",
+          "value": 1510
+        },
+        {
+          "attributeId": "2",
+          "value": 83
+        },
+        {
+          "attributeId": "49",
+          "value": 1.09184
+        },
+        {
+          "attributeId": "25",
+          "value": 1.04592
+        }
+      ]
+    },
+    {
+      "level": 20,
+      "breakStage": 1,
+      "isBreakthrough": true,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 53.09394
+        },
+        {
+          "attributeId": "40",
+          "value": 26.90722
+        },
+        {
+          "attributeId": "41",
+          "value": 26.90722
+        },
+        {
+          "attributeId": "42",
+          "value": 34.71492
+        },
+        {
+          "attributeId": "1",
+          "value": 1566
+        },
+        {
+          "attributeId": "2",
+          "value": 86
+        },
+        {
+          "attributeId": "49",
+          "value": 1.09694
+        },
+        {
+          "attributeId": "25",
+          "value": 1.04847
+        }
+      ]
+    },
+    {
+      "level": 21,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 54.78961
+        },
+        {
+          "attributeId": "40",
+          "value": 27.83505
+        },
+        {
+          "attributeId": "41",
+          "value": 27.83505
+        },
+        {
+          "attributeId": "42",
+          "value": 35.82579
+        },
+        {
+          "attributeId": "1",
+          "value": 1622
+        },
+        {
+          "attributeId": "2",
+          "value": 89
+        },
+        {
+          "attributeId": "49",
+          "value": 1.10204
+        },
+        {
+          "attributeId": "25",
+          "value": 1.05102
+        }
+      ]
+    },
+    {
+      "level": 22,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 56.48527
+        },
+        {
+          "attributeId": "40",
+          "value": 28.76289
+        },
+        {
+          "attributeId": "41",
+          "value": 28.76289
+        },
+        {
+          "attributeId": "42",
+          "value": 36.93667
+        },
+        {
+          "attributeId": "1",
+          "value": 1679
+        },
+        {
+          "attributeId": "2",
+          "value": 92
+        },
+        {
+          "attributeId": "49",
+          "value": 1.10714
+        },
+        {
+          "attributeId": "25",
+          "value": 1.05357
+        }
+      ]
+    },
+    {
+      "level": 23,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 58.18094
+        },
+        {
+          "attributeId": "40",
+          "value": 29.69072
+        },
+        {
+          "attributeId": "41",
+          "value": 29.69072
+        },
+        {
+          "attributeId": "42",
+          "value": 38.04755
+        },
+        {
+          "attributeId": "1",
+          "value": 1735
+        },
+        {
+          "attributeId": "2",
+          "value": 95
+        },
+        {
+          "attributeId": "49",
+          "value": 1.11224
+        },
+        {
+          "attributeId": "25",
+          "value": 1.05612
+        }
+      ]
+    },
+    {
+      "level": 24,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 59.8766
+        },
+        {
+          "attributeId": "40",
+          "value": 30.61856
+        },
+        {
+          "attributeId": "41",
+          "value": 30.61856
+        },
+        {
+          "attributeId": "42",
+          "value": 39.15843
+        },
+        {
+          "attributeId": "1",
+          "value": 1791
+        },
+        {
+          "attributeId": "2",
+          "value": 98
+        },
+        {
+          "attributeId": "49",
+          "value": 1.11735
+        },
+        {
+          "attributeId": "25",
+          "value": 1.05867
+        }
+      ]
+    },
+    {
+      "level": 25,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 61.57227
+        },
+        {
+          "attributeId": "40",
+          "value": 31.54639
+        },
+        {
+          "attributeId": "41",
+          "value": 31.54639
+        },
+        {
+          "attributeId": "42",
+          "value": 40.2693
+        },
+        {
+          "attributeId": "1",
+          "value": 1847
+        },
+        {
+          "attributeId": "2",
+          "value": 101
+        },
+        {
+          "attributeId": "49",
+          "value": 1.12245
+        },
+        {
+          "attributeId": "25",
+          "value": 1.06122
+        }
+      ]
+    },
+    {
+      "level": 26,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 63.26794
+        },
+        {
+          "attributeId": "40",
+          "value": 32.47423
+        },
+        {
+          "attributeId": "41",
+          "value": 32.47423
+        },
+        {
+          "attributeId": "42",
+          "value": 41.38018
+        },
+        {
+          "attributeId": "1",
+          "value": 1903
+        },
+        {
+          "attributeId": "2",
+          "value": 104
+        },
+        {
+          "attributeId": "49",
+          "value": 1.12755
+        },
+        {
+          "attributeId": "25",
+          "value": 1.06378
+        }
+      ]
+    },
+    {
+      "level": 27,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 64.9636
+        },
+        {
+          "attributeId": "40",
+          "value": 33.40206
+        },
+        {
+          "attributeId": "41",
+          "value": 33.40206
+        },
+        {
+          "attributeId": "42",
+          "value": 42.49106
+        },
+        {
+          "attributeId": "1",
+          "value": 1959
+        },
+        {
+          "attributeId": "2",
+          "value": 107
+        },
+        {
+          "attributeId": "49",
+          "value": 1.13265
+        },
+        {
+          "attributeId": "25",
+          "value": 1.06633
+        }
+      ]
+    },
+    {
+      "level": 28,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 66.65927
+        },
+        {
+          "attributeId": "40",
+          "value": 34.3299
+        },
+        {
+          "attributeId": "41",
+          "value": 34.3299
+        },
+        {
+          "attributeId": "42",
+          "value": 43.60194
+        },
+        {
+          "attributeId": "1",
+          "value": 2015
+        },
+        {
+          "attributeId": "2",
+          "value": 110
+        },
+        {
+          "attributeId": "49",
+          "value": 1.13776
+        },
+        {
+          "attributeId": "25",
+          "value": 1.06888
+        }
+      ]
+    },
+    {
+      "level": 29,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 68.35493
+        },
+        {
+          "attributeId": "40",
+          "value": 35.25773
+        },
+        {
+          "attributeId": "41",
+          "value": 35.25773
+        },
+        {
+          "attributeId": "42",
+          "value": 44.71281
+        },
+        {
+          "attributeId": "1",
+          "value": 2071
+        },
+        {
+          "attributeId": "2",
+          "value": 113
+        },
+        {
+          "attributeId": "49",
+          "value": 1.14286
+        },
+        {
+          "attributeId": "25",
+          "value": 1.07143
+        }
+      ]
+    },
+    {
+      "level": 30,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 70.0506
+        },
+        {
+          "attributeId": "40",
+          "value": 36.18557
+        },
+        {
+          "attributeId": "41",
+          "value": 36.18557
+        },
+        {
+          "attributeId": "42",
+          "value": 45.82369
+        },
+        {
+          "attributeId": "1",
+          "value": 2128
+        },
+        {
+          "attributeId": "2",
+          "value": 116
+        },
+        {
+          "attributeId": "49",
+          "value": 1.14796
+        },
+        {
+          "attributeId": "25",
+          "value": 1.07398
+        }
+      ]
+    },
+    {
+      "level": 31,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 71.74627
+        },
+        {
+          "attributeId": "40",
+          "value": 37.1134
+        },
+        {
+          "attributeId": "41",
+          "value": 37.1134
+        },
+        {
+          "attributeId": "42",
+          "value": 46.93457
+        },
+        {
+          "attributeId": "1",
+          "value": 2184
+        },
+        {
+          "attributeId": "2",
+          "value": 119
+        },
+        {
+          "attributeId": "49",
+          "value": 1.15306
+        },
+        {
+          "attributeId": "25",
+          "value": 1.07653
+        }
+      ]
+    },
+    {
+      "level": 32,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 73.44193
+        },
+        {
+          "attributeId": "40",
+          "value": 38.04124
+        },
+        {
+          "attributeId": "41",
+          "value": 38.04124
+        },
+        {
+          "attributeId": "42",
+          "value": 48.04544
+        },
+        {
+          "attributeId": "1",
+          "value": 2240
+        },
+        {
+          "attributeId": "2",
+          "value": 122
+        },
+        {
+          "attributeId": "49",
+          "value": 1.15816
+        },
+        {
+          "attributeId": "25",
+          "value": 1.07908
+        }
+      ]
+    },
+    {
+      "level": 33,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 75.1376
+        },
+        {
+          "attributeId": "40",
+          "value": 38.96907
+        },
+        {
+          "attributeId": "41",
+          "value": 38.96907
+        },
+        {
+          "attributeId": "42",
+          "value": 49.15632
+        },
+        {
+          "attributeId": "1",
+          "value": 2296
+        },
+        {
+          "attributeId": "2",
+          "value": 125
+        },
+        {
+          "attributeId": "49",
+          "value": 1.16327
+        },
+        {
+          "attributeId": "25",
+          "value": 1.08163
+        }
+      ]
+    },
+    {
+      "level": 34,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 76.83326
+        },
+        {
+          "attributeId": "40",
+          "value": 39.89691
+        },
+        {
+          "attributeId": "41",
+          "value": 39.89691
+        },
+        {
+          "attributeId": "42",
+          "value": 50.2672
+        },
+        {
+          "attributeId": "1",
+          "value": 2352
+        },
+        {
+          "attributeId": "2",
+          "value": 128
+        },
+        {
+          "attributeId": "49",
+          "value": 1.16837
+        },
+        {
+          "attributeId": "25",
+          "value": 1.08418
+        }
+      ]
+    },
+    {
+      "level": 35,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 78.52893
+        },
+        {
+          "attributeId": "40",
+          "value": 40.82474
+        },
+        {
+          "attributeId": "41",
+          "value": 40.82474
+        },
+        {
+          "attributeId": "42",
+          "value": 51.37808
+        },
+        {
+          "attributeId": "1",
+          "value": 2408
+        },
+        {
+          "attributeId": "2",
+          "value": 131
+        },
+        {
+          "attributeId": "49",
+          "value": 1.17347
+        },
+        {
+          "attributeId": "25",
+          "value": 1.08673
+        }
+      ]
+    },
+    {
+      "level": 36,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 80.22459
+        },
+        {
+          "attributeId": "40",
+          "value": 41.75258
+        },
+        {
+          "attributeId": "41",
+          "value": 41.75258
+        },
+        {
+          "attributeId": "42",
+          "value": 52.48895
+        },
+        {
+          "attributeId": "1",
+          "value": 2464
+        },
+        {
+          "attributeId": "2",
+          "value": 134
+        },
+        {
+          "attributeId": "49",
+          "value": 1.17857
+        },
+        {
+          "attributeId": "25",
+          "value": 1.08929
+        }
+      ]
+    },
+    {
+      "level": 37,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 81.92026
+        },
+        {
+          "attributeId": "40",
+          "value": 42.68041
+        },
+        {
+          "attributeId": "41",
+          "value": 42.68041
+        },
+        {
+          "attributeId": "42",
+          "value": 53.59983
+        },
+        {
+          "attributeId": "1",
+          "value": 2520
+        },
+        {
+          "attributeId": "2",
+          "value": 137
+        },
+        {
+          "attributeId": "49",
+          "value": 1.18367
+        },
+        {
+          "attributeId": "25",
+          "value": 1.09184
+        }
+      ]
+    },
+    {
+      "level": 38,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 83.61593
+        },
+        {
+          "attributeId": "40",
+          "value": 43.60825
+        },
+        {
+          "attributeId": "41",
+          "value": 43.60825
+        },
+        {
+          "attributeId": "42",
+          "value": 54.71071
+        },
+        {
+          "attributeId": "1",
+          "value": 2577
+        },
+        {
+          "attributeId": "2",
+          "value": 140
+        },
+        {
+          "attributeId": "49",
+          "value": 1.18878
+        },
+        {
+          "attributeId": "25",
+          "value": 1.09439
+        }
+      ]
+    },
+    {
+      "level": 39,
+      "breakStage": 1,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 85.31159
+        },
+        {
+          "attributeId": "40",
+          "value": 44.53608
+        },
+        {
+          "attributeId": "41",
+          "value": 44.53608
+        },
+        {
+          "attributeId": "42",
+          "value": 55.82159
+        },
+        {
+          "attributeId": "1",
+          "value": 2633
+        },
+        {
+          "attributeId": "2",
+          "value": 143
+        },
+        {
+          "attributeId": "49",
+          "value": 1.19388
+        },
+        {
+          "attributeId": "25",
+          "value": 1.09694
+        }
+      ]
+    },
+    {
+      "level": 40,
+      "breakStage": 2,
+      "isBreakthrough": true,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 87.00726
+        },
+        {
+          "attributeId": "40",
+          "value": 45.46392
+        },
+        {
+          "attributeId": "41",
+          "value": 45.46392
+        },
+        {
+          "attributeId": "42",
+          "value": 56.93246
+        },
+        {
+          "attributeId": "1",
+          "value": 2689
+        },
+        {
+          "attributeId": "2",
+          "value": 146
+        },
+        {
+          "attributeId": "49",
+          "value": 1.19898
+        },
+        {
+          "attributeId": "25",
+          "value": 1.09949
+        }
+      ]
+    },
+    {
+      "level": 41,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 88.70292
+        },
+        {
+          "attributeId": "40",
+          "value": 46.39175
+        },
+        {
+          "attributeId": "41",
+          "value": 46.39175
+        },
+        {
+          "attributeId": "42",
+          "value": 58.04334
+        },
+        {
+          "attributeId": "1",
+          "value": 2745
+        },
+        {
+          "attributeId": "2",
+          "value": 149
+        },
+        {
+          "attributeId": "49",
+          "value": 1.20408
+        },
+        {
+          "attributeId": "25",
+          "value": 1.10204
+        }
+      ]
+    },
+    {
+      "level": 42,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 90.39859
+        },
+        {
+          "attributeId": "40",
+          "value": 47.31959
+        },
+        {
+          "attributeId": "41",
+          "value": 47.31959
+        },
+        {
+          "attributeId": "42",
+          "value": 59.15422
+        },
+        {
+          "attributeId": "1",
+          "value": 2801
+        },
+        {
+          "attributeId": "2",
+          "value": 152
+        },
+        {
+          "attributeId": "49",
+          "value": 1.20918
+        },
+        {
+          "attributeId": "25",
+          "value": 1.10459
+        }
+      ]
+    },
+    {
+      "level": 43,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 92.09426
+        },
+        {
+          "attributeId": "40",
+          "value": 48.24742
+        },
+        {
+          "attributeId": "41",
+          "value": 48.24742
+        },
+        {
+          "attributeId": "42",
+          "value": 60.2651
+        },
+        {
+          "attributeId": "1",
+          "value": 2857
+        },
+        {
+          "attributeId": "2",
+          "value": 155
+        },
+        {
+          "attributeId": "49",
+          "value": 1.21429
+        },
+        {
+          "attributeId": "25",
+          "value": 1.10714
+        }
+      ]
+    },
+    {
+      "level": 44,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 93.78992
+        },
+        {
+          "attributeId": "40",
+          "value": 49.17526
+        },
+        {
+          "attributeId": "41",
+          "value": 49.17526
+        },
+        {
+          "attributeId": "42",
+          "value": 61.37597
+        },
+        {
+          "attributeId": "1",
+          "value": 2913
+        },
+        {
+          "attributeId": "2",
+          "value": 158
+        },
+        {
+          "attributeId": "49",
+          "value": 1.21939
+        },
+        {
+          "attributeId": "25",
+          "value": 1.10969
+        }
+      ]
+    },
+    {
+      "level": 45,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 95.48559
+        },
+        {
+          "attributeId": "40",
+          "value": 50.10309
+        },
+        {
+          "attributeId": "41",
+          "value": 50.10309
+        },
+        {
+          "attributeId": "42",
+          "value": 62.48685
+        },
+        {
+          "attributeId": "1",
+          "value": 2969
+        },
+        {
+          "attributeId": "2",
+          "value": 161
+        },
+        {
+          "attributeId": "49",
+          "value": 1.22449
+        },
+        {
+          "attributeId": "25",
+          "value": 1.11224
+        }
+      ]
+    },
+    {
+      "level": 46,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 97.18125
+        },
+        {
+          "attributeId": "40",
+          "value": 51.03093
+        },
+        {
+          "attributeId": "41",
+          "value": 51.03093
+        },
+        {
+          "attributeId": "42",
+          "value": 63.59773
+        },
+        {
+          "attributeId": "1",
+          "value": 3026
+        },
+        {
+          "attributeId": "2",
+          "value": 164
+        },
+        {
+          "attributeId": "49",
+          "value": 1.22959
+        },
+        {
+          "attributeId": "25",
+          "value": 1.1148
+        }
+      ]
+    },
+    {
+      "level": 47,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 98.87692
+        },
+        {
+          "attributeId": "40",
+          "value": 51.95876
+        },
+        {
+          "attributeId": "41",
+          "value": 51.95876
+        },
+        {
+          "attributeId": "42",
+          "value": 64.70861
+        },
+        {
+          "attributeId": "1",
+          "value": 3082
+        },
+        {
+          "attributeId": "2",
+          "value": 166
+        },
+        {
+          "attributeId": "49",
+          "value": 1.23469
+        },
+        {
+          "attributeId": "25",
+          "value": 1.11735
+        }
+      ]
+    },
+    {
+      "level": 48,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 100.57259
+        },
+        {
+          "attributeId": "40",
+          "value": 52.8866
+        },
+        {
+          "attributeId": "41",
+          "value": 52.8866
+        },
+        {
+          "attributeId": "42",
+          "value": 65.81948
+        },
+        {
+          "attributeId": "1",
+          "value": 3138
+        },
+        {
+          "attributeId": "2",
+          "value": 169
+        },
+        {
+          "attributeId": "49",
+          "value": 1.2398
+        },
+        {
+          "attributeId": "25",
+          "value": 1.1199
+        }
+      ]
+    },
+    {
+      "level": 49,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 102.26825
+        },
+        {
+          "attributeId": "40",
+          "value": 53.81443
+        },
+        {
+          "attributeId": "41",
+          "value": 53.81443
+        },
+        {
+          "attributeId": "42",
+          "value": 66.93036
+        },
+        {
+          "attributeId": "1",
+          "value": 3194
+        },
+        {
+          "attributeId": "2",
+          "value": 172
+        },
+        {
+          "attributeId": "49",
+          "value": 1.2449
+        },
+        {
+          "attributeId": "25",
+          "value": 1.12245
+        }
+      ]
+    },
+    {
+      "level": 50,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 103.96392
+        },
+        {
+          "attributeId": "40",
+          "value": 54.74227
+        },
+        {
+          "attributeId": "41",
+          "value": 54.74227
+        },
+        {
+          "attributeId": "42",
+          "value": 68.04124
+        },
+        {
+          "attributeId": "1",
+          "value": 3250
+        },
+        {
+          "attributeId": "2",
+          "value": 175
+        },
+        {
+          "attributeId": "49",
+          "value": 1.25
+        },
+        {
+          "attributeId": "25",
+          "value": 1.125
+        }
+      ]
+    },
+    {
+      "level": 51,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 105.65958
+        },
+        {
+          "attributeId": "40",
+          "value": 55.6701
+        },
+        {
+          "attributeId": "41",
+          "value": 55.6701
+        },
+        {
+          "attributeId": "42",
+          "value": 69.15211
+        },
+        {
+          "attributeId": "1",
+          "value": 3306
+        },
+        {
+          "attributeId": "2",
+          "value": 178
+        },
+        {
+          "attributeId": "49",
+          "value": 1.2551
+        },
+        {
+          "attributeId": "25",
+          "value": 1.12755
+        }
+      ]
+    },
+    {
+      "level": 52,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 107.35525
+        },
+        {
+          "attributeId": "40",
+          "value": 56.59794
+        },
+        {
+          "attributeId": "41",
+          "value": 56.59794
+        },
+        {
+          "attributeId": "42",
+          "value": 70.26299
+        },
+        {
+          "attributeId": "1",
+          "value": 3362
+        },
+        {
+          "attributeId": "2",
+          "value": 181
+        },
+        {
+          "attributeId": "49",
+          "value": 1.2602
+        },
+        {
+          "attributeId": "25",
+          "value": 1.1301
+        }
+      ]
+    },
+    {
+      "level": 53,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 109.05092
+        },
+        {
+          "attributeId": "40",
+          "value": 57.52577
+        },
+        {
+          "attributeId": "41",
+          "value": 57.52577
+        },
+        {
+          "attributeId": "42",
+          "value": 71.37387
+        },
+        {
+          "attributeId": "1",
+          "value": 3418
+        },
+        {
+          "attributeId": "2",
+          "value": 184
+        },
+        {
+          "attributeId": "49",
+          "value": 1.26531
+        },
+        {
+          "attributeId": "25",
+          "value": 1.13265
+        }
+      ]
+    },
+    {
+      "level": 54,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 110.74658
+        },
+        {
+          "attributeId": "40",
+          "value": 58.45361
+        },
+        {
+          "attributeId": "41",
+          "value": 58.45361
+        },
+        {
+          "attributeId": "42",
+          "value": 72.48475
+        },
+        {
+          "attributeId": "1",
+          "value": 3474
+        },
+        {
+          "attributeId": "2",
+          "value": 187
+        },
+        {
+          "attributeId": "49",
+          "value": 1.27041
+        },
+        {
+          "attributeId": "25",
+          "value": 1.1352
+        }
+      ]
+    },
+    {
+      "level": 55,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 112.44225
+        },
+        {
+          "attributeId": "40",
+          "value": 59.38144
+        },
+        {
+          "attributeId": "41",
+          "value": 59.38144
+        },
+        {
+          "attributeId": "42",
+          "value": 73.59562
+        },
+        {
+          "attributeId": "1",
+          "value": 3531
+        },
+        {
+          "attributeId": "2",
+          "value": 190
+        },
+        {
+          "attributeId": "49",
+          "value": 1.27551
+        },
+        {
+          "attributeId": "25",
+          "value": 1.13776
+        }
+      ]
+    },
+    {
+      "level": 56,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 114.13791
+        },
+        {
+          "attributeId": "40",
+          "value": 60.30928
+        },
+        {
+          "attributeId": "41",
+          "value": 60.30928
+        },
+        {
+          "attributeId": "42",
+          "value": 74.7065
+        },
+        {
+          "attributeId": "1",
+          "value": 3587
+        },
+        {
+          "attributeId": "2",
+          "value": 193
+        },
+        {
+          "attributeId": "49",
+          "value": 1.28061
+        },
+        {
+          "attributeId": "25",
+          "value": 1.14031
+        }
+      ]
+    },
+    {
+      "level": 57,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 115.83358
+        },
+        {
+          "attributeId": "40",
+          "value": 61.23711
+        },
+        {
+          "attributeId": "41",
+          "value": 61.23711
+        },
+        {
+          "attributeId": "42",
+          "value": 75.81738
+        },
+        {
+          "attributeId": "1",
+          "value": 3643
+        },
+        {
+          "attributeId": "2",
+          "value": 196
+        },
+        {
+          "attributeId": "49",
+          "value": 1.28571
+        },
+        {
+          "attributeId": "25",
+          "value": 1.14286
+        }
+      ]
+    },
+    {
+      "level": 58,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 117.52924
+        },
+        {
+          "attributeId": "40",
+          "value": 62.16495
+        },
+        {
+          "attributeId": "41",
+          "value": 62.16495
+        },
+        {
+          "attributeId": "42",
+          "value": 76.92826
+        },
+        {
+          "attributeId": "1",
+          "value": 3699
+        },
+        {
+          "attributeId": "2",
+          "value": 199
+        },
+        {
+          "attributeId": "49",
+          "value": 1.29082
+        },
+        {
+          "attributeId": "25",
+          "value": 1.14541
+        }
+      ]
+    },
+    {
+      "level": 59,
+      "breakStage": 2,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 119.22491
+        },
+        {
+          "attributeId": "40",
+          "value": 63.09278
+        },
+        {
+          "attributeId": "41",
+          "value": 63.09278
+        },
+        {
+          "attributeId": "42",
+          "value": 78.03913
+        },
+        {
+          "attributeId": "1",
+          "value": 3755
+        },
+        {
+          "attributeId": "2",
+          "value": 202
+        },
+        {
+          "attributeId": "49",
+          "value": 1.29592
+        },
+        {
+          "attributeId": "25",
+          "value": 1.14796
+        }
+      ]
+    },
+    {
+      "level": 60,
+      "breakStage": 3,
+      "isBreakthrough": true,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 120.92058
+        },
+        {
+          "attributeId": "40",
+          "value": 64.02062
+        },
+        {
+          "attributeId": "41",
+          "value": 64.02062
+        },
+        {
+          "attributeId": "42",
+          "value": 79.15001
+        },
+        {
+          "attributeId": "1",
+          "value": 3811
+        },
+        {
+          "attributeId": "2",
+          "value": 205
+        },
+        {
+          "attributeId": "49",
+          "value": 1.30102
+        },
+        {
+          "attributeId": "25",
+          "value": 1.15051
+        }
+      ]
+    },
+    {
+      "level": 61,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 122.61624
+        },
+        {
+          "attributeId": "40",
+          "value": 64.94845
+        },
+        {
+          "attributeId": "41",
+          "value": 64.94845
+        },
+        {
+          "attributeId": "42",
+          "value": 80.26089
+        },
+        {
+          "attributeId": "1",
+          "value": 3867
+        },
+        {
+          "attributeId": "2",
+          "value": 208
+        },
+        {
+          "attributeId": "49",
+          "value": 1.30612
+        },
+        {
+          "attributeId": "25",
+          "value": 1.15306
+        }
+      ]
+    },
+    {
+      "level": 62,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 124.31191
+        },
+        {
+          "attributeId": "40",
+          "value": 65.87629
+        },
+        {
+          "attributeId": "41",
+          "value": 65.87629
+        },
+        {
+          "attributeId": "42",
+          "value": 81.37177
+        },
+        {
+          "attributeId": "1",
+          "value": 3923
+        },
+        {
+          "attributeId": "2",
+          "value": 211
+        },
+        {
+          "attributeId": "49",
+          "value": 1.31122
+        },
+        {
+          "attributeId": "25",
+          "value": 1.15561
+        }
+      ]
+    },
+    {
+      "level": 63,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 126.00757
+        },
+        {
+          "attributeId": "40",
+          "value": 66.80412
+        },
+        {
+          "attributeId": "41",
+          "value": 66.80412
+        },
+        {
+          "attributeId": "42",
+          "value": 82.48264
+        },
+        {
+          "attributeId": "1",
+          "value": 3980
+        },
+        {
+          "attributeId": "2",
+          "value": 214
+        },
+        {
+          "attributeId": "49",
+          "value": 1.31633
+        },
+        {
+          "attributeId": "25",
+          "value": 1.15816
+        }
+      ]
+    },
+    {
+      "level": 64,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 127.70324
+        },
+        {
+          "attributeId": "40",
+          "value": 67.73196
+        },
+        {
+          "attributeId": "41",
+          "value": 67.73196
+        },
+        {
+          "attributeId": "42",
+          "value": 83.59352
+        },
+        {
+          "attributeId": "1",
+          "value": 4036
+        },
+        {
+          "attributeId": "2",
+          "value": 217
+        },
+        {
+          "attributeId": "49",
+          "value": 1.32143
+        },
+        {
+          "attributeId": "25",
+          "value": 1.16071
+        }
+      ]
+    },
+    {
+      "level": 65,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 129.39891
+        },
+        {
+          "attributeId": "40",
+          "value": 68.65979
+        },
+        {
+          "attributeId": "41",
+          "value": 68.65979
+        },
+        {
+          "attributeId": "42",
+          "value": 84.7044
+        },
+        {
+          "attributeId": "1",
+          "value": 4092
+        },
+        {
+          "attributeId": "2",
+          "value": 220
+        },
+        {
+          "attributeId": "49",
+          "value": 1.32653
+        },
+        {
+          "attributeId": "25",
+          "value": 1.16327
+        }
+      ]
+    },
+    {
+      "level": 66,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 131.09457
+        },
+        {
+          "attributeId": "40",
+          "value": 69.58763
+        },
+        {
+          "attributeId": "41",
+          "value": 69.58763
+        },
+        {
+          "attributeId": "42",
+          "value": 85.81527
+        },
+        {
+          "attributeId": "1",
+          "value": 4148
+        },
+        {
+          "attributeId": "2",
+          "value": 223
+        },
+        {
+          "attributeId": "49",
+          "value": 1.33163
+        },
+        {
+          "attributeId": "25",
+          "value": 1.16582
+        }
+      ]
+    },
+    {
+      "level": 67,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 132.79024
+        },
+        {
+          "attributeId": "40",
+          "value": 70.51546
+        },
+        {
+          "attributeId": "41",
+          "value": 70.51546
+        },
+        {
+          "attributeId": "42",
+          "value": 86.92615
+        },
+        {
+          "attributeId": "1",
+          "value": 4204
+        },
+        {
+          "attributeId": "2",
+          "value": 226
+        },
+        {
+          "attributeId": "49",
+          "value": 1.33673
+        },
+        {
+          "attributeId": "25",
+          "value": 1.16837
+        }
+      ]
+    },
+    {
+      "level": 68,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 134.4859
+        },
+        {
+          "attributeId": "40",
+          "value": 71.4433
+        },
+        {
+          "attributeId": "41",
+          "value": 71.4433
+        },
+        {
+          "attributeId": "42",
+          "value": 88.03703
+        },
+        {
+          "attributeId": "1",
+          "value": 4260
+        },
+        {
+          "attributeId": "2",
+          "value": 229
+        },
+        {
+          "attributeId": "49",
+          "value": 1.34184
+        },
+        {
+          "attributeId": "25",
+          "value": 1.17092
+        }
+      ]
+    },
+    {
+      "level": 69,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 136.18157
+        },
+        {
+          "attributeId": "40",
+          "value": 72.37113
+        },
+        {
+          "attributeId": "41",
+          "value": 72.37113
+        },
+        {
+          "attributeId": "42",
+          "value": 89.14791
+        },
+        {
+          "attributeId": "1",
+          "value": 4316
+        },
+        {
+          "attributeId": "2",
+          "value": 232
+        },
+        {
+          "attributeId": "49",
+          "value": 1.34694
+        },
+        {
+          "attributeId": "25",
+          "value": 1.17347
+        }
+      ]
+    },
+    {
+      "level": 70,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 137.87724
+        },
+        {
+          "attributeId": "40",
+          "value": 73.29897
+        },
+        {
+          "attributeId": "41",
+          "value": 73.29897
+        },
+        {
+          "attributeId": "42",
+          "value": 90.25878
+        },
+        {
+          "attributeId": "1",
+          "value": 4372
+        },
+        {
+          "attributeId": "2",
+          "value": 235
+        },
+        {
+          "attributeId": "49",
+          "value": 1.35204
+        },
+        {
+          "attributeId": "25",
+          "value": 1.17602
+        }
+      ]
+    },
+    {
+      "level": 71,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 139.5729
+        },
+        {
+          "attributeId": "40",
+          "value": 74.2268
+        },
+        {
+          "attributeId": "41",
+          "value": 74.2268
+        },
+        {
+          "attributeId": "42",
+          "value": 91.36966
+        },
+        {
+          "attributeId": "1",
+          "value": 4429
+        },
+        {
+          "attributeId": "2",
+          "value": 238
+        },
+        {
+          "attributeId": "49",
+          "value": 1.35714
+        },
+        {
+          "attributeId": "25",
+          "value": 1.17857
+        }
+      ]
+    },
+    {
+      "level": 72,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 141.26857
+        },
+        {
+          "attributeId": "40",
+          "value": 75.15464
+        },
+        {
+          "attributeId": "41",
+          "value": 75.15464
+        },
+        {
+          "attributeId": "42",
+          "value": 92.48054
+        },
+        {
+          "attributeId": "1",
+          "value": 4485
+        },
+        {
+          "attributeId": "2",
+          "value": 241
+        },
+        {
+          "attributeId": "49",
+          "value": 1.36224
+        },
+        {
+          "attributeId": "25",
+          "value": 1.18112
+        }
+      ]
+    },
+    {
+      "level": 73,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 142.96423
+        },
+        {
+          "attributeId": "40",
+          "value": 76.08247
+        },
+        {
+          "attributeId": "41",
+          "value": 76.08247
+        },
+        {
+          "attributeId": "42",
+          "value": 93.59142
+        },
+        {
+          "attributeId": "1",
+          "value": 4541
+        },
+        {
+          "attributeId": "2",
+          "value": 244
+        },
+        {
+          "attributeId": "49",
+          "value": 1.36735
+        },
+        {
+          "attributeId": "25",
+          "value": 1.18367
+        }
+      ]
+    },
+    {
+      "level": 74,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 144.6599
+        },
+        {
+          "attributeId": "40",
+          "value": 77.01031
+        },
+        {
+          "attributeId": "41",
+          "value": 77.01031
+        },
+        {
+          "attributeId": "42",
+          "value": 94.70229
+        },
+        {
+          "attributeId": "1",
+          "value": 4597
+        },
+        {
+          "attributeId": "2",
+          "value": 247
+        },
+        {
+          "attributeId": "49",
+          "value": 1.37245
+        },
+        {
+          "attributeId": "25",
+          "value": 1.18622
+        }
+      ]
+    },
+    {
+      "level": 75,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 146.35556
+        },
+        {
+          "attributeId": "40",
+          "value": 77.93814
+        },
+        {
+          "attributeId": "41",
+          "value": 77.93814
+        },
+        {
+          "attributeId": "42",
+          "value": 95.81317
+        },
+        {
+          "attributeId": "1",
+          "value": 4653
+        },
+        {
+          "attributeId": "2",
+          "value": 250
+        },
+        {
+          "attributeId": "49",
+          "value": 1.37755
+        },
+        {
+          "attributeId": "25",
+          "value": 1.18878
+        }
+      ]
+    },
+    {
+      "level": 76,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 148.05123
+        },
+        {
+          "attributeId": "40",
+          "value": 78.86598
+        },
+        {
+          "attributeId": "41",
+          "value": 78.86598
+        },
+        {
+          "attributeId": "42",
+          "value": 96.92405
+        },
+        {
+          "attributeId": "1",
+          "value": 4709
+        },
+        {
+          "attributeId": "2",
+          "value": 253
+        },
+        {
+          "attributeId": "49",
+          "value": 1.38265
+        },
+        {
+          "attributeId": "25",
+          "value": 1.19133
+        }
+      ]
+    },
+    {
+      "level": 77,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 149.7469
+        },
+        {
+          "attributeId": "40",
+          "value": 79.79381
+        },
+        {
+          "attributeId": "41",
+          "value": 79.79381
+        },
+        {
+          "attributeId": "42",
+          "value": 98.03493
+        },
+        {
+          "attributeId": "1",
+          "value": 4765
+        },
+        {
+          "attributeId": "2",
+          "value": 255
+        },
+        {
+          "attributeId": "49",
+          "value": 1.38776
+        },
+        {
+          "attributeId": "25",
+          "value": 1.19388
+        }
+      ]
+    },
+    {
+      "level": 78,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 151.44256
+        },
+        {
+          "attributeId": "40",
+          "value": 80.72165
+        },
+        {
+          "attributeId": "41",
+          "value": 80.72165
+        },
+        {
+          "attributeId": "42",
+          "value": 99.1458
+        },
+        {
+          "attributeId": "1",
+          "value": 4821
+        },
+        {
+          "attributeId": "2",
+          "value": 258
+        },
+        {
+          "attributeId": "49",
+          "value": 1.39286
+        },
+        {
+          "attributeId": "25",
+          "value": 1.19643
+        }
+      ]
+    },
+    {
+      "level": 79,
+      "breakStage": 3,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 153.13823
+        },
+        {
+          "attributeId": "40",
+          "value": 81.64948
+        },
+        {
+          "attributeId": "41",
+          "value": 81.64948
+        },
+        {
+          "attributeId": "42",
+          "value": 100.25668
+        },
+        {
+          "attributeId": "1",
+          "value": 4878
+        },
+        {
+          "attributeId": "2",
+          "value": 261
+        },
+        {
+          "attributeId": "49",
+          "value": 1.39796
+        },
+        {
+          "attributeId": "25",
+          "value": 1.19898
+        }
+      ]
+    },
+    {
+      "level": 80,
+      "breakStage": 4,
+      "isBreakthrough": true,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 154.83389
+        },
+        {
+          "attributeId": "40",
+          "value": 82.57732
+        },
+        {
+          "attributeId": "41",
+          "value": 82.57732
+        },
+        {
+          "attributeId": "42",
+          "value": 101.36756
+        },
+        {
+          "attributeId": "1",
+          "value": 4934
+        },
+        {
+          "attributeId": "2",
+          "value": 264
+        },
+        {
+          "attributeId": "49",
+          "value": 1.40306
+        },
+        {
+          "attributeId": "25",
+          "value": 1.20153
+        }
+      ]
+    },
+    {
+      "level": 81,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 156.52956
+        },
+        {
+          "attributeId": "40",
+          "value": 83.50515
+        },
+        {
+          "attributeId": "41",
+          "value": 83.50515
+        },
+        {
+          "attributeId": "42",
+          "value": 102.47843
+        },
+        {
+          "attributeId": "1",
+          "value": 4990
+        },
+        {
+          "attributeId": "2",
+          "value": 267
+        },
+        {
+          "attributeId": "49",
+          "value": 1.40816
+        },
+        {
+          "attributeId": "25",
+          "value": 1.20408
+        }
+      ]
+    },
+    {
+      "level": 82,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 158.22523
+        },
+        {
+          "attributeId": "40",
+          "value": 84.43299
+        },
+        {
+          "attributeId": "41",
+          "value": 84.43299
+        },
+        {
+          "attributeId": "42",
+          "value": 103.58931
+        },
+        {
+          "attributeId": "1",
+          "value": 5046
+        },
+        {
+          "attributeId": "2",
+          "value": 270
+        },
+        {
+          "attributeId": "49",
+          "value": 1.41327
+        },
+        {
+          "attributeId": "25",
+          "value": 1.20663
+        }
+      ]
+    },
+    {
+      "level": 83,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 159.92089
+        },
+        {
+          "attributeId": "40",
+          "value": 85.36082
+        },
+        {
+          "attributeId": "41",
+          "value": 85.36082
+        },
+        {
+          "attributeId": "42",
+          "value": 104.70019
+        },
+        {
+          "attributeId": "1",
+          "value": 5102
+        },
+        {
+          "attributeId": "2",
+          "value": 273
+        },
+        {
+          "attributeId": "49",
+          "value": 1.41837
+        },
+        {
+          "attributeId": "25",
+          "value": 1.20918
+        }
+      ]
+    },
+    {
+      "level": 84,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 161.61656
+        },
+        {
+          "attributeId": "40",
+          "value": 86.28866
+        },
+        {
+          "attributeId": "41",
+          "value": 86.28866
+        },
+        {
+          "attributeId": "42",
+          "value": 105.81107
+        },
+        {
+          "attributeId": "1",
+          "value": 5158
+        },
+        {
+          "attributeId": "2",
+          "value": 276
+        },
+        {
+          "attributeId": "49",
+          "value": 1.42347
+        },
+        {
+          "attributeId": "25",
+          "value": 1.21173
+        }
+      ]
+    },
+    {
+      "level": 85,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 163.31222
+        },
+        {
+          "attributeId": "40",
+          "value": 87.21649
+        },
+        {
+          "attributeId": "41",
+          "value": 87.21649
+        },
+        {
+          "attributeId": "42",
+          "value": 106.92194
+        },
+        {
+          "attributeId": "1",
+          "value": 5214
+        },
+        {
+          "attributeId": "2",
+          "value": 279
+        },
+        {
+          "attributeId": "49",
+          "value": 1.42857
+        },
+        {
+          "attributeId": "25",
+          "value": 1.21429
+        }
+      ]
+    },
+    {
+      "level": 86,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 165.00789
+        },
+        {
+          "attributeId": "40",
+          "value": 88.14433
+        },
+        {
+          "attributeId": "41",
+          "value": 88.14433
+        },
+        {
+          "attributeId": "42",
+          "value": 108.03282
+        },
+        {
+          "attributeId": "1",
+          "value": 5270
+        },
+        {
+          "attributeId": "2",
+          "value": 282
+        },
+        {
+          "attributeId": "49",
+          "value": 1.43367
+        },
+        {
+          "attributeId": "25",
+          "value": 1.21684
+        }
+      ]
+    },
+    {
+      "level": 87,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 166.70356
+        },
+        {
+          "attributeId": "40",
+          "value": 89.07216
+        },
+        {
+          "attributeId": "41",
+          "value": 89.07216
+        },
+        {
+          "attributeId": "42",
+          "value": 109.1437
+        },
+        {
+          "attributeId": "1",
+          "value": 5327
+        },
+        {
+          "attributeId": "2",
+          "value": 285
+        },
+        {
+          "attributeId": "49",
+          "value": 1.43878
+        },
+        {
+          "attributeId": "25",
+          "value": 1.21939
+        }
+      ]
+    },
+    {
+      "level": 88,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 168.39922
+        },
+        {
+          "attributeId": "40",
+          "value": 90
+        },
+        {
+          "attributeId": "41",
+          "value": 90
+        },
+        {
+          "attributeId": "42",
+          "value": 110.25458
+        },
+        {
+          "attributeId": "1",
+          "value": 5383
+        },
+        {
+          "attributeId": "2",
+          "value": 288
+        },
+        {
+          "attributeId": "49",
+          "value": 1.44388
+        },
+        {
+          "attributeId": "25",
+          "value": 1.22194
+        }
+      ]
+    },
+    {
+      "level": 89,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 170.09489
+        },
+        {
+          "attributeId": "40",
+          "value": 90.92784
+        },
+        {
+          "attributeId": "41",
+          "value": 90.92784
+        },
+        {
+          "attributeId": "42",
+          "value": 111.36545
+        },
+        {
+          "attributeId": "1",
+          "value": 5439
+        },
+        {
+          "attributeId": "2",
+          "value": 291
+        },
+        {
+          "attributeId": "49",
+          "value": 1.44898
+        },
+        {
+          "attributeId": "25",
+          "value": 1.22449
+        }
+      ]
+    },
+    {
+      "level": 90,
+      "breakStage": 4,
+      "isBreakthrough": false,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 171.79055
+        },
+        {
+          "attributeId": "40",
+          "value": 91.85567
+        },
+        {
+          "attributeId": "41",
+          "value": 91.85567
+        },
+        {
+          "attributeId": "42",
+          "value": 112.47633
+        },
+        {
+          "attributeId": "1",
+          "value": 5495
+        },
+        {
+          "attributeId": "2",
+          "value": 294
+        },
+        {
+          "attributeId": "49",
+          "value": 1.45408
+        },
+        {
+          "attributeId": "25",
+          "value": 1.22704
+        }
+      ]
+    }
+  ],
+  "fixedStats": [
+    {
+      "attributeId": "90",
+      "value": 10
+    },
+    {
+      "attributeId": "12",
+      "value": 10
+    }
+  ],
+  "skills": [
+    {
+      "id": "chr_0039_mimino_NormalAttack",
+      "typeId": "0",
+      "iconId": "icon_attack_pistol",
+      "metrics": [
+        {
+          "id": "chr_0039_mimino_attack1:0"
+        },
+        {
+          "id": "chr_0039_mimino_attack2:0"
+        },
+        {
+          "id": "chr_0039_mimino_attack3:0"
+        },
+        {
+          "id": "chr_0039_mimino_attack4:0"
+        },
+        {
+          "id": "chr_0039_mimino_attack5:0"
+        },
+        {
+          "id": "chr_0039_mimino_power_attack:0"
+        },
+        {
+          "id": "chr_0039_mimino_plunging_attack_end:0"
+        }
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "values": [
+            "13%",
+            "20%",
+            "23%",
+            "42%",
+            "47%",
+            "400%",
+            "80%"
+          ]
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "values": [
+            "15%",
+            "22%",
+            "25%",
+            "48%",
+            "52%",
+            "440%",
+            "88%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 6,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 1000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "values": [
+            "16%",
+            "24%",
+            "27%",
+            "51%",
+            "57%",
+            "480%",
+            "96%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 12,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 2700,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "values": [
+            "17%",
+            "26%",
+            "29%",
+            "54%",
+            "61%",
+            "520%",
+            "104%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 16,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 3200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "values": [
+            "19%",
+            "28%",
+            "32%",
+            "60%",
+            "66%",
+            "560%",
+            "112%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 21,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 4200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "values": [
+            "20%",
+            "30%",
+            "34%",
+            "63%",
+            "71%",
+            "600%",
+            "120%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 27,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 5400,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "values": [
+            "21%",
+            "32%",
+            "36%",
+            "69%",
+            "75%",
+            "640%",
+            "128%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 6,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 8200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "values": [
+            "23%",
+            "34%",
+            "39%",
+            "72%",
+            "80%",
+            "680%",
+            "136%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 8,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 10500,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "label": "Lv.9",
+          "values": [
+            "24%",
+            "36%",
+            "41%",
+            "78%",
+            "85%",
+            "720%",
+            "144%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 18000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "label": "M1",
+          "values": [
+            "26%",
+            "38%",
+            "44%",
+            "81%",
+            "91%",
+            "770%",
+            "154%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 1,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 6,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 3,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 24000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "label": "M2",
+          "values": [
+            "28%",
+            "40%",
+            "47%",
+            "90%",
+            "98%",
+            "830%",
+            "166%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 2,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 24,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 16,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 6,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 30000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "label": "M3",
+          "values": [
+            "30%",
+            "44%",
+            "51%",
+            "96%",
+            "106%",
+            "900%",
+            "180%"
+          ],
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 3,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 50,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 36,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 12,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 65000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_NormalSkill",
+      "typeId": "1",
+      "iconId": "icon_skill_mimino_01",
+      "metrics": [
+        {
+          "id": "chr_0039_mimino_normal_skill:0"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:1"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:2"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:3"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:4"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:5"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:6"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:7"
+        },
+        {
+          "id": "chr_0039_mimino_normal_skill:8"
+        }
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "values": [
+            "44%",
+            "10",
+            "5%",
+            "5%",
+            "89%",
+            "12%",
+            "7.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "values": [
+            "49%",
+            "10",
+            "5%",
+            "5%",
+            "98%",
+            "13%",
+            "7.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 6,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 1000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "values": [
+            "53%",
+            "10",
+            "5%",
+            "5%",
+            "107%",
+            "14%",
+            "7.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 12,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 2700,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "values": [
+            "58%",
+            "10",
+            "6%",
+            "5.5%",
+            "116%",
+            "15%",
+            "8%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 16,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 3200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "values": [
+            "62%",
+            "10",
+            "6%",
+            "5.5%",
+            "124%",
+            "16%",
+            "8%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 21,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 4200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "values": [
+            "67%",
+            "10",
+            "6%",
+            "5.5%",
+            "133%",
+            "17%",
+            "8%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 27,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 5400,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "values": [
+            "71%",
+            "10",
+            "7%",
+            "6%",
+            "142%",
+            "18%",
+            "8.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 6,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 8200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "values": [
+            "76%",
+            "10",
+            "7%",
+            "6%",
+            "151%",
+            "19%",
+            "8.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 8,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 10500,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "label": "Lv.9",
+          "values": [
+            "80%",
+            "10",
+            "7%",
+            "6%",
+            "160%",
+            "20%",
+            "8.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 18000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "label": "M1",
+          "values": [
+            "86%",
+            "10",
+            "7.5%",
+            "6.5%",
+            "171%",
+            "21%",
+            "9%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 1,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 6,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 3,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 24000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "label": "M2",
+          "values": [
+            "92%",
+            "10",
+            "7.5%",
+            "6.5%",
+            "184%",
+            "22%",
+            "9.5%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 2,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 24,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 16,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 6,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 30000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "label": "M3",
+          "values": [
+            "100%",
+            "10",
+            "8%",
+            "7%",
+            "200%",
+            "24%",
+            "10%",
+            "3",
+            "10"
+          ],
+          "coolDown": 1,
+          "costValue": 100,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 3,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 50,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 36,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 12,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 65000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_ComboSkill",
+      "typeId": "3",
+      "iconId": "icon_combo_skill_mimino_01",
+      "metrics": [
+        {
+          "id": "chr_0039_mimino_combo_skill:0"
+        },
+        {
+          "id": "chr_0039_mimino_combo_skill:1"
+        },
+        {
+          "id": "chr_0039_mimino_combo_skill:2"
+        }
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "values": [
+            "142.2%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "values": [
+            "156.4%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 6,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 1000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "values": [
+            "170.7%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 12,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 2700,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "values": [
+            "184.9%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 16,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 3200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "values": [
+            "199.1%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 21,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 4200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "values": [
+            "213.3%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 27,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 5400,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "values": [
+            "227.6%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 6,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 8200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "values": [
+            "241.8%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 8,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 10500,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "label": "Lv.9",
+          "values": [
+            "256%",
+            "5",
+            "10"
+          ],
+          "coolDown": 23,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 18000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "label": "M1",
+          "values": [
+            "273.8%",
+            "5",
+            "10"
+          ],
+          "coolDown": 22,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 1,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 6,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 3,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 24000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "label": "M2",
+          "values": [
+            "295.1%",
+            "5",
+            "10"
+          ],
+          "coolDown": 22,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 2,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 24,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 16,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 6,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 30000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "label": "M3",
+          "values": [
+            "320%",
+            "5",
+            "10"
+          ],
+          "coolDown": 21,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 3,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 50,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_3",
+              "count": 36,
+              "iconId": "item_char_skill_specialize_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 12,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 65000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_UltimateSkill",
+      "typeId": "2",
+      "iconId": "icon_ultimate_skill_mimino_01",
+      "metrics": [
+        {
+          "id": "chr_0039_mimino_ultimate_skill:0"
+        },
+        {
+          "id": "chr_0039_mimino_ultimate_skill:1"
+        },
+        {
+          "id": "chr_0039_mimino_ultimate_skill:2"
+        },
+        {
+          "id": "chr_0039_mimino_ultimate_skill:3"
+        },
+        {
+          "id": "chr_0039_mimino_ultimate_skill:4"
+        },
+        {
+          "id": "chr_0039_mimino_ultimate_skill:5"
+        }
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "values": [
+            "586.7%",
+            "15",
+            "7%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "values": [
+            "645.3%",
+            "15",
+            "7%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 6,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 1000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "values": [
+            "704%",
+            "15",
+            "7%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 12,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_1",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_1",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 2700,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "values": [
+            "762.7%",
+            "15",
+            "8%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 16,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 3200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "values": [
+            "821.3%",
+            "15",
+            "8%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 21,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 4200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "values": [
+            "880%",
+            "15",
+            "8%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_1_6",
+              "count": 27,
+              "iconId": "item_char_skill_level_1_6",
+              "rarity": 3
+            },
+            {
+              "itemId": "item_plant_crylplant_1_2",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_2",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 5400,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "values": [
+            "938.7%",
+            "15",
+            "9%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 6,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 8200,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "values": [
+            "997.3%",
+            "15",
+            "9%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 8,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 1,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 10500,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 9,
+          "label": "Lv.9",
+          "values": [
+            "1056%",
+            "15",
+            "9%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_plant_crylplant_1_3",
+              "count": 2,
+              "iconId": "item_plant_crylplant_1_3",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_gold",
+              "count": 18000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 10,
+          "label": "M1",
+          "values": [
+            "1129.3%",
+            "15",
+            "9.5%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 1,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 15,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 6,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 3,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 24000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "label": "M2",
+          "values": [
+            "1217.3%",
+            "15",
+            "9.5%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 2,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 24,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 16,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 6,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 30000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "label": "M3",
+          "values": [
+            "1320%",
+            "15",
+            "10%",
+            "12",
+            "0.02%",
+            "12%"
+          ],
+          "coolDown": 20,
+          "costValue": 130,
+          "materials": [
+            {
+              "itemId": "item_char_skill_crown",
+              "count": 3,
+              "iconId": "item_char_skill_crown",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_char_skill_level_7_12",
+              "count": 50,
+              "iconId": "item_char_skill_level_7_12",
+              "rarity": 4
+            },
+            {
+              "itemId": "item_char_skill_specialize_4",
+              "count": 36,
+              "iconId": "item_char_skill_specialize_4",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_plant_crylplant_2_3",
+              "count": 12,
+              "iconId": "item_plant_crylplant_2_3",
+              "rarity": 5
+            },
+            {
+              "itemId": "item_gold",
+              "count": 65000,
+              "iconId": "item_gold",
+              "rarity": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "id": "chr_0039_mimino_talent_1_1",
+      "breakStage": 1,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 12,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 2400,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_talent_1_2",
+      "breakStage": 2,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 40,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 8600,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_talent_2_1",
+      "breakStage": 2,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 48,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 10000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_talent_2_2",
+      "breakStage": 3,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_7_12",
+          "count": 28,
+          "iconId": "item_char_skill_level_7_12",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 24000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    }
+  ],
+  "attributeNodes": [
+    {
+      "id": "chr_0039_mimino_1",
+      "breakStage": 1,
+      "favorability": 60,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 10
+        }
+      ],
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 5,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 1000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_3",
+      "breakStage": 2,
+      "favorability": 150,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 15
+        }
+      ],
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 10,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 1800,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_5",
+      "breakStage": 3,
+      "favorability": 300,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 15
+        }
+      ],
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_7_12",
+          "count": 10,
+          "iconId": "item_char_skill_level_7_12",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 6000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_7",
+      "breakStage": 4,
+      "favorability": 300,
+      "stats": [
+        {
+          "attributeId": "39",
+          "value": 20
+        }
+      ],
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_7_12",
+          "count": 20,
+          "iconId": "item_char_skill_level_7_12",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 12000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    }
+  ],
+  "equipmentNodes": [
+    {
+      "id": "equipBreakT2",
+      "breakStage": 1,
+      "equipmentTierLimit": 3,
+      "materials": [
+        {
+          "itemId": "item_gold",
+          "count": 1600,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "equipBreakT3",
+      "breakStage": 2,
+      "equipmentTierLimit": 4,
+      "materials": [
+        {
+          "itemId": "item_gold",
+          "count": 6500,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "equipBreakT4",
+      "breakStage": 3,
+      "equipmentTierLimit": 5,
+      "materials": [
+        {
+          "itemId": "item_gold",
+          "count": 18000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    }
+  ],
+  "logisticsNodes": [
+    {
+      "id": "fac_chr_0039_mimino_0_1",
+      "breakStage": 1,
+      "index": 0,
+      "level": 1,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 6,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 1600,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "fac_chr_0039_mimino_1_1",
+      "breakStage": 2,
+      "index": 1,
+      "level": 1,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_1_6",
+          "count": 12,
+          "iconId": "item_char_skill_level_1_6",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_gold",
+          "count": 3000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "fac_chr_0039_mimino_0_2",
+      "breakStage": 3,
+      "index": 0,
+      "level": 2,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_7_12",
+          "count": 12,
+          "iconId": "item_char_skill_level_7_12",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 8000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "id": "fac_chr_0039_mimino_1_2",
+      "breakStage": 4,
+      "index": 1,
+      "level": 2,
+      "materials": [
+        {
+          "itemId": "item_char_skill_level_7_12",
+          "count": 20,
+          "iconId": "item_char_skill_level_7_12",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 20000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    }
+  ],
+  "potentials": [
+    {
+      "id": "chr_0039_mimino_potential_1",
+      "level": 1,
+      "imageIds": [
+        "item_pic_1_chr_0039_mimino"
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_potential_2",
+      "level": 2,
+      "imageIds": []
+    },
+    {
+      "id": "chr_0039_mimino_potential_3",
+      "level": 3,
+      "imageIds": [
+        "item_pic_3_chr_0039_mimino"
+      ]
+    },
+    {
+      "id": "chr_0039_mimino_potential_4",
+      "level": 4,
+      "imageIds": []
+    },
+    {
+      "id": "chr_0039_mimino_potential_5",
+      "level": 5,
+      "imageIds": [
+        "item_pic_5_chr_0039_mimino"
+      ]
+    }
+  ],
+  "logisticsSkills": [
+    {
+      "id": "spaceship_skill_chr_0039_mimino_1_1",
+      "iconId": "facskill_spaceship_plant_power_consume",
+      "index": 0,
+      "level": 1
+    },
+    {
+      "id": "spaceship_skill_chr_0039_mimino_1_2",
+      "iconId": "facskill_spaceship_plant_power_consume",
+      "index": 0,
+      "level": 2
+    },
+    {
+      "id": "spaceship_skill_chr_0039_mimino_2_1",
+      "iconId": "facskill_spaceship_physical_power",
+      "index": 1,
+      "level": 1
+    },
+    {
+      "id": "spaceship_skill_chr_0039_mimino_2_2",
+      "iconId": "facskill_spaceship_physical_power",
+      "index": 1,
+      "level": 2
+    }
+  ],
+  "promotions": [
+    {
+      "breakStage": 1,
+      "requiredLevel": 20,
+      "materials": [
+        {
+          "itemId": "item_char_break_stage_1_2",
+          "count": 8,
+          "iconId": "item_char_break_stage_1_2",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_plant_mushroom_1_1",
+          "count": 3,
+          "iconId": "item_plant_mushroom_1_1",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 1600,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "breakStage": 2,
+      "requiredLevel": 40,
+      "materials": [
+        {
+          "itemId": "item_char_break_stage_1_2",
+          "count": 25,
+          "iconId": "item_char_break_stage_1_2",
+          "rarity": 3
+        },
+        {
+          "itemId": "item_plant_mushroom_1_2",
+          "count": 5,
+          "iconId": "item_plant_mushroom_1_2",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 6500,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "breakStage": 3,
+      "requiredLevel": 60,
+      "materials": [
+        {
+          "itemId": "item_char_break_stage_3_4",
+          "count": 24,
+          "iconId": "item_char_break_stage_3_4",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_plant_mushroom_1_3",
+          "count": 5,
+          "iconId": "item_plant_mushroom_1_3",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_gold",
+          "count": 18000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    },
+    {
+      "breakStage": 4,
+      "requiredLevel": 70,
+      "materials": [
+        {
+          "itemId": "item_char_break_stage_3_4",
+          "count": 36,
+          "iconId": "item_char_break_stage_3_4",
+          "rarity": 4
+        },
+        {
+          "itemId": "item_char_skill_specialize_6",
+          "count": 20,
+          "iconId": "item_char_skill_specialize_6",
+          "rarity": 5
+        },
+        {
+          "itemId": "item_plant_mushroom_2_3",
+          "count": 8,
+          "iconId": "item_plant_mushroom_2_3",
+          "rarity": 5
+        },
+        {
+          "itemId": "item_gold",
+          "count": 100000,
+          "iconId": "item_gold",
+          "rarity": 4
+        }
+      ]
+    }
+  ],
+  "images": {
+    "avatarIds": {
+      "default": "chr_0039_mimino"
+    },
+    "fullBodyIds": {
+      "default": "chr_0039_mimino"
+    }
+  },
+  "cvNames": [
+    {
+      "language": "zh-CN",
+      "original": "陈章"
+    },
+    {
+      "language": "en",
+      "original": "Elizaveta Sheikh"
+    },
+    {
+      "language": "ja",
+      "original": "菱川花菜"
+    },
+    {
+      "language": "ko",
+      "original": "김예령"
+    }
+  ]
+}
