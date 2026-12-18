@@ -540,6 +540,22 @@ export const wikiCharacters = [
     }
   },
   {
+    "id": "chr_0039_mimino",
+    "category": "characters",
+    "rarity": 5,
+    "imageId": "chr_0039_mimino",
+    "elementId": "Physical",
+    "professionId": "4",
+    "factionId": "ENDFIELD INDUSTRIES",
+    "weaponTypeId": "6",
+    "mainAttributeId": "39",
+    "subAttributeId": "42",
+    "birthday": {
+      "month": 3,
+      "day": 29
+    }
+  },
+  {
     "id": "chr_0040_sweetpie",
     "category": "characters",
     "rarity": 6,

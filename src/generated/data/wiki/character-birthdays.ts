@@ -164,6 +164,11 @@ export const characterBirthdays = [
     "day": 23
   },
   {
+    "id": "chr_0039_mimino",
+    "month": 3,
+    "day": 29
+  },
+  {
     "id": "chr_0040_sweetpie",
     "month": 2,
     "day": 25

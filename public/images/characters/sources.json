@@ -164,6 +164,11 @@
     "url": "https://bbs.hycdn.cn/image/common/20260924/4634516/6ab48a0028cbf869859e3a22_6ad0f152.png",
     "hash": "78d7fe35ce4593b0bfd4636cbe24a0e4a8cfd1ebb547cd6269455279b6612576"
   },
+  "avatar/chr_0039_mimino": {
+    "source": "skland",
+    "url": "https://bbs.hycdn.cn/image/common/20261216/4826366/6b21fccc8be6fdf418e511c8_56331367.png",
+    "hash": "f45393d18d417267809584d52c595e729f8b8a83959566106b50a3964f1cfc3e"
+  },
   "avatar/chr_0040_sweetpie": {
     "source": "skland",
     "url": "https://bbs.hycdn.cn/image/common/20261125/4634516/6b0641957062dd7f6a183d3a_13673ac9.png",
@@ -178,11 +183,6 @@
     "source": "skland",
     "url": "https://bbs.hycdn.cn/image/2026/01/12/2641152/40da4202dc8dd5d4a943077b195f5f25.png",
     "hash": "2dbe86ab5065204bf4b4c95f9872ed732bddca7cfd0a229d21d5ab7ef5636728"
-  },
-  "avatar/preview-2923": {
-    "source": "skland",
-    "url": "https://bbs.hycdn.cn/image/common/20261121/4850358/6b01887bdb3b3da19abf6b9b_56331367.png",
-    "hash": "f45393d18d417267809584d52c595e729f8b8a83959566106b50a3964f1cfc3e"
   },
   "fullBody/chr_0004_pelica": {
     "source": "skland",
@@ -349,6 +349,11 @@
     "url": "https://bbs.hycdn.cn/image/common/20260924/4634516/6ab48a03d2041cf262b20d55_13673ac9.png",
     "hash": "8904f4ac6925410d6e634eb980f3ff88779eede09b25f37297ca12772a64c58f"
   },
+  "fullBody/chr_0039_mimino": {
+    "source": "skland",
+    "url": "https://bbs.hycdn.cn/image/common/20261216/4826366/6b21fcc4aefd8b4314e38539_2f76db19.png",
+    "hash": "f9b9be6aa249588c69c03ecb2da91f577027f4a64388acea18b3daff433b5063"
+  },
   "fullBody/chr_0040_sweetpie": {
     "source": "skland",
     "url": "https://bbs.hycdn.cn/image/common/20261125/4634516/6b064197c2d57d9812a9ea0c_6ad0f152.png",
@@ -363,10 +368,5 @@
     "source": "skland",
     "url": "https://bbs.hycdn.cn/image/2026/01/03/2641152/81c42622f55c1a54102b999f81f4eab3.png",
     "hash": "20a50c19cee23a8805393c75847f2302c884c4dfaf3f80d4103267217349fdad"
-  },
-  "fullBody/preview-2923": {
-    "source": "skland",
-    "url": "https://bbs.hycdn.cn/image/common/20261121/4850358/6b01887d16d68fe0356a583d_f1525633.png",
-    "hash": "f9b9be6aa249588c69c03ecb2da91f577027f4a64388acea18b3daff433b5063"
   }
 }
