@@ -99,8 +99,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          # public/game-i18n 是 cmyyx/cep-assets 子模块 (公开仓)：不拉下来 out/game-i18n 会缺内容
-          submodules: true
+
+      # i18n 文案始终取 cep-assets 最新 main，不依赖主仓记录的子模块提交。
+      - name: Fetch cep-assets
+        run: git clone --depth 1 https://github.com/cmyyx/cep-assets.git public/game-i18n
 
       - uses: pnpm/action-setup@v6
 
