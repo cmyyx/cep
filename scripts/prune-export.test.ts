@@ -8,7 +8,7 @@ import {
   injectInlineGuards,
   pruneDuplicateIconMedia,
   pruneSegmentPayloads,
-  pruneSubmoduleDocs,
+  pruneGameI18nRepoMeta,
   resolveSiblingPagePayload,
 } from './prune-export.mjs'
 
@@ -34,8 +34,8 @@ function writeTree(root: string, files: Record<string, string>) {
   }
 }
 
-describe('pruneSubmoduleDocs', () => {
-  it('removes the cep-assets submodule meta files from the exported site', () => {
+describe('pruneGameI18nRepoMeta', () => {
+  it('removes the cep-assets repo meta files from the exported site', () => {
     const out = createFixture()
     writeTree(out, {
       'game-i18n/README.md': '# cep-assets',
@@ -44,29 +44,29 @@ describe('pruneSubmoduleDocs', () => {
       'game-i18n/zh-CN/000.json': '{}',
     })
 
-    expect(pruneSubmoduleDocs(out)).toEqual({ deleted: 2, bytes: 19 })
+    expect(pruneGameI18nRepoMeta(out)).toEqual({ deleted: 2, bytes: 19 })
     expect(existsSync(path.join(out, 'game-i18n', 'manifest.json'))).toBe(true)
     expect(existsSync(path.join(out, 'game-i18n', 'zh-CN', '000.json'))).toBe(true)
 
     // 再次运行不应报错 (幂等)
-    expect(pruneSubmoduleDocs(out)).toEqual({ deleted: 0, bytes: 0 })
+    expect(pruneGameI18nRepoMeta(out)).toEqual({ deleted: 0, bytes: 0 })
   })
 
-  it('removes the submodule .git pointer so downstream git never records a gitlink', () => {
+  it('removes the cep-assets .git pointer from the export', () => {
     const out = createFixture()
     writeTree(out, {
       'game-i18n/.git': 'gitdir: ../../.git/modules/public/game-i18n\n',
       'game-i18n/manifest.json': '{}',
     })
 
-    expect(pruneSubmoduleDocs(out)).toEqual({ deleted: 1, bytes: 44 })
+    expect(pruneGameI18nRepoMeta(out)).toEqual({ deleted: 1, bytes: 44 })
     expect(existsSync(path.join(out, 'game-i18n', '.git'))).toBe(false)
     expect(existsSync(path.join(out, 'game-i18n', 'manifest.json'))).toBe(true)
   })
 
   it('is a no-op when the export has no game-i18n directory', () => {
     const out = createFixture()
-    expect(pruneSubmoduleDocs(out)).toEqual({ deleted: 0, bytes: 0 })
+    expect(pruneGameI18nRepoMeta(out)).toEqual({ deleted: 0, bytes: 0 })
   })
 })
 

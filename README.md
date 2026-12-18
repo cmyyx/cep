@@ -41,9 +41,9 @@
 # 安装依赖
 pnpm install
 
-# 初始化子模块 (public/game-i18n = cmyyx/cep-assets, 游戏文案查询的导出数据)
-# 也可直接 `git clone --recurse-submodules`
-pnpm submodules:init
+# 拉取游戏文案数据 (public/game-i18n = cmyyx/cep-assets 最新 main)
+# 已有该目录时改用 `pnpm game-i18n:pull` 更新；构建/Next 启动时缺失会自动克隆
+pnpm game-i18n:init
 
 # 启动开发服务器
 pnpm dev

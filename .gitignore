@@ -63,6 +63,7 @@ sync-game-data.config.json
 /public/changelog.json
 /public/llms.txt
 /public/llms-full.txt
+/public/game-i18n/
 /src/generated/version-data.ts
 .codebuddy/
 .workbuddy/

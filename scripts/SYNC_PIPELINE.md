@@ -13,20 +13,18 @@
 
 ## 环境准备
 
-### 子模块（`public/game-i18n`）
+### 外部文案（`public/game-i18n`）
 
-`public/game-i18n` 是 [cmyyx/cep-assets](https://github.com/cmyyx/cep-assets) 的**子模块**：
-游戏文案导出（15 语言 × 8 MiB 分块）每次同步会全量重写，放在主仓会把历史反复撑大。
+`public/game-i18n` 是 [cmyyx/cep-assets](https://github.com/cmyyx/cep-assets) main 的普通克隆，不再作为 cep 的子模块，也不在 cep 中记录提交指针。游戏文案导出（15 语言 × 8 MiB 分块）每次同步会全量重写，资源仓由同步 workflow 强制推送为单个提交。
 
-- 首次 clone：`git clone --recurse-submodules …`；已有 clone：`pnpm submodules:init`
+- 首次拉取：`pnpm game-i18n:init`；更新：`pnpm game-i18n:pull`。缺失时
+  `prebuild` 和 Next 配置加载都会自动浅克隆最新 main，CI/部署另显式拉取
 - 路径与主仓内路径一致（`public/game-i18n`），所以 `next build`、`out/`、`/game-i18n/*` URL、
   构建时的内容指纹清单（`src/generated/game-i18n-hash-manifest.ts`）都不需要改变
-- 同步时主仓只记录**子模块指针**；本地跑完 `sync:update` 后要在子仓里自行提交：
-  `git -C public/game-i18n add -A && git -C public/game-i18n commit -m "chore: sync game i18n export"`，
-  再在主仓提交指针变化。CI 由 `.github/workflows/sync-game-data.yml` 自动完成这两步
-  （子仓用 `GH_FORK_SYNC_TOKEN` push）
-- 子仓根另有 `README.md` / `.gitattributes`，它们在构建后由 `scripts/prune-export.mjs` 从 `out/` 里剔除，
-  不会作为站点资源发布
+- 构建环境缺少资源时会自动浅克隆 cep-assets 最新 main，不固定资源版本。同步 workflow 负责生成资源、
+  强制推送资源仓单提交，并在主仓创建数据/代码 PR；主仓 PR 不再包含子模块指针
+- 资源仓根另有 `README.md` / `.gitattributes`，它们和 `.git` 一起在构建后由 `scripts/prune-export.mjs`
+  从 `out/` 里剔除，不会作为站点资源发布
 
 ### 本地配置（可选）
 
@@ -225,6 +223,7 @@ warning —— 不让维基挂掉把数据同步整条卡死。
 - **触发**：每天 00:00 UTC（cron `0 0 * * *`，北京时间 08:00）+ 手动 dispatch
 - **Check 阶段**：先读 manifest + maps（约 60KB）过版本闸门——版本变了立刻 exit 2，一张表都不下；版本没变才物化 TableCfg（命中缓存时 0 下载），跑本地一致性（含角色头像映射）+ Skland 目录探针（需要 chromium）
 - **Sync 阶段**：有变更时运行 `sync:update --force`（update 不再自己判一次闸门），物化新版本的 TableCfg 后自动创建 PR 到**触发它的那个分支**
+- **资源仓**：sync job 生成无父提交并 `--force-with-lease` 覆盖 cep-assets main，资源仓只保留当前单提交；主仓只提交生成数据和图片，不记录子模块指针，CI/部署每次显式拉取 cep-assets 最新 main
 - **手动强制**：dispatch 时勾选 `force_sync` → **整个 check job 被跳过**（不装 chromium、不比对版本），
   直接运行 `sync:update --force`（版本没动但头像/映射过期时的入口）
 - **只缓存 check 的 TableCfg**：key 与已提交的 `upstream-versions.json` 绑定，版本不变时命中缓存，版本升级后自然 miss 一次。sync job 不读这份缓存——它要 14 语言全量，而 cache 主键命中后不会覆盖，混用会让 sync 反复补下 locale 文件
@@ -232,9 +231,9 @@ warning —— 不让维基挂掉把数据同步整条卡死。
   因此不同分支的 sync 不会互相 force-push 掉对方的 PR
 
 **需要配置**：
-- GitHub Secrets → `GH_FORK_SYNC_TOKEN`：只用于 clone/push `cmyyx/cep-assets` 子模块；数据读取不再需要它
+- GitHub Secrets → `GH_FORK_SYNC_TOKEN`：只用于 clone/push `cmyyx/cep-assets`；数据读取不再需要它
 - data.akedata.wiki 与 AKEDatabase 都是公开的，无须认证
-- 物化目录固定在 `scripts/.cache/`（已 gitignore），不会产生 submodule 污染
+- 物化目录固定在 `scripts/.cache/`（已 gitignore），不会污染仓库
 
 ## 脚本目录结构
 

@@ -29,13 +29,13 @@ it('rejects unsafe maxChunkBytes values', () => {
   expect(assertSafeMaxChunkBytes(1024)).toBe(1024)
 })
 
-it('preserves the submodule .git entry when the export directory is swapped', () => {
-  const root = mkdtempSync(join(tmpdir(), 'cep-game-i18n-submodule-'))
+it('preserves the cep-assets .git entry when the export directory is swapped', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-game-i18n-clone-'))
   const output = join(root, 'game-i18n')
   const temp = join(root, 'temp')
   mkdirSync(output, { recursive: true })
   mkdirSync(temp, { recursive: true })
-  // 子模块工作区的 .git 是一个文件 (gitdir: ../.git/modules/...)
+  // 克隆工作区的 .git 可能是一个文件 (gitdir: ../.git/modules/...)
   const gitdir = 'gitdir: ../../../.git/modules/public/game-i18n\n'
   writeFileSync(join(output, '.git'), gitdir)
   writeFileSync(join(output, 'old.json'), '{}')
