@@ -225,14 +225,13 @@ export function pruneDuplicateIconMedia(outDir) {
 /**
  * 删除 out/game-i18n/ 下不属于导出内容的仓库元文件。
  *
- * `public/game-i18n` 是 cmyyx/cep-assets 子模块的工作区，Next 的静态导出会原样复制
- * 子仓根的 README.md、.gitattributes 与 .git 指针文件：
+ * `public/game-i18n` 是 cmyyx/cep-assets 的克隆工作区，Next 的静态导出会原样复制
+ * 资源仓根的 README.md、.gitattributes 与 .git：
  * - README.md / .gitattributes 会被当成站点资源公开；
- * - .git 会让下游 `git add` 把整个目录登记成 gitlink (mode 160000)。deploy 分支没有
- *   .gitmodules，托管平台检出后该目录为空 → 线上 /game-i18n/* 全部 404。
+ * - .git 会被打进静态产物并暴露仓库元数据。
  * 导出只写 manifest.json 与 <locale>/<chunk>.json，这三个都不是导出产物。
  */
-export function pruneSubmoduleDocs(outDir) {
+export function pruneGameI18nRepoMeta(outDir) {
   const names = ['README.md', '.gitattributes', '.git']
   let deleted = 0
   let bytes = 0
@@ -271,10 +270,10 @@ function main() {
     )
   }
 
-  const docs = pruneSubmoduleDocs(outDir)
+  const docs = pruneGameI18nRepoMeta(outDir)
   if (docs.deleted > 0) {
     console.log(
-      `prune-export: 已删除 out/game-i18n 下 ${docs.deleted} 个子模块元文件 (README.md/.gitattributes/.git)`,
+      `prune-export: 已删除 out/game-i18n 下 ${docs.deleted} 个仓库元文件 (README.md/.gitattributes/.git)`,
     )
   }
 }

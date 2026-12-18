@@ -9,8 +9,7 @@ on:
         type: boolean
         default: false
 
-# 同一分支串行: 两个并行同步会各自 clone 同一个 cep-assets 提交, 后跑的那个可能把
-# 子模块指针写回旧提交 (并发下 peter-evans 还会争同一个 PR 分支)。
+# 同一分支串行: 两个并行同步会争 cep-assets main 和同一个 PR 分支。
 # cancel-in-progress: false —— 已开始的同步跑完, 新的排队 (与 deploy 工作流同一策略)。
 concurrency:
   group: sync-game-data-${{ github.ref }}
@@ -89,13 +88,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # 主仓 checkout 不拉子模块: 这里显式 clone, 因为稍后要在这个工作区里 commit + push。
-      # --no-checkout: 导出会全量重写 33 个文件, 不需要先下载 220 MB 旧内容。
-      - name: Checkout cep-assets submodule (public/game-i18n)
+      # 主仓不再记录子模块: 这里显式 clone cep-assets, 稍后要在这个工作区里 commit + push。
+      # --no-checkout + blobless: 导出会全量重写 33 个文件, 不需要先下载 220 MB 旧内容。
+      - name: Clone cep-assets (public/game-i18n)
         env:
           GH_FORK_SYNC_TOKEN: ${{ secrets.GH_FORK_SYNC_TOKEN }}
         run: |
-          git clone --filter=blob:none --no-checkout \
+          git clone --depth 1 --filter=blob:none --no-checkout \
             "https://oauth2:${GH_FORK_SYNC_TOKEN}@github.com/cmyyx/cep-assets.git" public/game-i18n
 
       - uses: pnpm/action-setup@v6
@@ -126,64 +125,24 @@ jobs:
         run: |
           cd public/game-i18n
           if [ ! -e .git ]; then
-            echo "::error::public/game-i18n/.git 丢失 —— 导出把子模块工作区覆盖了 (export-game-i18n 保留 .git 的逻辑回归)"
+            echo "::error::public/game-i18n/.git 丢失 —— 导出把资源仓工作区覆盖了 (export-game-i18n 保留 .git 的逻辑回归)"
             exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # 别的运行 (或跨分支的同步) 可能已经推进了 cep-assets main: 先快进本地,
-          # 否则即使无导出变更, 也会把主仓指针写成落后的提交。
-          git fetch origin main
-          git merge --ff-only origin/main
+          git fetch --depth 1 origin main
           git add -A
-          if git diff --cached --quiet; then
+          tree=$(git write-tree)
+          current_tree=$(git rev-parse origin/main^{tree})
+          if [ "$tree" = "$current_tree" ]; then
             echo "cep-assets: 无变化"
           else
-            git commit -m "chore: sync game i18n export (${GITHUB_SHA:0:7})"
-            if ! git push origin HEAD:main; then
-              # 竞态: 推送期间别人抢先推到 main —— 变基后重试一次, 再失败就交给人处理
-              echo "cep-assets: push 被拒, 变基后重试"
-              git fetch origin main
-              git rebase origin/main
-              git push origin HEAD:main || {
-                echo "::error::无法推送 cep-assets (并发冲突), 需人工处理"
-                exit 1
-              }
-            fi
+            # 每次同步只保留一个无父提交，强制覆盖 main。
+            export_commit=$(printf '%s\n' "chore: sync game i18n export (${GITHUB_SHA:0:7})" | git commit-tree "$tree")
+            git push \
+              --force-with-lease="refs/heads/main:$(git rev-parse origin/main)" \
+              origin "${export_commit}:refs/heads/main"
           fi
-          cd "$GITHUB_WORKSPACE"
-          # 把子仓新提交写成主仓的子模块指针 (随 PR 一起提交)
-          git add public/game-i18n
-
-      - name: Verify submodule wiring
-        run: |
-          # 历史上上游 sparse clone 会把 .gitmodules 带进工作区; 现在仓库有一个合法子模块
-          # (public/game-i18n -> cmyyx/cep-assets), 所以校验"子模块列表恰好等于预期",
-          # 并确认主仓 index 里记的是子仓当前提交 (即前面那一步真的 git add 了指针)。
-          if [ ! -f .gitmodules ]; then
-            echo "::error::.gitmodules 缺失 —— public/game-i18n 应为 cep-assets 子模块"
-            exit 1
-          fi
-          actual=$(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}' | sort)
-          if [ "$actual" != "public/game-i18n" ]; then
-            echo "::error::子模块列表与预期不符:"
-            printf '%s\n' "$actual"
-            exit 1
-          fi
-          # git ls-files -s 的格式: <mode> <object> <stage>\t<path>
-          entry=$(git ls-files -s public/game-i18n)
-          mode=$(printf '%s\n' "$entry" | awk '{print $1}')
-          pointer=$(printf '%s\n' "$entry" | awk '{print $2}')
-          if [ "$mode" != "160000" ]; then
-            echo "::error::public/game-i18n 不是子模块指针 (mode=$mode)"
-            exit 1
-          fi
-          sub_head=$(git -C public/game-i18n rev-parse HEAD)
-          if [ "$pointer" != "$sub_head" ]; then
-            echo "::error::子模块指针 ($pointer) 与 cep-assets HEAD ($sub_head) 不一致 —— 漏了 git add public/game-i18n"
-            exit 1
-          fi
-          echo "Submodule check passed — public/game-i18n -> ${pointer} (cep-assets)."
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
@@ -208,5 +167,5 @@ jobs:
             - `src/generated/i18n/stats/`
             - `src/generated/i18n/regions/`
             - `src/generated/data/banner-pending.json`（新卡池的档期占位，卡面/文案仍人工）
-            - `cep-assets` 子模块指针（`public/game-i18n` 游戏文案导出，内容已推送到 cmyyx/cep-assets）
+            - `cep-assets` 游戏文案导出（已由同步 job 强制推送到 cmyyx/cep-assets 最新 main，本 PR 不再记录子模块指针）
             ${{ steps.sync.outputs.character_scrape_skipped == 'true' && format('⚠️ 头像未刷新：Skland 角色头像抓取被跳过（{0}），已有头像保留不变，需手动补刷。', steps.sync.outputs.character_scrape_reason) || '' }}
