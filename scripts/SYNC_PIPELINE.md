@@ -17,11 +17,12 @@
 
 `public/game-i18n` 是 [cmyyx/cep-assets](https://github.com/cmyyx/cep-assets) main 的普通克隆，不再作为 cep 的子模块，也不在 cep 中记录提交指针。游戏文案导出（15 语言 × 8 MiB 分块）每次同步会全量重写，资源仓由同步 workflow 强制推送为单个提交。
 
-- 首次拉取：`pnpm game-i18n:init`；更新：`pnpm game-i18n:pull`
+- 首次拉取：`pnpm game-i18n:init`；更新：`pnpm game-i18n:pull`。缺失时
+  `prebuild` 和 Next 配置加载都会自动浅克隆最新 main，CI/部署另显式拉取
 - 路径与主仓内路径一致（`public/game-i18n`），所以 `next build`、`out/`、`/game-i18n/*` URL、
   构建时的内容指纹清单（`src/generated/game-i18n-hash-manifest.ts`）都不需要改变
-- 构建始终读取 cep-assets 最新 main，不固定资源版本。同步 workflow 负责生成资源、强制推送资源仓
-  单提交，并在主仓创建数据/代码 PR；主仓 PR 不再包含子模块指针
+- 构建环境缺少资源时会自动浅克隆 cep-assets 最新 main，不固定资源版本。同步 workflow 负责生成资源、
+  强制推送资源仓单提交，并在主仓创建数据/代码 PR；主仓 PR 不再包含子模块指针
 - 资源仓根另有 `README.md` / `.gitattributes`，它们和 `.git` 一起在构建后由 `scripts/prune-export.mjs`
   从 `out/` 里剔除，不会作为站点资源发布
 

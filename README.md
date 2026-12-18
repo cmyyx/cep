@@ -42,7 +42,7 @@
 pnpm install
 
 # 拉取游戏文案数据 (public/game-i18n = cmyyx/cep-assets 最新 main)
-# 已有该目录时改用 `pnpm game-i18n:pull` 更新
+# 已有该目录时改用 `pnpm game-i18n:pull` 更新；构建/Next 启动时缺失会自动克隆
 pnpm game-i18n:init
 
 # 启动开发服务器
