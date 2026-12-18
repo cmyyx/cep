@@ -1,0 +1,12 @@
+{
+  "commit": "1fcef25",
+  "count": 200,
+  "commitTime": "2026-12-18T14:30:01+08:00",
+  "buildTime": "2026-12-18T06:37:40.477Z",
+  "version": "1.7.3-1fcef25",
+  "forceUpgradeSerial": 3,
+  "gameData": {
+    "version": "1.7.2@12641590-7",
+    "publishedAt": "2026-12-16T10:05:31+08:00"
+  }
+}
