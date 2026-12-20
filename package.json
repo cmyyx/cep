@@ -65,7 +65,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^6",
+    "typescript": "^7",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
