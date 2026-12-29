@@ -57,3 +57,32 @@ it('reports structurally malformed slot data', () => {
     ['attr_wisd', 'attr_agi'],
   )).toBe(false)
 })
+
+it('turns missing slots on 4+ star weapons into unsupported instead of wildcards', () => {
+  const result = resolveForesightWeaponStats(
+    ['wpn_attr_wisd_high', 'sk_wpn_sword_0028'],
+    ['attr_wisd', 'consume'],
+    TAG_TO_GEM,
+    { rarity: 6 },
+  )
+  expect(result.stats).toEqual({
+    primaryStat: 'gat_passive_attr_wisd',
+    elementalDamage: UNSUPPORTED_WEAPON_STAT,
+    specialAbility: UNSUPPORTED_WEAPON_STAT,
+  })
+  expect(result.unsupportedTags).toEqual(expect.arrayContaining(['<missing>@elementalDamage', 'consume']))
+})
+
+it('keeps the legitimate three-star elemental null wildcard', () => {
+  const result = resolveForesightWeaponStats(
+    ['wpn_attr_main_low', 'sk_wpn_sword_0003'],
+    ['attr_main', 'force'],
+    { attr_main: 'gat_passive_attr_main', force: 'gst_passive_force' },
+    { rarity: 3 },
+  )
+  expect(result.stats).toEqual({
+    primaryStat: 'gat_passive_attr_main',
+    elementalDamage: null,
+    specialAbility: 'gst_passive_force',
+  })
+})

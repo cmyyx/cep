@@ -16,7 +16,7 @@ import { buildAttrShowConfigs, resolveFormat, formatEquipStat } from './equip-st
 import { resolveWeaponStats } from './weapon-stats'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import { buildWeaponAcquisitionData, sourcelessWeaponWarning } from './weapon-acquisition'
-import { permanentlyExcludedWeaponIds } from './excluded-weapons'
+import { isPermanentlyExcludedWeapon, permanentlyExcludedWeaponIds } from './excluded-weapons'
 import type { WikiAssets } from './wiki-assets'
 import { createCharacterAvatarResolver } from '../../src/lib/character-avatar-resolve'
 import { wikiTextKey } from '../../src/lib/wiki-i18n'
@@ -213,6 +213,16 @@ export function validateWeapons(
   }
 
   for (const weaponId of projectWeapons.keys()) {
+    if (isPermanentlyExcludedWeapon(weaponId)) {
+      issues.push({
+        category: 'weapon',
+        id: weaponId,
+        field: 'record',
+        expected: '<absent>',
+        actual: 'present (permanently excluded)',
+      })
+      continue
+    }
     if (weaponId.startsWith('preview:')) continue
     if (previewWeaponIds.has(weaponId)) continue
     const upstream = wpnBasic[weaponId]
@@ -616,6 +626,37 @@ export async function validateCharacterAvatarMappings(
 
 // ── Main validation function ──────────────────────────────────────────────
 
+/** 站内武器名表不应该包含永久排除的 ID（例如旧同步留下的外观变体）。 */
+export function validateGeneratedWeaponCatalogExclusions(projectRoot: string): ValidationIssue[] {
+  const issues: ValidationIssue[] = []
+  for (const locale of ['zh-CN', 'en', 'ja', 'zh-TW'] as const) {
+    const path = join(projectRoot, 'src', 'generated', 'i18n', 'weapons', `${locale}.json`)
+    if (!existsSync(path)) {
+      issues.push({ category: 'weapon', id: path, field: 'file', expected: 'present', actual: '<missing>' })
+      continue
+    }
+    let catalog: Record<string, unknown>
+    try {
+      catalog = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+    } catch {
+      issues.push({ category: 'weapon', id: path, field: 'file', expected: 'valid JSON', actual: '<invalid>' })
+      continue
+    }
+    for (const weaponId of permanentlyExcludedWeaponIds) {
+      if (Object.hasOwn(catalog, weaponId)) {
+        issues.push({
+          category: 'weapon',
+          id: weaponId,
+          field: 'weaponI18n',
+          expected: '<absent>',
+          actual: `present in ${locale}`,
+        })
+      }
+    }
+  }
+  return issues
+}
+
 export function validateAllData(
   akedataPath: string,
   projectRoot: string,
@@ -631,6 +672,7 @@ export function validateAllData(
     ...validateWeaponAcquisition(akedataPath, join(projectRoot, 'src', 'data', 'weapons.ts'), projectRoot),
     ...validateEquips(akedataPath, join(projectRoot, 'src', 'data', 'equips.ts')),
     ...validateDungeons(akedataPath, join(projectRoot, 'src', 'data', 'dungeons.ts')),
+    ...validateGeneratedWeaponCatalogExclusions(projectRoot),
   ]
   return issues
 }

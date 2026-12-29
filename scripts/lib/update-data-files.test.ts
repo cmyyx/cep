@@ -245,3 +245,35 @@ it('silently skips the permanently excluded appearance variant', () => {
   })
   expect(readFileSync(weaponsPath, 'utf8')).not.toContain('wpn_sword_0021_ink')
 })
+
+it('removes a stale permanently excluded entry from weapons.ts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-purge-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  writeFileSync(join(root, 'TableCfg', 'WeaponBasicTable.json'), JSON.stringify({
+    wpn_sword_0021_ink: {
+      weaponId: 'wpn_sword_0021_ink',
+      rarity: 6,
+      weaponType: 1,
+      weaponSkillList: [],
+    },
+  }))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    '  // ===== 六星 =====',
+    "  { id: 'wpn_sword_0021_ink', name: '宏愿', rarity: 6, type: '单手剑', primaryStat: null, elementalDamage: null, specialAbility: null, chars: [] },",
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(updateWeaponsFile(weaponsPath, root)).toEqual({
+    added: 0,
+    updated: 0,
+    unchanged: 0,
+    excluded: [],
+  })
+  expect(readFileSync(weaponsPath, 'utf8')).not.toContain('wpn_sword_0021_ink')
+})

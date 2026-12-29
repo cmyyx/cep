@@ -45,6 +45,22 @@ it('skips a known slot with missing upstream skill data instead of emitting a fa
   expect(result.written).toHaveLength(4)
 })
 
+it('never resolves skills for a permanently excluded weapon', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-weapon-stats-i18n-excluded-'))
+  roots.push(root)
+  const tableDir = join(root, 'TableCfg')
+  mkdirSync(tableDir, { recursive: true })
+
+  writeFileSync(join(tableDir, 'WeaponBasicTable.json'), JSON.stringify({
+    wpn_sword_0021_ink: { rarity: 6, weaponSkillList: ['future_skill'] },
+  }))
+  writeFileSync(join(tableDir, 'SkillPatchTable.json'), '{}')
+
+  const result = generateWeaponStatsI18n(root, join(root, 'output'))
+  expect(result.count).toBe(0)
+  expect(result.written).toHaveLength(4)
+})
+
 it('skips sub-three-star weapons without resolving their skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'cep-weapon-stats-i18n-skip-'))
   roots.push(root)

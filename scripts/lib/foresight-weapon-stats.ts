@@ -41,6 +41,7 @@ export function resolveForesightWeaponStats(
   skillIds: readonly string[],
   gemTagIds: readonly string[],
   tagToGem: Readonly<Record<string, string>>,
+  options: { rarity?: number | null } = {},
 ): ForesightWeaponStatResolution {
   const stats: ForesightWeaponStatSlots = {
     primaryStat: null,
@@ -85,6 +86,19 @@ export function resolveForesightWeaponStats(
       unsupportedTags.push(tag)
     }
   })
+
+  const requiredSlots: ForesightWeaponStatSlot[] =
+    options.rarity !== null && options.rarity !== undefined && options.rarity >= 4
+      ? ['primaryStat', 'elementalDamage', 'specialAbility']
+      : options.rarity === 3
+        ? ['primaryStat', 'specialAbility']
+        : []
+  for (const slot of requiredSlots) {
+    if (stats[slot] === null) {
+      stats[slot] = UNSUPPORTED_WEAPON_STAT
+      unsupportedTags.push(`<missing>@${slot}`)
+    }
+  }
 
   return { stats, unsupportedTags, issues }
 }

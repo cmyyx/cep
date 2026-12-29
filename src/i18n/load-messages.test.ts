@@ -90,6 +90,14 @@ it('route shell messages resolve namespaces and picks per route', () => {
   expect(login).toHaveProperty('account')
 })
 
+it('panel-preview route messages include the essence labels used by weapon stat fallbacks', () => {
+  for (const locale of ['zh-CN', 'zh-TW', 'ja', 'en'] as const) {
+    const panel = loadRouteShellMessages(locale, 'panel-preview') as Record<string, Record<string, unknown>>
+    expect(panel.essence.unsupportedAttribute, locale).toBeTruthy()
+    expect(panel.essence.acquisitionSourceLabel, locale).toBeTruthy()
+  }
+})
+
 it('route catalogs listed in route-shell-messages.json stay in sync with planner profiles', () => {
   const routes = routeShellMessages.routes as Record<
     string,

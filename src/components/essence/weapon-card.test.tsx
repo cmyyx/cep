@@ -160,7 +160,22 @@ it('shows an unknown label and blocks adding a weapon with an unsupported attrib
   expect(within(tooltip).getByText('essence.unsupportedAttribute')).toBeTruthy()
   expect(within(tooltip).getByText('essence.unsupportedWeaponHint')).toBeTruthy()
 
-  fireEvent.click(screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ }))
+  const card = screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ })
+  expect(card.getAttribute('aria-description')).toBe('essence.unsupportedWeaponHint')
+  expect(card.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(card)
   expect(events).toEqual([{ tone: 'error', text: 'essence.unsupportedWeaponHint' }])
   expect(useMatrixStore.getState().selectedWeaponIds).toEqual([])
+})
+
+it('allows removing an already selected unsupported weapon', () => {
+  const unsupported = { ...weapon, specialAbility: UNSUPPORTED_WEAPON_STAT }
+  useMatrixStore.setState({ selectedWeaponIds: [weapon.id] })
+
+  render(<WeaponCard weapon={unsupported} isSelected />)
+
+  const card = screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ })
+  expect(card.getAttribute('aria-disabled')).toBeNull()
+  fireEvent.click(card)
+  expect(useMatrixStore.getState().selectedWeaponIds).not.toContain(weapon.id)
 })

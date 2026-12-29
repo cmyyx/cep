@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it } from 'vitest'
-import { validateCharacterAvatarMappings, validateEquips, validateWeaponAcquisition, validateWeapons, partitionValidationIssues } from './validate-data'
+import {
+  partitionValidationIssues,
+  validateCharacterAvatarMappings,
+  validateEquips,
+  validateGeneratedWeaponCatalogExclusions,
+  validateWeaponAcquisition,
+  validateWeapons,
+} from './validate-data'
 import type { BannerNameSource } from './validate-data'
 
 const roots: string[] = []
@@ -38,6 +45,29 @@ function avatarMappingProject(
 }
 
 const stubBannerData = (names: BannerNameSource) => async () => names
+
+it('flags permanently excluded keys left in the generated weapon name catalogs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-generated-weapon-catalog-'))
+  roots.push(root)
+  const dir = join(root, 'src', 'generated', 'i18n', 'weapons')
+  mkdirSync(dir, { recursive: true })
+  for (const locale of ['zh-CN', 'en', 'ja', 'zh-TW']) {
+    writeFileSync(join(dir, `${locale}.json`), JSON.stringify({
+      wpn_sword_0021: '宏愿',
+      ...(locale === 'zh-CN' ? { wpn_sword_0021_ink: '宏愿' } : {}),
+    }))
+  }
+
+  expect(validateGeneratedWeaponCatalogExclusions(root)).toEqual([
+    {
+      category: 'weapon',
+      id: 'wpn_sword_0021_ink',
+      field: 'weaponI18n',
+      expected: '<absent>',
+      actual: 'present in zh-CN',
+    },
+  ])
+})
 
 it('reports banner and standard characters that have no avatar mapping', async () => {
   const root = avatarMappingProject({ chr_0004_pelica: '佩丽卡', chr_0035_liino: '梨诺' }, {})

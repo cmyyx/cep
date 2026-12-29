@@ -3,11 +3,26 @@ import { weapons } from '@/data/weapons'
 import { wikiWeaponPlannerPreviews } from '@/generated/data/wiki/planner-previews'
 import { getGameI18nCatalog } from '@/lib/game-i18n-catalogs'
 import { wikiTextKey } from '@/lib/wiki-i18n'
-import type { WikiLocale } from '@/types/wiki'
+import type {
+  WikiLocale,
+  WikiPlannerValueRange,
+  WikiWeaponPlannerPreview,
+} from '@/types/wiki'
 import { isUnsupportedWeaponStat } from '@/types/matrix'
 
 const EMPTY_PREVIEW_VALUE = { levelOne: '—', maxLevel: '—' } as const
 type TextResolver = (weaponId: string, skillId: string, level: number) => string
+const SLOT_SKILL_PREFIXES = ['wpn_attr_', 'wpn_sp_attr_', 'sk_wpn_'] as const
+
+/** 用 skillId 前缀对齐槽位，不能依赖 stats 数组的“非空槽位顺序”。 */
+export function findWeaponSlotPreviewStat(
+  preview: WikiWeaponPlannerPreview | undefined,
+  slotIndex: number,
+): WikiPlannerValueRange | undefined {
+  const prefix = SLOT_SKILL_PREFIXES[slotIndex]
+  if (!prefix) return undefined
+  return preview?.stats.find((stat) => stat.levelOne.skillId.startsWith(prefix))
+}
 
 export function getWeaponWikiPreview(
   weaponId: string | undefined,
@@ -21,14 +36,13 @@ export function getWeaponWikiPreview(
   const resolve = (skillId: string, level: number) => resolveText?.(weaponId ?? '', skillId, level)
     ?? catalog[wikiTextKey('weapon', weaponId ?? '', 'skill', skillId, 'level', level)]
     ?? '—'
-  let previewIndex = 0
 
   return {
     levelOneLabel: preview?.stats[0]?.levelOneLabel,
     maxLevelLabel: preview?.stats[0]?.maxLevelLabel,
     values: slots.map((slot, slotIndex) => {
       if (slot === null || isUnsupportedWeaponStat(slot)) return EMPTY_PREVIEW_VALUE
-      const range = preview?.stats[previewIndex++]
+      const range = findWeaponSlotPreviewStat(preview, slotIndex)
       if (!range) return EMPTY_PREVIEW_VALUE
       const levelOne = resolve(range.levelOne.skillId, range.levelOne.level)
       const maxLevel = resolve(range.maxLevel.skillId, range.maxLevel.level)

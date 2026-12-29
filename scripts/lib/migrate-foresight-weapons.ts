@@ -21,6 +21,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { ForesightWeaponStatSlots } from './foresight-weapon-stats'
+import { WEAPON_TYPE_MAP } from './compare-weapons'
 
 /** 迁移目标 (由 `generate-foresight.ts` 的产物提供: 正式 id + 已解析的名字 + 上游字段)。 */
 export interface ForesightWeaponTarget {
@@ -53,19 +54,12 @@ export interface ForesightMigrationResult {
   already: string[]
   /** 原本没标前瞻状态、已补上 `source: 'preview'` 的条目 */
   repaired: string[]
+  /** 本次按上游更新三个词条字段的条目 */
+  statUpdated: string[]
   /** 上游已收录 (已实装)、本次摘掉 `source: 'preview'` 的条目 */
   demoted: string[]
   /** 需要人工处理: 找不到条目 / id 冲突 / 字段对不上 */
   skipped: string[]
-}
-
-/** CEP 前台条目的中文武器类型 (`src/types/matrix.ts` 的 `type`)。 */
-const TYPE_NAME_BY_WEAPON_TYPE: Record<string, string> = {
-  '1': '单手剑',
-  '2': '施术单元',
-  '3': '双手剑',
-  '5': '长柄武器',
-  '6': '手铳',
 }
 
 const RARITY_SECTION_LABEL: Record<number, string> = {
@@ -83,14 +77,32 @@ function formatStatValue(value: string | null): string {
   return value === null ? 'null' : formatTsString(value)
 }
 
+/** 把条目三个词条字段替换成上游解析结果，保留其余字段不动。 */
+function applyStatFields(line: string, stats: ForesightWeaponStatSlots): string {
+  let next = line
+  for (const field of ['primaryStat', 'elementalDamage', 'specialAbility'] as const) {
+    const pattern = new RegExp(`\\b${field}:\\s*(?:'(?:\\\\.|[^'\\\\])*'|null)`)
+    next = next.replace(pattern, `${field}: ${formatStatValue(stats[field])}`)
+  }
+  return next
+}
+
 /** 生成一条新的前瞻武器条目；字段不足时返回原因，交给调用方报告。 */
 function buildInsertedEntry(target: ForesightWeaponTarget): { line: string } | { problem: string } {
-  if (target.rarity === null || target.rarity < 3) return { problem: '上游缺 3★ 以上 rarity' }
+  if (target.rarity === null || RARITY_SECTION_LABEL[target.rarity] === undefined) {
+    return { problem: '上游 rarity 不在站点收录的 3-6★ 范围' }
+  }
   if (!target.name) return { problem: '上游缺名字' }
   if (target.weaponTypeId === null) return { problem: '上游缺 wpnType' }
-  const type = TYPE_NAME_BY_WEAPON_TYPE[target.weaponTypeId]
+  const type = WEAPON_TYPE_MAP[Number(target.weaponTypeId)]
   if (!type) return { problem: `未适配的武器类型 ${target.weaponTypeId}` }
   if (!target.stats) return { problem: '上游词条尚未解析' }
+  const requiredStats = target.rarity >= 4
+    ? [target.stats.primaryStat, target.stats.elementalDamage, target.stats.specialAbility]
+    : [target.stats.primaryStat, target.stats.specialAbility]
+  if (requiredStats.some((value) => value === null)) {
+    return { problem: target.rarity >= 4 ? '4★ 以上武器缺少属性槽' : '3★ 武器缺少基础/技能属性槽' }
+  }
   const iconId = target.iconId || target.formalId
   const line = `  { id: ${formatTsString(target.formalId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(target.name)}, rarity: ${target.rarity}, type: ${formatTsString(type)}, primaryStat: ${formatStatValue(target.stats.primaryStat)}, elementalDamage: ${formatStatValue(target.stats.elementalDamage)}, specialAbility: ${formatStatValue(target.stats.specialAbility)}, acquisitionSources: [], chars: [], source: 'preview' },`
   return { line }
@@ -206,17 +218,21 @@ function verifyEntry(line: string, target: ForesightWeaponTarget): string[] {
   if (rarity !== String(target.rarity)) problems.push(`rarity: 条目 ${rarity ?? '<缺>'} ≠ 上游 ${target.rarity}`)
 
   const type = fieldOf(line, 'type')
-  const expectedType = target.weaponTypeId === null ? undefined : TYPE_NAME_BY_WEAPON_TYPE[target.weaponTypeId]
+  const expectedType = target.weaponTypeId === null
+    ? undefined
+    : WEAPON_TYPE_MAP[Number(target.weaponTypeId)]
   if (expectedType && type !== expectedType) problems.push(`type: 条目 "${type ?? '<缺>'}" ≠ 上游 "${expectedType}"`)
 
-  const entryTags = ['primaryStat', 'elementalDamage', 'specialAbility']
-    .map((field) => fieldOf(line, field))
-    .filter((tag): tag is string => tag !== null)
-    .map(normalizeClientTag)
-    .sort()
-  const expectedTags = [...target.gemTagIds].sort()
-  if (entryTags.join('|') !== expectedTags.join('|')) {
-    problems.push(`gemTagIds: 条目 [${entryTags.join(',')}] ≠ 上游 [${expectedTags.join(',')}]`)
+  if (!target.stats) {
+    const entryTags = ['primaryStat', 'elementalDamage', 'specialAbility']
+      .map((field) => fieldOf(line, field))
+      .filter((tag): tag is string => tag !== null)
+      .map(normalizeClientTag)
+      .sort()
+    const expectedTags = [...target.gemTagIds].sort()
+    if (entryTags.join('|') !== expectedTags.join('|')) {
+      problems.push(`gemTagIds: 条目 [${entryTags.join(',')}] ≠ 上游 [${expectedTags.join(',')}]`)
+    }
   }
   return problems
 }
@@ -236,22 +252,32 @@ export function migrateForesightWeaponsFile(
   const migrated: Array<{ previewId: string; formalId: string }> = []
   const already: string[] = []
   const repairedIds: string[] = []
+  const statUpdatedIds: string[] = []
   const demotedIds: string[] = []
   const skipped: string[] = []
   const pendingInserts = new Map<number, string[]>()
   // 迁移护栏: 不覆盖已存在的正式 id, 也不让两个前瞻条目撞到同一个 id
   const existingFormalIds = new Set(lines.map(lineId).filter((id): id is string => id !== null && id.startsWith('wpn_')))
   const plannedFormalIds = new Set<string>()
+  const applyTargetStats = (line: string, target: ForesightWeaponTarget): string => {
+    if (!target.stats) return line
+    const next = applyStatFields(line, target.stats)
+    if (next !== line && !statUpdatedIds.includes(target.formalId)) {
+      statUpdatedIds.push(target.formalId)
+    }
+    return next
+  }
 
   for (const target of targets) {
     if (target.createIfMissing) {
       const formalIndex = lines.findIndex((line) => lineId(line) === target.formalId)
       if (formalIndex >= 0) {
         already.push(`${target.formalId} (${target.name})`)
-        const repaired = ensurePreviewSource(lines[formalIndex])
-        if (repaired !== lines[formalIndex]) {
-          lines[formalIndex] = repaired
-          repairedIds.push(target.formalId)
+        const before = lines[formalIndex]
+        const next = ensurePreviewSource(applyTargetStats(before, target))
+        if (next !== before) {
+          lines[formalIndex] = next
+          if (!/source:\s*'preview'/.test(before)) repairedIds.push(target.formalId)
         }
         continue
       }
@@ -283,10 +309,11 @@ export function migrateForesightWeaponsFile(
         continue
       }
       already.push(`${target.formalId} (${target.name})`)
-      const repaired = ensurePreviewSource(lines[formalIndex])
-      if (repaired !== lines[formalIndex]) {
-        lines[formalIndex] = repaired
-        repairedIds.push(target.formalId)
+      const before = lines[formalIndex]
+      const next = ensurePreviewSource(applyTargetStats(before, target))
+      if (next !== before) {
+        lines[formalIndex] = next
+        if (!/source:\s*'preview'/.test(before)) repairedIds.push(target.formalId)
       }
       continue
     }
@@ -297,10 +324,11 @@ export function migrateForesightWeaponsFile(
         // 已用正式 id 但漏标前瞻状态 -> 补上 (上游前瞻表是唯一真源)
       const formalIndex = lines.findIndex((line) => lineId(line) === target.formalId)
         if (formalIndex >= 0) {
-          const repaired = ensurePreviewSource(lines[formalIndex])
-          if (repaired !== lines[formalIndex]) {
-            lines[formalIndex] = repaired
-            repairedIds.push(target.formalId)
+          const before = lines[formalIndex]
+          const next = ensurePreviewSource(applyTargetStats(before, target))
+          if (next !== before) {
+            lines[formalIndex] = next
+            if (!/source:\s*'preview'/.test(before)) repairedIds.push(target.formalId)
           }
         }
       } else {
@@ -318,7 +346,11 @@ export function migrateForesightWeaponsFile(
       continue
     }
     const beforeSource = lines[lineIndex]
-    lines[lineIndex] = ensurePreviewSource(beforeSource.replace(`id: '${target.previewId}'`, `id: '${target.formalId}'`))
+    const renamed = applyTargetStats(
+      beforeSource.replace(`id: '${target.previewId}'`, `id: '${target.formalId}'`),
+      target,
+    )
+    lines[lineIndex] = ensurePreviewSource(renamed)
     if (!/source:\s*'preview'/.test(beforeSource)) repairedIds.push(target.formalId)
     existingFormalIds.add(target.formalId)
     plannedFormalIds.add(target.formalId)
@@ -340,7 +372,22 @@ export function migrateForesightWeaponsFile(
   if (pendingInserts.size > 0) {
     nextContent = insertEntriesByRarity(nextContent, pendingInserts)
   }
-  return { content: nextContent, inserted, migrated, already, repaired: repairedIds, demoted: demotedIds, skipped }
+  const emittedIds = new Set([...nextContent.matchAll(/\bid:\s*'([^']+)'/g)].map((match) => match[1]))
+  const failedInserted = inserted.filter((id) => !emittedIds.has(id))
+  for (const id of failedInserted) {
+    skipped.push(`${id}: 内容插入失败 — 未新增`)
+  }
+  const finalInserted = inserted.filter((id) => emittedIds.has(id))
+  return {
+    content: nextContent,
+    inserted: finalInserted,
+    migrated,
+    already,
+    repaired: repairedIds,
+    statUpdated: statUpdatedIds,
+    demoted: demotedIds,
+    skipped,
+  }
 }
 
 /** 读取 `src/data/weapons.ts`, 迁移 (updateMode) 或只报告。 */
@@ -354,11 +401,20 @@ export function migrateForesightWeapons(
   migrated: ForesightMigrationResult['migrated']
   already: string[]
   repaired: string[]
+  statUpdated: string[]
   demoted: string[]
   skipped: string[]
 } {
   if (!existsSync(weaponsTsPath)) {
-    return { inserted: [], migrated: [], already: [], repaired: [], demoted: [], skipped: ['weapons.ts 不存在'] }
+    return {
+      inserted: [],
+      migrated: [],
+      already: [],
+      repaired: [],
+      statUpdated: [],
+      demoted: [],
+      skipped: ['weapons.ts 不存在'],
+    }
   }
   const content = readFileSync(weaponsTsPath, 'utf-8')
   const result = migrateForesightWeaponsFile(content, targets, releasedIds)
@@ -368,6 +424,7 @@ export function migrateForesightWeapons(
       result.inserted.length > 0
       || result.migrated.length > 0
       || result.repaired.length > 0
+      || result.statUpdated.length > 0
       || result.demoted.length > 0
     )
   ) {
@@ -378,6 +435,7 @@ export function migrateForesightWeapons(
     migrated: result.migrated,
     already: result.already,
     repaired: result.repaired,
+    statUpdated: result.statUpdated,
     demoted: result.demoted,
     skipped: result.skipped,
   }

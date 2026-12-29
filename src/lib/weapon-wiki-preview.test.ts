@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { wikiWeaponPlannerPreviews } from '@/generated/data/wiki/planner-previews'
 import { loadGameI18nLocale } from '@/lib/game-i18n-catalogs'
-import { getWeaponWikiPreview } from './weapon-wiki-preview'
+import { findWeaponSlotPreviewStat, getWeaponWikiPreview } from './weapon-wiki-preview'
 
 it('formats numeric and descriptive weapon preview values with locale fallback', async () => {
   await loadGameI18nLocale('en')
@@ -48,4 +48,33 @@ it('returns placeholders and no link when the weapon ID is missing', () => {
     ],
     wikiHref: undefined,
   })
+})
+
+it('aligns preview stats by skill-id family so an unsupported slot cannot shift later rows', () => {
+  const preview = {
+    stats: [
+      {
+        levelOne: { skillId: 'wpn_attr_wisd_high', level: 1 },
+        maxLevel: { skillId: 'wpn_attr_wisd_high', level: 9 },
+        levelOneLabel: 'Lv.1',
+        maxLevelLabel: 'Lv.9',
+      },
+      {
+        levelOne: { skillId: 'wpn_sp_attr_firedam_high', level: 1 },
+        maxLevel: { skillId: 'wpn_sp_attr_firedam_high', level: 9 },
+        levelOneLabel: 'Lv.1',
+        maxLevelLabel: 'Lv.9',
+      },
+      {
+        levelOne: { skillId: 'sk_wpn_sword_0028', level: 1 },
+        maxLevel: { skillId: 'sk_wpn_sword_0028', level: 9 },
+        levelOneLabel: 'Lv.1',
+        maxLevelLabel: 'Lv.9',
+      },
+    ],
+  }
+  expect(findWeaponSlotPreviewStat(preview, 0)?.levelOne.skillId).toBe('wpn_attr_wisd_high')
+  expect(findWeaponSlotPreviewStat(preview, 1)?.levelOne.skillId).toBe('wpn_sp_attr_firedam_high')
+  expect(findWeaponSlotPreviewStat(preview, 2)?.levelOne.skillId).toBe('sk_wpn_sword_0028')
+  expect(findWeaponSlotPreviewStat(preview, 3)).toBeUndefined()
 })

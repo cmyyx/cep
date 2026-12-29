@@ -20,7 +20,12 @@ import { join } from 'node:path'
 import { parseJsonSafe } from './json-utils'
 import { loadAllTextTables, SUPPORTED_LOCALES } from './stat-mapping'
 import { cleanWikiText } from './wiki-builder-utils'
-import { hasResolvableForesightSlots } from './foresight-weapon-stats'
+import {
+  hasResolvableForesightSlots,
+  resolveForesightWeaponStats,
+} from './foresight-weapon-stats'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
+import { WEAPON_TYPE_MAP } from './compare-weapons'
 import { weapons } from '../../src/data/weapons'
 import type { ForesightData, ForesightWeaponEntry } from '../../src/types/foresight'
 
@@ -143,8 +148,12 @@ export function buildForesightData(sources: ForesightSources): ForesightData {
   const { weaponBasicTable, foresightWeaponTable, gemwishlistTable, textTables } = sources
   const issues: string[] = []
 
-  const enteredIds = Object.keys(foresightWeaponTable).filter((id) => weaponBasicTable[id] === undefined).sort()
-  const wishlistIds = Object.keys(gemwishlistTable).sort()
+  const enteredIds = Object.keys(foresightWeaponTable)
+    .filter((id) => weaponBasicTable[id] === undefined && !isPermanentlyExcludedWeapon(id))
+    .sort()
+  const wishlistIds = Object.keys(gemwishlistTable)
+    .filter((id) => !isPermanentlyExcludedWeapon(id))
+    .sort()
 
   // 两个独立判据必须一致: WeaponBasicTable 缺条目 <-> 出现在许愿单
   const onlyEntered = enteredIds.filter((id) => !wishlistIds.includes(id))
@@ -180,7 +189,10 @@ export function buildForesightData(sources: ForesightSources): ForesightData {
     const byName = previewByName.get(names?.['zh-CN'] ?? '') ?? []
     const byKey = previewByKey.get(matchKey(weaponType, rarity, gemTagIds)) ?? []
     const byId = (sources.weapons ?? []).filter((weapon) => weapon.id === id)
-    const candidates = byId.length > 0 ? byId : byName.length > 0 ? byName : byKey
+    const nameMatches = byName.length > 0 ? byName : byId.length === 0 ? byKey : []
+    const candidates = [...new Map(
+      [...byId, ...nameMatches].map((candidate) => [candidate.id, candidate]),
+    ).values()]
     const matchedEntryIds = candidates.map((candidate) => candidate.id)
     if (matchedEntryIds.length > 1) {
       issues.push(`${id}: 匹配到 ${matchedEntryIds.length} 个前瞻条目 (${matchedEntryIds.join(' / ')}) → 需人工确认谁是谁`)
@@ -226,7 +238,7 @@ export function readForesightWeaponIconIds(akedataPath: string): string[] {
   const foresight = readTableOptional<Record<string, ForesightWeaponRow>>(akedataPath, 'ForesightWeaponTable')
   if (!basic || !foresight) return []
   return Object.keys(foresight)
-    .filter((id) => basic[id] === undefined)
+    .filter((id) => basic[id] === undefined && !isPermanentlyExcludedWeapon(id))
     .map((id) => String(foresight[id]?.iconId ?? id))
     .sort()
 }
@@ -237,18 +249,39 @@ export function readForesightWeaponIconIds(akedataPath: string): string[] {
  */
 export function readReleasedWeaponIds(akedataPath: string): string[] {
   const basic = readTableOptional<Record<string, unknown>>(akedataPath, 'WeaponBasicTable')
-  return basic ? Object.keys(basic).sort() : []
+  return basic ? Object.keys(basic).filter((id) => !isPermanentlyExcludedWeapon(id)).sort() : []
 }
 
 /** 缺失条目的前瞻武器是否具备自动新增所需的字段。 */
 export function canInsertForesightWeapon(weapon: ForesightWeaponEntry): boolean {
-  return weapon.match === 'none'
+  const weaponType = weapon.weaponTypeId === null
+    ? undefined
+    : WEAPON_TYPE_MAP[Number(weapon.weaponTypeId)]
+  return !isPermanentlyExcludedWeapon(weapon.id)
+    && weapon.match === 'none'
     && weapon.rarity !== null
-    && weapon.rarity >= 3
+    && [3, 4, 5, 6].includes(weapon.rarity)
     && weapon.weaponTypeId !== null
+    && Boolean(weaponType)
     && Boolean(weapon.names?.['zh-CN'])
     && weapon.iconId.length > 0
     && hasResolvableForesightSlots(weapon.skillIds, weapon.gemTagIds)
+}
+
+/** 版本闸门与 update 共用的“可自动新增”判定（包含词条槽位的结构校验）。 */
+export function listForesightWeaponsToInsert(
+  data: ForesightData,
+  tagToGem: Readonly<Record<string, string>>,
+): ForesightWeaponEntry[] {
+  return data.weapons.filter((weapon) => (
+    canInsertForesightWeapon(weapon)
+    && resolveForesightWeaponStats(
+      weapon.skillIds,
+      weapon.gemTagIds,
+      tagToGem,
+      { rarity: weapon.rarity },
+    ).issues.length === 0
+  ))
 }
 
 /** 读取上游表并组装前瞻武器数据 (纯返回, 不写文件)。 */

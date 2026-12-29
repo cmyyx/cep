@@ -17,6 +17,7 @@ import { buildGemTableLookup, loadAllTextTables, loadTextTable, SUPPORTED_LOCALE
 import { resolveWeaponStats } from './weapon-stats'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import { isUnsupportedWeaponStat } from '../../src/types/matrix'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 export interface WeaponStatsI18nResult {
   written: string[]
@@ -57,6 +58,7 @@ export function generateWeaponStatsI18n(
   // Iterate through the shared resolver so generation, reconciliation, and
   // validation always agree about which upstream skill belongs to each slot.
   for (const [weaponId, wpnData] of Object.entries(wpnBasic)) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     if ((wpnData.rarity ?? 1) < 3) continue
     const stats = resolveWeaponStats(
       wpnData.weaponSkillList ?? [],

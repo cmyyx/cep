@@ -236,7 +236,9 @@
           "specialEffect"
         ],
         "essence": [
-          "anyAttribute"
+          "anyAttribute",
+          "unsupportedAttribute",
+          "acquisitionSourceLabel"
         ]
       }
     },

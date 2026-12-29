@@ -6,6 +6,8 @@ import {
   aggregateStageMaterials,
   buildForesightData,
   canInsertForesightWeapon,
+  listForesightWeaponsToInsert,
+  readForesightWeaponIconIds,
   readReleasedWeaponIds,
   type ForesightSources,
 } from './generate-foresight'
@@ -155,6 +157,21 @@ describe('buildForesightData', () => {
     expect(result.weapons[0].match).toBe('unique')
   })
 
+  it('flags a formal entry with a stale preview duplicate as ambiguous', () => {
+    const formal = {
+      ...sources().weapons[0],
+      id: 'wpn_claym_0018',
+      name: '玉中身',
+      source: 'preview' as const,
+    }
+    const withText = buildForesightData(sources({
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '-1414695695683300716': '玉中身' } },
+      weapons: [formal, sources().weapons[0]],
+    }))
+    expect(withText.weapons[0].match).toBe('ambiguous')
+    expect(withText.issues.some((issue) => issue.includes('需人工确认'))).toBe(true)
+  })
+
   it('aggregates the weapon upgrade materials', () => {
     const { weapons } = buildForesightData(sources())
     expect(weapons[0].materials).toEqual([
@@ -174,6 +191,61 @@ describe('buildForesightData', () => {
     expect(canInsertForesightWeapon(withText.weapons[0])).toBe(true)
     expect(canInsertForesightWeapon({ ...withText.weapons[0], names: null })).toBe(false)
     expect(canInsertForesightWeapon({ ...withText.weapons[0], skillIds: ['future_skill'] })).toBe(false)
+    expect(canInsertForesightWeapon({ ...withText.weapons[0], rarity: 7 })).toBe(false)
+    expect(canInsertForesightWeapon({ ...withText.weapons[0], weaponTypeId: '9' })).toBe(false)
+  })
+
+  it('removes permanently excluded IDs from foresight data and icon requests', () => {
+    const result = buildForesightData(sources({
+      weaponBasicTable: {},
+      foresightWeaponTable: {
+        wpn_sword_0021_ink: {
+          name: { id: '87' },
+          iconId: 'wpn_sword_0021_ink',
+          rarity: '6',
+          wpnType: '1',
+          gemTagIds: ['attr_wis', 'attr_atk', 'magabn'],
+          skIds: ['wpn_attr_wis_high', 'wpn_sp_attr_atk_high', 'sk_wpn_sword_0021_ink'],
+        },
+      },
+      gemwishlistTable: {
+        wpn_sword_0021_ink: { iconId: 'wpn_sword_0021_ink', rarity: '6', wpnType: '1' },
+      },
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '87': '宏愿' } },
+      weapons: [],
+    }))
+    expect(result.weapons).toEqual([])
+    expect(result.issues.filter((issue) => issue.includes('wpn_sword_0021_ink'))).toEqual([])
+
+    const root = mkdtempSync(join(tmpdir(), 'cep-foresight-icons-'))
+    mkdirSync(join(root, 'TableCfg'), { recursive: true })
+    writeFileSync(join(root, 'TableCfg', 'WeaponBasicTable.json'), JSON.stringify({}))
+    writeFileSync(join(root, 'TableCfg', 'ForesightWeaponTable.json'), JSON.stringify({
+      wpn_sword_0021_ink: { iconId: 'wpn_sword_0021_ink' },
+    }))
+    try {
+      expect(readForesightWeaponIconIds(root)).toEqual([])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('keeps the gate and insertion predicate aligned on malformed slot mappings', () => {
+    const data = buildForesightData(sources({
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '-1414695695683300716': '玉中身' } },
+      weapons: [],
+    }))
+    const matchingTags = {
+      attr_wisd: 'gat_passive_attr_wisd',
+      attr_icedam: 'gat_passive_attr_icedam',
+      keyword: 'gst_passive_keyword',
+    }
+    expect(listForesightWeaponsToInsert(data, matchingTags).map((weapon) => weapon.id))
+      .toEqual(['wpn_claym_0018'])
+    expect(listForesightWeaponsToInsert(data, {
+      ...matchingTags,
+      attr_wisd: 'gst_passive_keyword',
+    })).toEqual([])
   })
 })
 

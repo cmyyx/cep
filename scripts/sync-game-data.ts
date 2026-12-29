@@ -21,6 +21,7 @@ import {
   canInsertForesightWeapon,
   describeForesightData,
   generateForesightData,
+  listForesightWeaponsToInsert,
   readReleasedWeaponIds,
 } from './lib/generate-foresight'
 import { migrateForesightWeapons } from './lib/migrate-foresight-weapons'
@@ -109,15 +110,9 @@ function updatePreviewWeapons(
 
 /** 版本没变时也要发现“前瞻表已有、武器表缺失”的情况，否则闸门会直接报 Up to date。 */
 function findMissingForesightWeapons(akedataPath: string): string[] {
-  try {
-    return generateForesightData(akedataPath).weapons
-      .filter(canInsertForesightWeapon)
-      .map((weapon) => `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`)
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error)
-    console.warn(`  Foresight drift check skipped (treated as no change): ${reason}`)
-    return []
-  }
+  const { tagToGem } = buildGemTableLookup(akedataPath)
+  return listForesightWeaponsToInsert(generateForesightData(akedataPath), tagToGem)
+    .map((weapon) => `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`)
 }
 
 function parseArgs() {
@@ -300,14 +295,18 @@ async function main() {
         return []
       }
       let stats: ReturnType<typeof resolveForesightWeaponStats>['stats'] | undefined
-      if (createIfMissing) {
-        const resolution = resolveForesightWeaponStats(weapon.skillIds, weapon.gemTagIds, tagToGem)
-        if (resolution.issues.length > 0) {
-          for (const issue of resolution.issues) console.warn(`  ${weapon.id}: ${issue}`)
-          return []
-        }
+      const resolution = resolveForesightWeaponStats(
+        weapon.skillIds,
+        weapon.gemTagIds,
+        tagToGem,
+        { rarity: weapon.rarity },
+      )
+      if (resolution.issues.length > 0) {
+        for (const issue of resolution.issues) console.warn(`  ${weapon.id}: ${issue}`)
+        if (createIfMissing) return []
+      } else {
         stats = resolution.stats
-        if (resolution.unsupportedTags.length > 0) {
+        if (createIfMissing && resolution.unsupportedTags.length > 0) {
           console.log(`  未适配词条按未知处理: ${weapon.id} (${resolution.unsupportedTags.join(', ')})`)
         }
       }
@@ -336,6 +335,9 @@ async function main() {
   }
   if (foresightMigration.inserted.length > 0) {
     console.log(`  新增前瞻条目: ${foresightMigration.inserted.join(', ')}`)
+  }
+  if (foresightMigration.statUpdated.length > 0) {
+    console.log(`  更新前瞻词条: ${foresightMigration.statUpdated.join(', ')}`)
   }
   if (foresightMigration.demoted.length > 0) {
     console.log(`  已实装, 摘掉前瞻状态: ${foresightMigration.demoted.join(', ')}`)

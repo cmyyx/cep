@@ -15,7 +15,10 @@ import { resolveWeaponStats } from './weapon-stats'
 import { buildWeaponAcquisitionData } from './weapon-acquisition'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import type { WeaponAcquisitionSource } from '../../src/types/weapon-acquisition'
-import { isPermanentlyExcludedWeapon } from './excluded-weapons'
+import {
+  isPermanentlyExcludedWeapon,
+  permanentlyExcludedWeaponIds,
+} from './excluded-weapons'
 // ── Types ─────────────────────────────────────────────────────────────────
 
 interface WeaponBasicEntry {
@@ -286,6 +289,15 @@ export function updateWeaponsFile(
   }
 
   let updatedContent = content
+  // 永久排除的条目不应该出现在站点数据里；即使人工/旧同步留下过，也顺手移除。
+  for (const weaponId of permanentlyExcludedWeaponIds) {
+    const escapedId = weaponId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const lineRe = new RegExp(
+      `^[ \\t]*\\{[^\\n]*\\bid:\\s*'${escapedId}'[^\\n]*\\},?[ \\t]*\\n?`,
+      'gm',
+    )
+    updatedContent = updatedContent.replace(lineRe, '')
+  }
   let updated = 0
   let unchanged = 0
 

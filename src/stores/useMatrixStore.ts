@@ -6,12 +6,26 @@ import { weapons } from '@/data/weapons'
 import { resolveWeaponId } from '@/lib/resolve-weapon-id'
 import { dungeons } from '@/data/dungeons'
 import { solve, type DungeonPlan } from '@/lib/planner/essence-solver'
+import { weaponHasUnsupportedStat } from '@/lib/weapon-stats'
+import type { Weapon } from '@/types/matrix'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 /** Convert a Set of weapon IDs to a sorted, stable array. */
 function toSortedArray(set: Set<string>): string[] {
   return Array.from(set).sort()
+}
+
+/** 未开放词条的武器不能加入刷取选择；自定义/未知 ID 保持原样。 */
+export function filterSelectableWeaponIds(
+  ids: readonly string[],
+  allWeapons: readonly Weapon[] = weapons,
+): string[] {
+  const byId = new Map(allWeapons.map((weapon) => [weapon.id, weapon]))
+  return ids.filter((id) => {
+    const weapon = byId.get(id)
+    return !weapon || !weaponHasUnsupportedStat(weapon)
+  })
 }
 
 /** Stable plan key: dungeon.id + lockType + lockValue. */
@@ -247,6 +261,8 @@ export const useMatrixStore = create<MatrixState>()(
         if (nextSet.has(weaponId)) {
           nextSet.delete(weaponId)
         } else {
+          const weapon = weapons.find((entry) => entry.id === weaponId)
+          if (weapon && weaponHasUnsupportedStat(weapon)) return
           nextSet.add(weaponId)
         }
         const next = toSortedArray(nextSet)
@@ -263,9 +279,8 @@ export const useMatrixStore = create<MatrixState>()(
       },
 
       selectAllWeapons: (ids?: string[]) => {
-        const next = ids
-          ? toSortedArray(new Set(ids))
-          : toSortedArray(new Set(weapons.map((w) => w.id)))
+        const requested = ids ?? weapons.map((weapon) => weapon.id)
+        const next = toSortedArray(new Set(filterSelectableWeaponIds(requested)))
         if (next.length === 0) return
         set({ selectedWeaponIds: next, plansStale: true })
         schedulePlansUpdate(set, get)
