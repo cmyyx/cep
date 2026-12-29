@@ -78,6 +78,10 @@ function formatStatValue(value: string | null): string {
   return value === null ? 'null' : formatTsString(value)
 }
 
+function sanitizeWeaponName(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim()
+}
+
 /** 把条目三个词条字段替换成上游解析结果，保留其余字段不动。 */
 function applyStatFields(line: string, stats: ForesightWeaponStatSlots): string {
   let next = line
@@ -93,7 +97,8 @@ function buildInsertedEntry(target: ForesightWeaponTarget): { line: string } | {
   if (target.rarity === null || RARITY_SECTION_LABEL[target.rarity] === undefined) {
     return { problem: '上游 rarity 不在站点收录的 3-6★ 范围' }
   }
-  if (!target.name) return { problem: '上游缺名字' }
+  const name = sanitizeWeaponName(target.name)
+  if (!name) return { problem: '上游缺名字' }
   if (target.weaponTypeId === null) return { problem: '上游缺 wpnType' }
   const type = WEAPON_TYPE_MAP[Number(target.weaponTypeId)]
   if (!type) return { problem: `未适配的武器类型 ${target.weaponTypeId}` }
@@ -105,7 +110,7 @@ function buildInsertedEntry(target: ForesightWeaponTarget): { line: string } | {
     return { problem: target.rarity >= 4 ? '4★ 以上武器缺少属性槽' : '3★ 武器缺少基础/技能属性槽' }
   }
   const iconId = target.iconId || target.formalId
-  const line = `  { id: ${formatTsString(target.formalId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(target.name)}, rarity: ${target.rarity}, type: ${formatTsString(type)}, primaryStat: ${formatStatValue(target.stats.primaryStat)}, elementalDamage: ${formatStatValue(target.stats.elementalDamage)}, specialAbility: ${formatStatValue(target.stats.specialAbility)}, acquisitionSources: [], chars: [], source: 'preview' },`
+  const line = `  { id: ${formatTsString(target.formalId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(name)}, rarity: ${target.rarity}, type: ${formatTsString(type)}, primaryStat: ${formatStatValue(target.stats.primaryStat)}, elementalDamage: ${formatStatValue(target.stats.elementalDamage)}, specialAbility: ${formatStatValue(target.stats.specialAbility)}, acquisitionSources: [], chars: [], source: 'preview' },`
   return { line }
 }
 
@@ -154,12 +159,10 @@ function insertEntriesByRarity(content: string, entriesByRarity: Map<number, str
     }
     const closeIndex = findContainerEnd(next, 'export const weapons: Weapon[] = [')
     if (closeIndex === -1) continue
-    let lineStart = closeIndex - 1
-    while (lineStart >= 0 && /\s/.test(next[lineStart])) lineStart -= 1
-    const lineEnd = next.indexOf('\n', lineStart + 1)
-    const insertPos = lineEnd === -1 ? next.length : lineEnd
-    const needsComma = next[lineStart] !== ','
-    next = `${next.slice(0, insertPos)}${needsComma ? ',' : ''}\n${newLines.join('\n')}${next.slice(insertPos)}`
+    const beforeClose = next.slice(0, closeIndex).replace(/\s+$/, '')
+    const isEmptyArray = /\[\s*$/.test(beforeClose)
+    const needsComma = !isEmptyArray && !beforeClose.endsWith(',')
+    next = `${beforeClose}${needsComma ? ',' : ''}\n${newLines.join('\n')}\n${next.slice(closeIndex)}`
   }
   return next
 }
@@ -220,7 +223,8 @@ function verifyEntry(line: string, target: ForesightWeaponTarget): string[] {
   if (problems.length > 0) return problems
 
   const name = fieldOf(line, 'name')
-  if (name !== target.name) problems.push(`name: 条目 "${name ?? '<缺>'}" ≠ 上游 "${target.name}"`)
+  const expectedName = sanitizeWeaponName(target.name)
+  if (name !== expectedName) problems.push(`name: 条目 "${name ?? '<缺>'}" ≠ 上游 "${expectedName}"`)
 
   const rarity = /rarity:\s*(\d+)/.exec(line)?.[1]
   if (rarity !== String(target.rarity)) problems.push(`rarity: 条目 ${rarity ?? '<缺>'} ≠ 上游 ${target.rarity}`)

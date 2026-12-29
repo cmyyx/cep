@@ -191,6 +191,28 @@ export const weapons: Weapon[] = [
     expect(badType.skipped.some((reason) => reason.includes('未适配的武器类型'))).toBe(true)
   })
 
+  it('sanitizes newlines in a generated weapon name', () => {
+    const result = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      name: '烛光\n二型',
+    }])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("name: '烛光 二型'")
+    expect(result.content.split('\n').find((line) => line.includes("id: 'wpn_sword_0028'"))).toBeDefined()
+  })
+
+  it('can append to an empty weapons array when no rarity marker exists', () => {
+    const emptyArray = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = []',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(emptyArray, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("export const weapons: Weapon[] = [\n  { id: 'wpn_sword_0028'")
+    expect(result.content).toContain('\n]\n')
+  })
+
   it('upgrades an existing preview entry when upstream now resolves a stat', () => {
     const before = FILE_WITH_SECTIONS.replace(
       "specialAbility: 'gst_passive_keyword'",

@@ -6,6 +6,7 @@ import {
   aggregateStageMaterials,
   buildForesightData,
   canInsertForesightWeapon,
+  describeForesightData,
   listForesightWeaponsToInsert,
   readForesightWeaponIconIds,
   readReleasedWeaponIds,
@@ -184,6 +185,20 @@ describe('buildForesightData', () => {
     expect(result.issues.some((issue) => issue.includes('需人工确认'))).toBe(true)
   })
 
+  it('does not tag-match a named foresight weapon to a differently named preview entry', () => {
+    const other = {
+      ...sources().weapons[0],
+      id: 'preview:旧武器',
+      name: '旧武器',
+    }
+    const withText = buildForesightData(sources({
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '-1414695695683300716': '烛光' } },
+      weapons: [other],
+    }))
+    expect(withText.weapons[0].match).toBe('none')
+    expect(canInsertForesightWeapon(withText.weapons[0])).toBe(true)
+  })
+
   it('aggregates the weapon upgrade materials', () => {
     const { weapons } = buildForesightData(sources())
     expect(weapons[0].materials).toEqual([
@@ -258,6 +273,11 @@ describe('buildForesightData', () => {
       ...matchingTags,
       attr_wisd: 'gst_passive_keyword',
     })).toEqual([])
+    expect(describeForesightData(data, matchingTags).join('\n')).toContain('待新增: 1')
+    expect(describeForesightData(data, {
+      ...matchingTags,
+      attr_wisd: 'gst_passive_keyword',
+    }).join('\n')).toContain('待新增: 0')
   })
 })
 

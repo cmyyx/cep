@@ -354,6 +354,19 @@ async function main() {
   if (foresightMigration.already.length > 0) console.log(`  已是正式 id: ${foresightMigration.already.join(', ')}`)
   if (foresightMigration.repaired.length > 0) console.log(`  补上前瞻状态 source: 'preview': ${foresightMigration.repaired.join(', ')}`)
   for (const reason of foresightMigration.skipped) console.warn(`  SKIPPED ${reason}`)
+  if (
+    mode === 'check'
+    && (
+      foresightMigration.inserted.length > 0
+      || foresightMigration.migrated.length > 0
+      || foresightMigration.repaired.length > 0
+      || foresightMigration.statUpdated.length > 0
+      || foresightMigration.demoted.length > 0
+    )
+  ) {
+    console.log('  Foresight weapons need sync:update.')
+    process.exit(2)
+  }
 
   console.log('\n-- Weapons --')
   const charWpnRecPath = join(paths.akedata, 'TableCfg', 'CharWpnRecommendTable.json')

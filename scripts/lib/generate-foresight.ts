@@ -186,10 +186,11 @@ export function buildForesightData(sources: ForesightSources): ForesightData {
     const gemTagIds = stringList(pick('gemTagIds'))
     // 名字优先: 客户端文本 (CN) 与前台条目同名即同一把; 文本缺失时才退回 类型+稀有度+标签 匹配。
     // 标签只够判定"同类型同属性", 两把完全同标签的双手剑 (玉中身 / 悠久传承) 靠名字才能分开。
+    const hasClientName = Boolean(names?.['zh-CN'])
     const byName = previewByName.get(names?.['zh-CN'] ?? '') ?? []
     const byKey = previewByKey.get(matchKey(weaponType, rarity, gemTagIds)) ?? []
     const byId = (sources.weapons ?? []).filter((weapon) => weapon.id === id)
-    const nameMatches = byName.length > 0 ? byName : byKey
+    const nameMatches = hasClientName ? byName : byKey
     const candidates = [...new Map(
       [...byId, ...nameMatches].map((candidate) => [candidate.id, candidate]),
     ).values()]
@@ -298,13 +299,11 @@ export function generateForesightData(akedataPath: string): ForesightData {
 /** 供同步流程打印的摘要。 */
 export function describeForesightData(
   data: ForesightData,
-  tagToGem?: Readonly<Record<string, string>>,
+  tagToGem: Readonly<Record<string, string>>,
 ): string[] {
   const named = data.weapons.filter((weapon) => weapon.names !== null).length
   const matched = data.weapons.filter((weapon) => weapon.match === 'unique').length
-  const insertable = tagToGem
-    ? listForesightWeaponsToInsert(data, tagToGem).length
-    : data.weapons.filter(canInsertForesightWeapon).length
+  const insertable = listForesightWeaponsToInsert(data, tagToGem).length
   const ambiguous = data.weapons.filter((weapon) => weapon.match === 'ambiguous').length
   const lines = [
     `前瞻武器: ${data.weapons.length} 把 (${data.weapons.map((weapon) => weapon.id).join(', ')})`,
