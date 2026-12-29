@@ -256,6 +256,8 @@
     "wpn_pistol_0011",
     "wpn_pistol_0012",
     "wpn_pistol_0013",
+    "wpn_pistol_0014",
+    "wpn_pistol_0015",
     "wpn_sword_0003",
     "wpn_sword_0005",
     "wpn_sword_0006",
@@ -278,7 +280,9 @@
     "wpn_sword_0023",
     "wpn_sword_0024",
     "wpn_sword_0025",
-    "wpn_sword_0026"
+    "wpn_sword_0026",
+    "wpn_sword_0027",
+    "wpn_sword_0028"
   ],
   "equipment": [
     "item_equip_t0_parts_tundra01_body_01",
