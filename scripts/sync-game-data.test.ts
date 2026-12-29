@@ -1,8 +1,13 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
-import { inspectForesightGate, updatePreviewWeapons } from './sync-game-data'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// The gate must be tested against a controlled preview set; the real weapons
+// table varies by branch (the data-sync PR already has foresight entries).
+vi.mock('@/data/weapons', () => ({ weapons: [] }))
+
+const { inspectForesightGate, updatePreviewWeapons } = await import('./sync-game-data')
 
 const roots: string[] = []
 
