@@ -199,6 +199,21 @@ describe('buildForesightData', () => {
     expect(canInsertForesightWeapon(withText.weapons[0])).toBe(true)
   })
 
+  it('normalizes client text newlines before matching project names', () => {
+    const previewEntry = {
+      ...sources().weapons[0],
+      id: 'preview:烛光 二型',
+      name: '烛光 二型',
+    }
+    const result = buildForesightData(sources({
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '-1414695695683300716': '烛光\n二型' } },
+      weapons: [previewEntry],
+    }))
+    expect(result.weapons[0].names?.['zh-CN']).toBe('烛光 二型')
+    expect(result.weapons[0].matchedEntryIds).toEqual(['preview:烛光 二型'])
+    expect(result.weapons[0].match).toBe('unique')
+  })
+
   it('aggregates the weapon upgrade materials', () => {
     const { weapons } = buildForesightData(sources())
     expect(weapons[0].materials).toEqual([

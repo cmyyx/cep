@@ -138,7 +138,9 @@ function resolveNames(row: ForesightWeaponRow, textTables: ForesightSources['tex
   const names: Record<string, string> = {}
   for (const locale of SUPPORTED_LOCALES) {
     const text = textTables[locale]?.[id]
-    if (typeof text === 'string' && text.length > 0) names[locale] = cleanWikiText(text)
+    if (typeof text === 'string' && text.length > 0) {
+      names[locale] = cleanWikiText(text).replace(/[\r\n]+/g, ' ').trim()
+    }
   }
   return Object.keys(names).length > 0 ? names : null
 }
