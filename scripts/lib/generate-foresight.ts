@@ -20,6 +20,7 @@ import { join } from 'node:path'
 import { parseJsonSafe } from './json-utils'
 import { loadAllTextTables, SUPPORTED_LOCALES } from './stat-mapping'
 import { cleanWikiText } from './wiki-builder-utils'
+import { hasResolvableForesightSlots } from './foresight-weapon-stats'
 import { weapons } from '../../src/data/weapons'
 import type { ForesightData, ForesightWeaponEntry } from '../../src/types/foresight'
 
@@ -178,12 +179,11 @@ export function buildForesightData(sources: ForesightSources): ForesightData {
     // 标签只够判定"同类型同属性", 两把完全同标签的双手剑 (玉中身 / 悠久传承) 靠名字才能分开。
     const byName = previewByName.get(names?.['zh-CN'] ?? '') ?? []
     const byKey = previewByKey.get(matchKey(weaponType, rarity, gemTagIds)) ?? []
-    const candidates = byName.length > 0 ? byName : byKey
+    const byId = (sources.weapons ?? []).filter((weapon) => weapon.id === id)
+    const candidates = byId.length > 0 ? byId : byName.length > 0 ? byName : byKey
     const matchedEntryIds = candidates.map((candidate) => candidate.id)
     if (matchedEntryIds.length > 1) {
       issues.push(`${id}: 匹配到 ${matchedEntryIds.length} 个前瞻条目 (${matchedEntryIds.join(' / ')}) → 需人工确认谁是谁`)
-    } else if (matchedEntryIds.length === 0) {
-      issues.push(`${id}: 没有对应的前瞻条目 (src/data/weapons.ts 里 source='preview' 的条目)`)
     }
 
     return {
@@ -240,6 +240,17 @@ export function readReleasedWeaponIds(akedataPath: string): string[] {
   return basic ? Object.keys(basic).sort() : []
 }
 
+/** 缺失条目的前瞻武器是否具备自动新增所需的字段。 */
+export function canInsertForesightWeapon(weapon: ForesightWeaponEntry): boolean {
+  return weapon.match === 'none'
+    && weapon.rarity !== null
+    && weapon.rarity >= 3
+    && weapon.weaponTypeId !== null
+    && Boolean(weapon.names?.['zh-CN'])
+    && weapon.iconId.length > 0
+    && hasResolvableForesightSlots(weapon.skillIds, weapon.gemTagIds)
+}
+
 /** 读取上游表并组装前瞻武器数据 (纯返回, 不写文件)。 */
 export function generateForesightData(akedataPath: string): ForesightData {
   return buildForesightData({
@@ -255,9 +266,11 @@ export function generateForesightData(akedataPath: string): ForesightData {
 export function describeForesightData(data: ForesightData): string[] {
   const named = data.weapons.filter((weapon) => weapon.names !== null).length
   const matched = data.weapons.filter((weapon) => weapon.match === 'unique').length
+  const insertable = data.weapons.filter(canInsertForesightWeapon).length
+  const ambiguous = data.weapons.filter((weapon) => weapon.match === 'ambiguous').length
   const lines = [
     `前瞻武器: ${data.weapons.length} 把 (${data.weapons.map((weapon) => weapon.id).join(', ')})`,
-    `  客户端文本: ${named}/${data.weapons.length}; 前台条目唯一匹配: ${matched}/${data.weapons.length}`,
+    `  客户端文本: ${named}/${data.weapons.length}; 已匹配: ${matched}/${data.weapons.length}; 待新增: ${insertable}; 待确认: ${ambiguous}`,
   ]
   for (const issue of data.issues) lines.push(`  ⚠ ${issue}`)
   return lines

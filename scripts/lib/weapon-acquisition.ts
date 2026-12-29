@@ -5,6 +5,7 @@ import type { WeaponAcquisitionSource, WeaponAcquisitionSourceMap } from '../../
 import { parseJsonSafe } from './json-utils'
 import { loadAllTextTables } from './stat-mapping'
 import { localizeWikiText, type TextRef, type WikiTextTables } from './wiki-builder-utils'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 const LOCALES: readonly WikiLocale[] = ['zh-CN', 'en', 'ja', 'zh-TW']
 
@@ -228,7 +229,11 @@ export function buildWeaponAcquisitionData(akedataPath: string): WeaponAcquisiti
   const shopGroups = table<ShopGroupRecord>(akedataPath, 'ShopGroupTable')
   const rewards = table<RewardRecord>(akedataPath, 'RewardTable')
   const chests = table<ChestRecord>(akedataPath, 'UsableItemChestTable')
-  const weaponIds = new Set(Object.keys(weaponBasic).filter((id) => id.startsWith('wpn_')))
+  const weaponIds = new Set(
+    Object.keys(weaponBasic).filter(
+      (id) => id.startsWith('wpn_') && !isPermanentlyExcludedWeapon(id),
+    ),
+  )
   const sourceSets = new Map<string, Set<string>>()
   const details = new Map<string, WeaponAcquisitionI18nEntry>()
   const categories: Record<string, LocalizedText> = {}

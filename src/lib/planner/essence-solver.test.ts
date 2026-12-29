@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { solve } from './essence-solver'
-import type { Weapon, Dungeon } from '@/types/matrix'
+import { UNSUPPORTED_WEAPON_STAT, type Weapon, type Dungeon } from '@/types/matrix'
 
 const allWeapons: Weapon[] = [
   { id: 'w1', name: '武器A', rarity: 6, type: '单手剑', primaryStat: '力量提升', elementalDamage: '攻击提升', specialAbility: '压制', chars: [] },
@@ -10,6 +10,7 @@ const allWeapons: Weapon[] = [
   { id: 'w5', name: '武器E', rarity: 6, type: '长柄武器', primaryStat: '意志提升', elementalDamage: '灼热伤害提升', specialAbility: '迸发', chars: [] },
   { id: 'wildcard-s3', name: '三星', rarity: 3, type: '双手剑', primaryStat: '主能力提升', elementalDamage: '攻击提升', specialAbility: null, chars: [] },
   { id: 'wildcard-all', name: '自定义通配', rarity: 3, type: '双手剑', primaryStat: null, elementalDamage: null, specialAbility: null, chars: [] },
+  { id: 'unsupported', name: '未开放词条', rarity: 6, type: '单手剑', primaryStat: '力量提升', elementalDamage: '攻击提升', specialAbility: UNSUPPORTED_WEAPON_STAT, chars: [] },
 ]
 
 const mockDungeons: Dungeon[] = [
@@ -68,5 +69,10 @@ describe('essence-solver', () => {
     const plans = solve(new Set(['wildcard-all']), allWeapons, mockDungeons).dungeonPlans
     expect(plans).toHaveLength(1)
     expect(plans[0]).toMatchObject({ lockType: 'none', lockValue: 'any', selectedCount: 1 })
+  })
+
+  it('excludes weapons with an unsupported attribute from every plan', () => {
+    const plans = solve(new Set(['unsupported']), allWeapons, mockDungeons).dungeonPlans
+    expect(plans.flatMap((plan) => plan.matchedWeapons).some(({ weapon }) => weapon.id === 'unsupported')).toBe(false)
   })
 })

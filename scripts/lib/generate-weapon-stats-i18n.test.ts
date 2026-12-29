@@ -26,6 +26,25 @@ it('fails instead of generating incomplete i18n for unknown weapon skills', () =
   )
 })
 
+it('skips a known slot with missing upstream skill data instead of emitting a fake stat', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-weapon-stats-i18n-unsupported-'))
+  roots.push(root)
+  const tableDir = join(root, 'TableCfg')
+  mkdirSync(tableDir, { recursive: true })
+
+  writeFileSync(join(tableDir, 'WeaponBasicTable.json'), JSON.stringify({
+    wpn_test: {
+      rarity: 6,
+      weaponSkillList: ['wpn_attr_wisd_high', 'wpn_sp_attr_firedam_high', 'sk_wpn_sword_0028'],
+    },
+  }))
+  writeFileSync(join(tableDir, 'SkillPatchTable.json'), '{}')
+
+  const result = generateWeaponStatsI18n(root, join(root, 'output'))
+  expect(result.count).toBe(0)
+  expect(result.written).toHaveLength(4)
+})
+
 it('skips sub-three-star weapons without resolving their skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'cep-weapon-stats-i18n-skip-'))
   roots.push(root)

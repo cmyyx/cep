@@ -182,7 +182,8 @@ v1（`akedata` / `imagedb` 两个 SHA）仍能读取，但不会匹配任何新�
 1. 选定版本的 id == `akedataVersion`：设置了 `AKEDATA_VERSION` 时为该版本，否则为 manifest 的 `latest`（比 id，不比 `updatedAt`：同版本重发会变时间戳）
 2. AKEDatabase 四个 maps.json 的内容哈希 == `imagedbMapsHash`（每次都会重下这 52KB，所以哈希是实时的）
 3. 本地一致性：`validateAllData`（武器/装备/淤积点 + 来源关系）、武器 iconId、`validateImages`、
-   `validateCharacterAvatarMappings`（banner 引用的角色名是否都能解析出头像）
+   `validateCharacterAvatarMappings`（banner 引用的角色名是否都能解析出头像）、
+   前瞻武器是否已经进入 `weapons.ts`
 
    `validateAllData` 的条目分两类：`severity: 'warning'` 的是**上游自己缺数据**（如新武器在新客户端
    里还没有任何获取途径），只打印不阻断；其余为 blocking，阻断 `check` 判定与 `update` 退出码。
@@ -196,6 +197,18 @@ v1（`akedata` / `imagedb` 两个 SHA）仍能读取，但不会匹配任何新�
 边界：**已经在 `weapons.ts` 里的条目一律保留**（无论上游有没有途径）—— 不自动移除条目（会丢掉人工
 维护的 `chars`），维基也不剔已在列表里的武器，只在校验里报 warning，保证"规划器里有、维基里没有"
 不会出现。前瞻武器不在 `WeaponBasicTable` 里，不参与这套规则（收录由前瞻流程负责）。
+
+**前瞻武器**：`ForesightWeaponTable` 里不在 `WeaponBasicTable` 的武器如果还没有前台条目，且
+名称/稀有度/武器类型/图标/技能槽都完整，会自动新增一条 `source: 'preview'` 的正式 ID 条目。
+如果 `gemTagIds` 里的词条不在 `GemTable`（上游当前版本尚未开放，例如 `consume`），对应槽位写
+`__unsupported__`，而不是 `null`：武器照常展示，但规划器不参与刷取，卡片会拦截加入并提示。
+上游补齐后下一次同步会自动替换成正式词条。
+
+**永久排除**：`scripts/lib/excluded-weapons.ts` 里的 ID（如 `wpn_sword_0021_ink`，只是无后缀武器的
+外观变体）在所有阶段静默跳过：不进入武器列表、维基、武器名表，也不产生获取途径/校验告警。
+
+**缺失前瞻的后台检查**：版本没变时，`pnpm sync:check` 也会比对前瞻表里可新增但未入库的武器；
+发现缺失会按 `changed` 处理，避免同步 PR 成功后仍在缺失条目。
 4. Skland 目录探针（仅 `--check --skland-probe`，CI 的 check job 会带上）：对比线上干员目录与已提交的
    `preview-character-avatars.json` / `sources.json`，命中两类漂移即判定需要更新：
    出现未抓取的前瞻角色、前瞻头像 URL 变了
@@ -258,5 +271,7 @@ scripts/
     ├── convert-icons.ts                ← CDN PNG → AVIF（差量）
     ├── download-character-avatars.ts      ← Skland 角色头像/立绘抓取（返回缺失清单）
     ├── skland-character-images.ts         ← Skland 目录/立绘 URL 解析（纯函数）
+    ├── foresight-weapon-stats.ts          ← 前瞻 gemTagIds → 武器三槽位（未解析写 unsupported）
+    ├── excluded-weapons.ts                ← 永久不收录的武器 ID 清单
     └── git-helpers.ts                  ← 版本快照读写（v2，兼容 v1 SHA）
 ```

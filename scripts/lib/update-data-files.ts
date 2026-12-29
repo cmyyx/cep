@@ -15,6 +15,7 @@ import { resolveWeaponStats } from './weapon-stats'
 import { buildWeaponAcquisitionData } from './weapon-acquisition'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import type { WeaponAcquisitionSource } from '../../src/types/weapon-acquisition'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 // ── Types ─────────────────────────────────────────────────────────────────
 
 interface WeaponBasicEntry {
@@ -236,7 +237,7 @@ export function updateWeaponsFile(
   while ((idMatch = existingIdRe.exec(content)) !== null) existingIds.add(idMatch[1])
 
   const upstreamWeaponIds = Object.entries(wpnBasic)
-    .filter(([, entry]) => entry.rarity >= 3)
+    .filter(([weaponId, entry]) => entry.rarity >= 3 && !isPermanentlyExcludedWeapon(weaponId))
     .map(([weaponId]) => weaponId)
   const targetIds = new Set(upstreamWeaponIds)
   const resolved = new Map<string, { entry: WeaponBasicEntry; name: string; type: string; primaryStat: string | null; elementalDamage: string | null; specialAbility: string | null; acquisitionSources: WeaponAcquisitionSource[] }>()
@@ -289,6 +290,7 @@ export function updateWeaponsFile(
   let unchanged = 0
 
   for (const weaponId of existingIds) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     const upstream = resolved.get(weaponId)
     if (!upstream) continue
 
@@ -381,16 +383,19 @@ export function reconcileWeaponsIconIds(
   const issues: IconIdIssue[] = []
   let added = 0, updated = 0, unchanged = 0, skipped = 0
 
-  // 匹配每行 weapon entry（按 id: 'wpn_xxx' 锚定，单行 entry）
-  // preview:xxx 跳过（无对应游戏数据）
-  const lineRe = /^(\s*\{\s*)id:\s*'(wpn_[^']+)'([^}]*?)(\s*\},?\s*)$/gm
+  // 按行匹配 weapon entry。不要用 `[^}]*` 抓字段：acquisitionSources 里本身就有嵌套 `{}`。
+  const lineRe = /^(\s*\{\s*id:\s*'(wpn_[^']+)')(.*?)(\s*\},?\s*)$/
 
-  const newContent = content.replace(lineRe, (full, prefix, weaponId, middle, suffix) => {
+  const newLines = content.split('\n').map((line) => {
+    const match = lineRe.exec(line)
+    if (!match) return line
+    const [, prefix, weaponId, middle, suffix] = match
+    if (isPermanentlyExcludedWeapon(weaponId)) return line
     const upstreamIconId = resolveWeaponIconId(itemTable, weaponId)
     if (!upstreamIconId) {
       // 上游无此 weaponId 的 iconId 数据，跳过
       skipped++
-      return full
+      return line
     }
     const expectedIconId = upstreamIconId
 
@@ -401,7 +406,7 @@ export function reconcileWeaponsIconIds(
       const currentIconId = existingMatch[1]
       if (currentIconId === expectedIconId) {
         unchanged++
-        return full
+        return line
       }
       // 现有 iconId 与上游不一致
       issues.push({
@@ -410,10 +415,10 @@ export function reconcileWeaponsIconIds(
         expected: expectedIconId,
         actual: currentIconId,
       })
-      if (dryRun) return full
+      if (dryRun) return line
       updated++
       const newMiddle = middle.replace(existingIconRe, `iconId: '${expectedIconId}'`)
-      return `${prefix}id: '${weaponId}'${newMiddle}${suffix}`
+      return `${prefix}${newMiddle}${suffix}`
     }
 
     // 没有 iconId 字段
@@ -423,11 +428,12 @@ export function reconcileWeaponsIconIds(
       expected: expectedIconId,
       actual: '',
     })
-    if (dryRun) return full
+    if (dryRun) return line
     added++
-    return `${prefix}id: '${weaponId}', iconId: '${expectedIconId}'${middle}${suffix}`
+    return `${prefix}, iconId: '${expectedIconId}'${middle}${suffix}`
   })
 
+  const newContent = newLines.join('\n')
   if (!dryRun && (added > 0 || updated > 0)) {
     writeFileSync(weaponsTsPath, newContent, 'utf-8')
   }

@@ -1,4 +1,4 @@
-// 前瞻武器的正式 ID 迁移。
+// 前瞻武器的正式 ID 迁移与新增。
 // ================================================================================
 // 客户端前瞻表 (`ForesightWeaponTable`) 已经给出**正式 id** + 多语言名 + 图标, 所以前瞻
 // 武器和已上线武器走同一套迁移流程: 把 `src/data/weapons.ts` 里的 `preview:<名称>` 换成正式
@@ -13,9 +13,14 @@
 //
 // 迁移前会逐字段核查人工条目与上游是否一致 (名称 / 稀有度 / 武器类型 / 三个宝石标签);
 // 任何一项对不上就不迁移, 只报告 —— 上游是唯一真源, 对不上说明人工条目写错了或匹配错了。
+//
+// 上游出现新的前瞻武器、前台完全没有条目时, 由 `createIfMissing` 目标新增一条
+// `source: 'preview'` 的正式 ID 条目; 无法解析的词条写 UNSUPPORTED_WEAPON_STAT,
+// 不冒充“任意属性”。
 // ================================================================================
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import type { ForesightWeaponStatSlots } from './foresight-weapon-stats'
 
 /** 迁移目标 (由 `generate-foresight.ts` 的产物提供: 正式 id + 已解析的名字 + 上游字段)。 */
 export interface ForesightWeaponTarget {
@@ -29,10 +34,19 @@ export interface ForesightWeaponTarget {
   weaponTypeId: string | null
   gemTagIds: string[]
   iconId: string
+  /**
+   * 只有确认缺失条目、并且上游字段完整时才自动新增。
+   * 目标条目已存在时只维护 source: 'preview'，不会重复插入。
+   */
+  createIfMissing?: boolean
+  /** 三槽位属性；未知标签写 UNSUPPORTED_WEAPON_STAT。createIfMissing 时必须提供。 */
+  stats?: ForesightWeaponStatSlots
 }
 
 export interface ForesightMigrationResult {
   content: string
+  /** 本次新增的前瞻条目 */
+  inserted: string[]
   /** 本次迁成正式 id 的条目 */
   migrated: Array<{ previewId: string; formalId: string }>
   /** 已迁过 (id 已是正式 id) 的条目 */
@@ -52,6 +66,89 @@ const TYPE_NAME_BY_WEAPON_TYPE: Record<string, string> = {
   '3': '双手剑',
   '5': '长柄武器',
   '6': '手铳',
+}
+
+const RARITY_SECTION_LABEL: Record<number, string> = {
+  6: '六',
+  5: '五',
+  4: '四',
+  3: '三',
+}
+
+function formatTsString(value: string): string {
+  return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
+}
+
+function formatStatValue(value: string | null): string {
+  return value === null ? 'null' : formatTsString(value)
+}
+
+/** 生成一条新的前瞻武器条目；字段不足时返回原因，交给调用方报告。 */
+function buildInsertedEntry(target: ForesightWeaponTarget): { line: string } | { problem: string } {
+  if (target.rarity === null || target.rarity < 3) return { problem: '上游缺 3★ 以上 rarity' }
+  if (!target.name) return { problem: '上游缺名字' }
+  if (target.weaponTypeId === null) return { problem: '上游缺 wpnType' }
+  const type = TYPE_NAME_BY_WEAPON_TYPE[target.weaponTypeId]
+  if (!type) return { problem: `未适配的武器类型 ${target.weaponTypeId}` }
+  if (!target.stats) return { problem: '上游词条尚未解析' }
+  const iconId = target.iconId || target.formalId
+  const line = `  { id: ${formatTsString(target.formalId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(target.name)}, rarity: ${target.rarity}, type: ${formatTsString(type)}, primaryStat: ${formatStatValue(target.stats.primaryStat)}, elementalDamage: ${formatStatValue(target.stats.elementalDamage)}, specialAbility: ${formatStatValue(target.stats.specialAbility)}, acquisitionSources: [], chars: [], source: 'preview' },`
+  return { line }
+}
+
+function findContainerEnd(content: string, declaration: string): number {
+  const declIndex = content.indexOf(declaration)
+  if (declIndex === -1) return -1
+  const openIndex = declIndex + declaration.length - 1
+  const openChar = content[openIndex]
+  const closeChar = openChar === '[' ? ']' : '}'
+  let depth = 0
+  for (let index = openIndex; index < content.length; index += 1) {
+    if (content[index] === openChar) depth += 1
+    if (content[index] === closeChar) {
+      depth -= 1
+      if (depth === 0) return index
+    }
+  }
+  return -1
+}
+
+/** 按稀有度区段插入新条目；区段缺失时退化为追加到数组末尾。 */
+function insertEntriesByRarity(content: string, entriesByRarity: Map<number, string[]>): string {
+  let next = content
+  for (const rarity of [6, 5, 4, 3]) {
+    const newLines = entriesByRarity.get(rarity)
+    if (!newLines || newLines.length === 0) continue
+    const marker = `// ===== ${RARITY_SECTION_LABEL[rarity]}星`
+    const markerIndex = next.indexOf(marker)
+    if (markerIndex >= 0) {
+      const markerLineEnd = next.indexOf('\n', markerIndex)
+      let insertPos = markerLineEnd === -1 ? next.length : markerLineEnd + 1
+      // 越过区段标题后紧跟的注释/空行，避免把注释和新条目拆开。
+      while (insertPos < next.length) {
+        const lineEnd = next.indexOf('\n', insertPos)
+        const line = next.slice(insertPos, lineEnd === -1 ? next.length : lineEnd)
+        if (/^\s*\/\/\s*=====/.test(line)) break
+        if (!/^\s*(\/\/.*)?$/.test(line)) break
+        if (lineEnd === -1) {
+          insertPos = next.length
+          break
+        }
+        insertPos = lineEnd + 1
+      }
+      next = `${next.slice(0, insertPos)}${newLines.join('\n')}\n${next.slice(insertPos)}`
+      continue
+    }
+    const closeIndex = findContainerEnd(next, 'export const weapons: Weapon[] = [')
+    if (closeIndex === -1) continue
+    let lineStart = closeIndex - 1
+    while (lineStart >= 0 && /\s/.test(next[lineStart])) lineStart -= 1
+    const lineEnd = next.indexOf('\n', lineStart + 1)
+    const insertPos = lineEnd === -1 ? next.length : lineEnd
+    const needsComma = next[lineStart] !== ','
+    next = `${next.slice(0, insertPos)}${needsComma ? ',' : ''}\n${newLines.join('\n')}${next.slice(insertPos)}`
+  }
+  return next
 }
 
 /** 给条目补上前瞻状态 (上游前瞻表里有 = 未上线), 返回补过的行。 */
@@ -135,16 +232,49 @@ export function migrateForesightWeaponsFile(
   releasedIds: readonly string[] = [],
 ): ForesightMigrationResult {
   const lines = content.split('\n')
+  const inserted: string[] = []
   const migrated: Array<{ previewId: string; formalId: string }> = []
   const already: string[] = []
   const repairedIds: string[] = []
   const demotedIds: string[] = []
   const skipped: string[] = []
+  const pendingInserts = new Map<number, string[]>()
   // 迁移护栏: 不覆盖已存在的正式 id, 也不让两个前瞻条目撞到同一个 id
   const existingFormalIds = new Set(lines.map(lineId).filter((id): id is string => id !== null && id.startsWith('wpn_')))
   const plannedFormalIds = new Set<string>()
 
   for (const target of targets) {
+    if (target.createIfMissing) {
+      const formalIndex = lines.findIndex((line) => lineId(line) === target.formalId)
+      if (formalIndex >= 0) {
+        already.push(`${target.formalId} (${target.name})`)
+        const repaired = ensurePreviewSource(lines[formalIndex])
+        if (repaired !== lines[formalIndex]) {
+          lines[formalIndex] = repaired
+          repairedIds.push(target.formalId)
+        }
+        continue
+      }
+      if (plannedFormalIds.has(target.formalId)) {
+        skipped.push(`${target.formalId}: 同一轮里已有另一个新增目标 — 需人工确认`)
+        continue
+      }
+      const built = buildInsertedEntry(target)
+      if ('problem' in built) {
+        skipped.push(`${target.formalId}: ${built.problem} — 未新增`)
+        continue
+      }
+      const rarity = target.rarity
+      if (rarity === null) {
+        skipped.push(`${target.formalId}: 上游缺 rarity — 未新增`)
+        continue
+      }
+      pendingInserts.set(rarity, [...(pendingInserts.get(rarity) ?? []), built.line])
+      existingFormalIds.add(target.formalId)
+      plannedFormalIds.add(target.formalId)
+      inserted.push(target.formalId)
+      continue
+    }
     // 已迁移 (条目 id 就是正式 id): 只确认前瞻状态还在, 不重复迁移也不报冲突
     if (target.previewId === target.formalId) {
       const formalIndex = lines.findIndex((line) => lineId(line) === target.formalId)
@@ -206,7 +336,11 @@ export function migrateForesightWeaponsFile(
     demotedIds.push(releasedId)
   }
 
-  return { content: lines.join('\n'), migrated, already, repaired: repairedIds, demoted: demotedIds, skipped }
+  let nextContent = lines.join('\n')
+  if (pendingInserts.size > 0) {
+    nextContent = insertEntriesByRarity(nextContent, pendingInserts)
+  }
+  return { content: nextContent, inserted, migrated, already, repaired: repairedIds, demoted: demotedIds, skipped }
 }
 
 /** 读取 `src/data/weapons.ts`, 迁移 (updateMode) 或只报告。 */
@@ -216,6 +350,7 @@ export function migrateForesightWeapons(
   releasedIds: readonly string[],
   updateMode: boolean,
 ): {
+  inserted: string[]
   migrated: ForesightMigrationResult['migrated']
   already: string[]
   repaired: string[]
@@ -223,14 +358,23 @@ export function migrateForesightWeapons(
   skipped: string[]
 } {
   if (!existsSync(weaponsTsPath)) {
-    return { migrated: [], already: [], repaired: [], demoted: [], skipped: ['weapons.ts 不存在'] }
+    return { inserted: [], migrated: [], already: [], repaired: [], demoted: [], skipped: ['weapons.ts 不存在'] }
   }
   const content = readFileSync(weaponsTsPath, 'utf-8')
   const result = migrateForesightWeaponsFile(content, targets, releasedIds)
-  if (updateMode && (result.migrated.length > 0 || result.repaired.length > 0 || result.demoted.length > 0)) {
+  if (
+    updateMode
+    && (
+      result.inserted.length > 0
+      || result.migrated.length > 0
+      || result.repaired.length > 0
+      || result.demoted.length > 0
+    )
+  ) {
     writeFileSync(weaponsTsPath, result.content, 'utf-8')
   }
   return {
+    inserted: result.inserted,
     migrated: result.migrated,
     already: result.already,
     repaired: result.repaired,

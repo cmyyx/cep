@@ -31,6 +31,7 @@
 
 import { z } from 'zod'
 import { weapons } from '@/data/weapons'
+import { weaponHasUnsupportedStat } from '@/lib/weapon-stats'
 import { MAAEND_INVENTORY_FORMAT, MAAEND_PROTOCOL } from './protocol'
 
 const TERM_ID_PATTERN = /^[a-z][a-z0-9_]*$/
@@ -71,6 +72,7 @@ function buildWeaponTermIndex(): Map<string, string[]> {
   const index = new Map<string, string[]>()
   for (const weapon of weapons) {
     if (weapon.rarity < 4) continue
+    if (weaponHasUnsupportedStat(weapon)) continue
     const terms = [weapon.primaryStat, weapon.elementalDamage, weapon.specialAbility]
     if (terms.some((term) => term === null)) continue
     const key = termSetKey(terms as string[])

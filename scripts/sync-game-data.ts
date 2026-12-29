@@ -17,8 +17,15 @@ import { generateStatI18n } from './lib/generate-stat-i18n'
 import { generateCharacterI18n } from './lib/generate-characters'
 import { generateWikiData } from './lib/generate-wiki-data'
 import { loadGachaPoolData } from './lib/gacha-pools'
-import { describeForesightData, generateForesightData, readReleasedWeaponIds } from './lib/generate-foresight'
+import {
+  canInsertForesightWeapon,
+  describeForesightData,
+  generateForesightData,
+  readReleasedWeaponIds,
+} from './lib/generate-foresight'
 import { migrateForesightWeapons } from './lib/migrate-foresight-weapons'
+import { resolveForesightWeaponStats } from './lib/foresight-weapon-stats'
+import { buildGemTableLookup } from './lib/stat-mapping'
 import { updateBannerFile } from './lib/update-banner-file'
 import { exportGameI18nTables } from './lib/export-game-i18n'
 import { compareWeapons } from './lib/compare-weapons'
@@ -98,6 +105,19 @@ function updatePreviewWeapons(
     return { previewCount, updatable, skipped, updated: updatable.length }
   }
   return { previewCount, updatable, skipped, updated: 0 }
+}
+
+/** 版本没变时也要发现“前瞻表已有、武器表缺失”的情况，否则闸门会直接报 Up to date。 */
+function findMissingForesightWeapons(akedataPath: string): string[] {
+  try {
+    return generateForesightData(akedataPath).weapons
+      .filter(canInsertForesightWeapon)
+      .map((weapon) => `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    console.warn(`  Foresight drift check skipped (treated as no change): ${reason}`)
+    return []
+  }
 }
 
 function parseArgs() {
@@ -183,6 +203,7 @@ async function main() {
       ).issues
       const missingImages = validateImages(projectRoot)
       const mappingIssues = await validateCharacterAvatarMappings(projectRoot)
+      const missingForesight = findMissingForesightWeapons(paths.akedata)
       // Skland is not part of the data-version gate, so a new preview character
       // (or a replaced avatar) is only visible through a live catalog probe. The
       // probe is best-effort: a failure means "unknown", never "changed".
@@ -205,6 +226,7 @@ async function main() {
         iconIssues.length === 0 &&
         mappingIssues.length === 0 &&
         missingImages.length === 0 &&
+        missingForesight.length === 0 &&
         driftCount === 0
       ) {
         console.log('\n  Up to date.\n')
@@ -231,6 +253,10 @@ async function main() {
         for (const issue of mappingIssues) {
           console.log(`    [${issue.source}] ${issue.name}`)
         }
+      }
+      if (missingForesight.length > 0) {
+        console.log(`\n  SHA matches but ${missingForesight.length} foresight weapon(s) are missing from weapons.ts — re-sync needed:`)
+        for (const entry of missingForesight) console.log(`    ${entry}`)
       }
       if (drift && drift.unscraped.length > 0) {
         console.log(`\n  SHA matches but Skland lists ${drift.unscraped.length} un-scraped preview character(s) — re-sync needed:`)
@@ -262,19 +288,42 @@ async function main() {
   console.log('\n-- Foresight weapons --')
   const foresight = generateForesightData(paths.akedata)
   for (const line of describeForesightData(foresight)) console.log('  ' + line)
-  // 上场条目唯一命中 -> 迁到正式 id; 任何字段与上游对不上就只报告不迁移 (migrate-foresight-weapons.ts)
+  // 已在前台的前瞻条目 -> 迁到正式 id / 维护 source; 尚未入库且字段完整 -> 新增条目。
+  // 任何字段与上游对不上就只报告不迁移 (migrate-foresight-weapons.ts)。
+  const { tagToGem } = buildGemTableLookup(paths.akedata)
   const foresightTargets = foresight.weapons
-    .filter((weapon) => weapon.match === 'unique' && weapon.matchedEntryIds.length === 1)
-    .map((weapon) => ({
-      formalId: weapon.id,
-      // 迁移过之后条目 id 就是正式 id; 迁移模块把这种情况当"已迁移"处理 (只补 source)
-      previewId: weapon.matchedEntryIds[0],
-      name: weapon.names?.['zh-CN'] ?? '',
-      rarity: weapon.rarity,
-      weaponTypeId: weapon.weaponTypeId,
-      gemTagIds: weapon.gemTagIds,
-      iconId: weapon.iconId,
-    }))
+    .flatMap((weapon) => {
+      if (weapon.match === 'ambiguous') return []
+      const createIfMissing = weapon.match === 'none'
+      if (createIfMissing && !canInsertForesightWeapon(weapon)) {
+        console.warn(`  待新增但上游字段不足: ${weapon.id}`)
+        return []
+      }
+      let stats: ReturnType<typeof resolveForesightWeaponStats>['stats'] | undefined
+      if (createIfMissing) {
+        const resolution = resolveForesightWeaponStats(weapon.skillIds, weapon.gemTagIds, tagToGem)
+        if (resolution.issues.length > 0) {
+          for (const issue of resolution.issues) console.warn(`  ${weapon.id}: ${issue}`)
+          return []
+        }
+        stats = resolution.stats
+        if (resolution.unsupportedTags.length > 0) {
+          console.log(`  未适配词条按未知处理: ${weapon.id} (${resolution.unsupportedTags.join(', ')})`)
+        }
+      }
+      return [{
+        formalId: weapon.id,
+        // 迁移过之后条目 id 就是正式 id; 迁移模块把这种情况当"已迁移"处理 (只补 source)
+        previewId: weapon.matchedEntryIds[0] ?? weapon.id,
+        name: weapon.names?.['zh-CN'] ?? '',
+        rarity: weapon.rarity,
+        weaponTypeId: weapon.weaponTypeId,
+        gemTagIds: weapon.gemTagIds,
+        iconId: weapon.iconId,
+        createIfMissing,
+        stats,
+      }]
+    })
   const foresightMigration = migrateForesightWeapons(
     join(projectRoot, 'src', 'data', 'weapons.ts'),
     foresightTargets,
@@ -284,6 +333,9 @@ async function main() {
   )
   for (const entry of foresightMigration.migrated) {
     console.log(`  迁移到正式 id: ${entry.previewId} -> ${entry.formalId} (保留 source: 'preview')`)
+  }
+  if (foresightMigration.inserted.length > 0) {
+    console.log(`  新增前瞻条目: ${foresightMigration.inserted.join(', ')}`)
   }
   if (foresightMigration.demoted.length > 0) {
     console.log(`  已实装, 摘掉前瞻状态: ${foresightMigration.demoted.join(', ')}`)

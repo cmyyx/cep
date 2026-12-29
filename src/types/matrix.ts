@@ -1,5 +1,19 @@
 import type { WeaponAcquisitionSource } from './weapon-acquisition'
 
+/**
+ * 上游当前版本尚未开放/无法解析的词条。
+ *
+ * 与 `null` 不同：`null` 表示这个槽位本来就不限制（三星武器/自定义武器），
+ * 仍然可以参与刷取；这个值表示武器当前版本不可刷取，只是保留展示。
+ */
+export const UNSUPPORTED_WEAPON_STAT = '__unsupported__' as const
+
+export function isUnsupportedWeaponStat(
+  value: string | null | undefined,
+): value is typeof UNSUPPORTED_WEAPON_STAT {
+  return value === UNSUPPORTED_WEAPON_STAT
+}
+
 export interface Weapon {
   id: string
   /**
@@ -11,9 +25,14 @@ export interface Weapon {
   name: string
   rarity: 3 | 4 | 5 | 6
   type: string
-  /** null means this slot places no constraint on a dungeon roll. */
+  /**
+   * null means this slot places no constraint on a dungeon roll.
+   * UNSUPPORTED_WEAPON_STAT means the current game version has not opened this stat yet.
+   */
   primaryStat: string | null
+  /** See primaryStat; unsupported slot makes the whole weapon unfarmable. */
   elementalDamage: string | null
+  /** See primaryStat; unsupported slot makes the whole weapon unfarmable. */
   specialAbility: string | null
   chars: string[]
   /** 'game' = from game client asset unpacking; 'preview' = from official pre-release announcements. */

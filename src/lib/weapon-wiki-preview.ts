@@ -4,6 +4,7 @@ import { wikiWeaponPlannerPreviews } from '@/generated/data/wiki/planner-preview
 import { getGameI18nCatalog } from '@/lib/game-i18n-catalogs'
 import { wikiTextKey } from '@/lib/wiki-i18n'
 import type { WikiLocale } from '@/types/wiki'
+import { isUnsupportedWeaponStat } from '@/types/matrix'
 
 const EMPTY_PREVIEW_VALUE = { levelOne: '—', maxLevel: '—' } as const
 type TextResolver = (weaponId: string, skillId: string, level: number) => string
@@ -26,7 +27,7 @@ export function getWeaponWikiPreview(
     levelOneLabel: preview?.stats[0]?.levelOneLabel,
     maxLevelLabel: preview?.stats[0]?.maxLevelLabel,
     values: slots.map((slot, slotIndex) => {
-      if (slot === null) return EMPTY_PREVIEW_VALUE
+      if (slot === null || isUnsupportedWeaponStat(slot)) return EMPTY_PREVIEW_VALUE
       const range = preview?.stats[previewIndex++]
       if (!range) return EMPTY_PREVIEW_VALUE
       const levelOne = resolve(range.levelOne.skillId, range.levelOne.level)

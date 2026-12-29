@@ -1,4 +1,5 @@
-import type { Weapon, Dungeon } from '@/types/matrix'
+import { isUnsupportedWeaponStat, type Weapon, type Dungeon } from '@/types/matrix'
+import { weaponHasUnsupportedStat } from '@/lib/weapon-stats'
 
 export interface WeaponMatch {
   weapon: Weapon
@@ -23,10 +24,12 @@ export interface PlanResult {
 }
 
 function matchesPool(value: string | null, pool: readonly string[]): boolean {
+  if (isUnsupportedWeaponStat(value)) return false
   return value === null || pool.includes(value)
 }
 
 function matchesLock(value: string | null, lock: string): boolean {
+  if (isUnsupportedWeaponStat(value)) return false
   return value === null || value === lock
 }
 
@@ -40,9 +43,10 @@ export function solve(
   dungeons: Dungeon[],
 ): PlanResult {
   const dungeonPlans: DungeonPlan[] = []
+  const farmableWeapons = allWeapons.filter((weapon) => !weaponHasUnsupportedStat(weapon))
 
   for (const dungeon of dungeons) {
-    const eligible = allWeapons.filter(
+    const eligible = farmableWeapons.filter(
       (weapon) =>
         matchesPool(weapon.primaryStat, dungeon.s1Pool) &&
         matchesPool(weapon.elementalDamage, dungeon.s2Pool) &&

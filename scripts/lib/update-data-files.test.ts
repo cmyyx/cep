@@ -2,7 +2,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { updateWeaponsFile } from './update-data-files'
+import { reconcileWeaponsIconIds, updateWeaponsFile } from './update-data-files'
+import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
 
 const roots: string[] = []
 
@@ -146,4 +147,101 @@ it('skips upstream weapons without any acquisition path', () => {
     excluded: ['wpn_claym_test'],
   })
   expect(readFileSync(weaponsPath, 'utf8')).toBe(before)
+})
+
+it('writes an unsupported marker when a known slot has no upstream skill data', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-unsupported-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  writeFileSync(join(root, 'TableCfg', 'SkillPatchTable.json'), JSON.stringify({
+    wpn_attr_main_low: {
+      SkillPatchDataBundle: [{
+        skillId: 'wpn_attr_main_low',
+        skillName: { id: 101, text: '' },
+        blackboard: [{ key: 'mainattr', value: 1 }],
+        tagId: 'attr_main',
+      }],
+    },
+  }))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    '  // ===== 三星（无附加属性；null 表示该槽位不限制） =====',
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(updateWeaponsFile(weaponsPath, root).added).toBe(1)
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).toContain(`specialAbility: '${UNSUPPORTED_WEAPON_STAT}'`)
+  expect(output).not.toContain('specialAbility: null')
+})
+
+it('reconciles iconId on lines that contain nested acquisitionSources braces', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-reconcile-icons-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    "  { id: 'wpn_claym_test', name: '三星测试', rarity: 3, type: '双手剑', primaryStat: 'gat_passive_attr_main', elementalDamage: null, specialAbility: 'gst_passive_force', acquisitionSources: [{ categoryId: 'activity', sourceId: 'item_obtain_activity' }], chars: [] },",
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(reconcileWeaponsIconIds(weaponsPath, root)).toMatchObject({
+    added: 1,
+    updated: 0,
+    issues: [{ weaponId: 'wpn_claym_test', type: 'missing' }],
+  })
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).toContain("id: 'wpn_claym_test', iconId: 'wpn_claym_test', name:")
+
+  writeFileSync(weaponsPath, output.replace("iconId: 'wpn_claym_test'", "iconId: 'wrong'"))
+  expect(reconcileWeaponsIconIds(weaponsPath, root)).toMatchObject({
+    added: 0,
+    updated: 1,
+  })
+  expect(readFileSync(weaponsPath, 'utf8')).toContain("iconId: 'wpn_claym_test'")
+})
+
+it('silently skips the permanently excluded appearance variant', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-permanent-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  writeFileSync(join(root, 'TableCfg', 'WeaponBasicTable.json'), JSON.stringify({
+    wpn_claym_test: {
+      weaponId: 'wpn_claym_test',
+      rarity: 3,
+      weaponType: 3,
+      weaponSkillList: ['wpn_attr_main_low', 'sk_wpn_claym_test'],
+    },
+    wpn_sword_0021_ink: {
+      weaponId: 'wpn_sword_0021_ink',
+      rarity: 6,
+      weaponType: 1,
+      weaponSkillList: ['future_skill'],
+    },
+  }))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    '  // ===== 三星（无附加属性；null 表示该槽位不限制） =====',
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(updateWeaponsFile(weaponsPath, root)).toEqual({
+    added: 1,
+    updated: 0,
+    unchanged: 0,
+    excluded: [],
+  })
+  expect(readFileSync(weaponsPath, 'utf8')).not.toContain('wpn_sword_0021_ink')
 })

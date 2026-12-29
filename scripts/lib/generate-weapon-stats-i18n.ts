@@ -16,6 +16,7 @@ import { parseJsonSafe } from './json-utils'
 import { buildGemTableLookup, loadAllTextTables, loadTextTable, SUPPORTED_LOCALES } from './stat-mapping'
 import { resolveWeaponStats } from './weapon-stats'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
+import { isUnsupportedWeaponStat } from '../../src/types/matrix'
 
 export interface WeaponStatsI18nResult {
   written: string[]
@@ -68,7 +69,13 @@ export function generateWeaponStatsI18n(
       throw new Error(`Unable to resolve upstream weapon skills for ${weaponId}: ${stats.unresolvedSkillIds.join(', ')}`)
     }
     for (const gemId of [stats.primaryStat, stats.elementalDamage, stats.specialAbility]) {
-      if (gemId && !seen.has(gemId)) seen.set(gemId, gemToCn[gemId] ?? gemId)
+      if (
+        gemId
+        && !isUnsupportedWeaponStat(gemId)
+        && !seen.has(gemId)
+      ) {
+        seen.set(gemId, gemToCn[gemId] ?? gemId)
+      }
     }
   }
   const i18nData: Record<string, Record<string, string>> = {}

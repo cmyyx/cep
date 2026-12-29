@@ -1,3 +1,5 @@
+import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
+
 export interface WeaponSkillPatchBundle {
   blackboard?: { key: string; value: number }[]
   tagId?: string
@@ -16,7 +18,10 @@ export interface WeaponStats {
 }
 
 export interface WeaponStatsResolution extends WeaponStats {
+  /** 槽位结构异常（未知前缀/重复槽位），调用方仍需报错 */
   unresolvedSkillIds: string[]
+  /** 已知槽位但上游缺 SkillPatch / GemTable 映射，对应字段写 UNSUPPORTED_WEAPON_STAT */
+  unsupportedSkillIds: string[]
 }
 
 export const WEAPON_BLACKBOARD_TO_GEM_SUFFIX: Record<string, string> = {
@@ -93,37 +98,55 @@ export function resolveWeaponStats(
   cnTextTable: Record<string, string>,
   cnToGem: Record<string, string>,
 ): WeaponStatsResolution {
-  let primaryStat: string | null = null
-  let elementalDamage: string | null = null
-  let specialAbility: string | null = null
+  const stats: WeaponStats = {
+    primaryStat: null,
+    elementalDamage: null,
+    specialAbility: null,
+  }
   const unresolvedSkillIds: string[] = []
+  const unsupportedSkillIds: string[] = []
+
+  const setSlot = (
+    slot: keyof WeaponStats,
+    skillId: string,
+    resolved: string | null,
+  ): void => {
+    if (stats[slot] !== null) {
+      unresolvedSkillIds.push(skillId)
+      return
+    }
+    if (resolved) {
+      stats[slot] = resolved
+    } else {
+      stats[slot] = UNSUPPORTED_WEAPON_STAT
+      unsupportedSkillIds.push(skillId)
+    }
+  }
 
   for (const skillId of skillIds) {
     const entry = skillPatch[skillId]
 
     if (skillId.startsWith('wpn_sp_attr_')) {
-      const resolved = resolveAttributeStat(entry)
-      if (resolved && elementalDamage === null) elementalDamage = resolved
-      else unresolvedSkillIds.push(skillId)
+      setSlot('elementalDamage', skillId, resolveAttributeStat(entry))
       continue
     }
 
     if (skillId.startsWith('wpn_attr_')) {
-      const resolved = resolveAttributeStat(entry)
-      if (resolved && primaryStat === null) primaryStat = resolved
-      else unresolvedSkillIds.push(skillId)
+      setSlot('primaryStat', skillId, resolveAttributeStat(entry))
       continue
     }
 
     if (skillId.startsWith('sk_wpn_')) {
-      const resolved = resolveSpecialAbility(entry, tagToGem, cnTextTable, cnToGem)
-      if (resolved && specialAbility === null) specialAbility = resolved
-      else unresolvedSkillIds.push(skillId)
+      setSlot(
+        'specialAbility',
+        skillId,
+        resolveSpecialAbility(entry, tagToGem, cnTextTable, cnToGem),
+      )
       continue
     }
 
     unresolvedSkillIds.push(skillId)
   }
 
-  return { primaryStat, elementalDamage, specialAbility, unresolvedSkillIds }
+  return { ...stats, unresolvedSkillIds, unsupportedSkillIds }
 }

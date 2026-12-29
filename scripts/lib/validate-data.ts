@@ -16,6 +16,7 @@ import { buildAttrShowConfigs, resolveFormat, formatEquipStat } from './equip-st
 import { resolveWeaponStats } from './weapon-stats'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import { buildWeaponAcquisitionData, sourcelessWeaponWarning } from './weapon-acquisition'
+import { permanentlyExcludedWeaponIds } from './excluded-weapons'
 import type { WikiAssets } from './wiki-assets'
 import { createCharacterAvatarResolver } from '../../src/lib/character-avatar-resolve'
 import { wikiTextKey } from '../../src/lib/wiki-i18n'
@@ -621,7 +622,10 @@ export function validateAllData(
 ): ValidationIssue[] {
   // 上游无获取途径的武器 (剧情/预留变体) 站点不收录 (updateWeaponsFile / generate-wiki-data.ts),
   // 所以 "weapons.ts 里必须有记录" 这类检查要把它们排除掉。只扫一次获取途径数据。
-  const excludedWeaponIds = new Set(buildWeaponAcquisitionData(akedataPath).sourcelessWeaponIds)
+  const excludedWeaponIds = new Set([
+    ...buildWeaponAcquisitionData(akedataPath).sourcelessWeaponIds,
+    ...permanentlyExcludedWeaponIds,
+  ])
   const issues: ValidationIssue[] = [
     ...validateWeapons(akedataPath, join(projectRoot, 'src', 'data', 'weapons.ts'), excludedWeaponIds),
     ...validateWeaponAcquisition(akedataPath, join(projectRoot, 'src', 'data', 'weapons.ts'), projectRoot),

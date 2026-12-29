@@ -4,7 +4,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, expect, it, vi } from 'vitest'
 import { WeaponCard } from './weapon-card'
 import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
-import type { Weapon } from '@/types/matrix'
+import { useMatrixStore } from '@/stores/useMatrixStore'
+import { setAppToastHandler, type AppToastEvent } from '@/lib/app-toast'
+import { UNSUPPORTED_WEAPON_STAT, type Weapon } from '@/types/matrix'
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'zh-CN',
@@ -44,6 +46,7 @@ vi.mock('@/hooks/use-mobile-long-press-tooltip', () => ({
 
 afterEach(() => {
   cleanup()
+  setAppToastHandler(null)
   useEssenceSettingsStore.getState().resetAllSettings()
 })
 
@@ -143,4 +146,21 @@ it('supports keyboard fold and reset shortcuts on the card', () => {
 it('does not render the fold control without grid-supplied state', () => {
   render(<WeaponCard weapon={weapon} isSelected={false} />)
   expect(screen.queryByRole('switch', { name: 'essence.weaponFoldToggle' })).toBeNull()
+})
+
+it('shows an unknown label and blocks adding a weapon with an unsupported attribute', () => {
+  const unsupported = { ...weapon, specialAbility: UNSUPPORTED_WEAPON_STAT }
+  const events: AppToastEvent[] = []
+  setAppToastHandler((event) => events.push(event))
+  useMatrixStore.setState({ selectedWeaponIds: [] })
+
+  render(<WeaponCard weapon={unsupported} isSelected={false} />)
+
+  const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
+  expect(within(tooltip).getByText('essence.unsupportedAttribute')).toBeTruthy()
+  expect(within(tooltip).getByText('essence.unsupportedWeaponHint')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ }))
+  expect(events).toEqual([{ tone: 'error', text: 'essence.unsupportedWeaponHint' }])
+  expect(useMatrixStore.getState().selectedWeaponIds).toEqual([])
 })

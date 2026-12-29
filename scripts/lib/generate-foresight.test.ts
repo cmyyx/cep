@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { aggregateStageMaterials, buildForesightData, readReleasedWeaponIds, type ForesightSources } from './generate-foresight'
+import {
+  aggregateStageMaterials,
+  buildForesightData,
+  canInsertForesightWeapon,
+  readReleasedWeaponIds,
+  type ForesightSources,
+} from './generate-foresight'
 
 const EMPTY_TEXTS = { 'zh-CN': {}, en: {}, ja: {}, 'zh-TW': {} }
 
@@ -122,7 +128,7 @@ describe('buildForesightData', () => {
     expect(matched.weapons[0].match).toBe('unique')
   })
 
-  it('falls back to the tag triple when the client text is missing, and reports no match', () => {
+  it('falls back to the tag triple when the client text is missing, and marks unmatched weapons for insertion', () => {
     // 文本缺失 (旧快照) 时同名匹配失效 -> 退回标签; 两个同标签条目 -> ambiguous
     const noText = { ...sources(), textTables: EMPTY_TEXTS, weapons: [
       sources().weapons[0],
@@ -134,7 +140,19 @@ describe('buildForesightData', () => {
 
     const none = buildForesightData(sources({ weapons: [] }))
     expect(none.weapons[0].match).toBe('none')
-    expect(none.issues.some((issue) => issue.includes('没有对应的前瞻条目'))).toBe(true)
+    expect(none.issues.some((issue) => issue.includes('没有对应的前瞻条目'))).toBe(false)
+  })
+
+  it('matches an existing project entry by formal id before falling back to names', () => {
+    const formal = {
+      ...sources().weapons[0],
+      id: 'wpn_claym_0018',
+      name: '人工改过的名字',
+      source: 'preview' as const,
+    }
+    const result = buildForesightData(sources({ weapons: [formal] }))
+    expect(result.weapons[0].matchedEntryIds).toEqual(['wpn_claym_0018'])
+    expect(result.weapons[0].match).toBe('unique')
   })
 
   it('aggregates the weapon upgrade materials', () => {
@@ -146,6 +164,16 @@ describe('buildForesightData', () => {
       ['item_plant_spcstone_1_1', 10],
       ['item_plant_spcstone_1_2', 5],
     ])
+  })
+
+  it('marks a complete unmatched weapon as insertable but refuses incomplete data', () => {
+    const withText = buildForesightData(sources({
+      textTables: { ...EMPTY_TEXTS, 'zh-CN': { '-1414695695683300716': '雷斑二型' } },
+      weapons: [],
+    }))
+    expect(canInsertForesightWeapon(withText.weapons[0])).toBe(true)
+    expect(canInsertForesightWeapon({ ...withText.weapons[0], names: null })).toBe(false)
+    expect(canInsertForesightWeapon({ ...withText.weapons[0], skillIds: ['future_skill'] })).toBe(false)
   })
 })
 

@@ -7,6 +7,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { extractItemNameIds } from './extract-textid'
 import { loadAllTextTables, SUPPORTED_LOCALES } from './stat-mapping'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 /** 前瞻武器等 `WeaponBasicTable` 里没有的条目: 名字直接给 (上游 `ForesightWeaponTable.name.id` 已解析好)。 */
 export interface ExtraWeaponI18nEntry {
@@ -42,6 +43,7 @@ export function generateWeaponI18n(
 
   // Iterate WeaponBasicTable entries (all 76 weapons)
   for (const [weaponId, wpnData] of Object.entries(wpnBasic)) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     // Filter: 3-star and above only
     const rarity = wpnData.rarity ?? 1
     if (rarity < 3) continue

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getValidWeaponFilterOptions, matchesWeaponFilters, type WeaponFilterSets } from './weapon-filters'
-import type { Weapon } from '@/types/matrix'
+import { UNSUPPORTED_WEAPON_STAT, type Weapon } from '@/types/matrix'
 
 const weapons: Weapon[] = [
   { id: 'sword', name: '剑', rarity: 6, type: '单手剑', primaryStat: 'str', elementalDamage: 'fire', specialAbility: 'burst', acquisitionSources: [{ categoryId: 'gacha', sourceId: 'pool_1' }], chars: [] },
@@ -56,5 +56,16 @@ describe('weapon filters', () => {
     expect(weapons.filter((weapon) => matchesWeaponFilters(weapon, selected)).map((weapon) => weapon.id)).toEqual(['sword', 'pistol', 'funnel', 'wildcard'])
     // No fake "unknown" option is exposed for source-less weapons.
     expect([...getValidWeaponFilterOptions(weapons, filters()).acquisitionCategory].sort()).toEqual(['gacha', 'shop'])
+  })
+
+  it('does not let an unsupported attribute pass concrete attribute filters', () => {
+    const unsupported: Weapon = {
+      ...weapons[0],
+      id: 'unsupported',
+      specialAbility: UNSUPPORTED_WEAPON_STAT,
+    }
+    expect(matchesWeaponFilters(unsupported, filters())).toBe(true)
+    expect(matchesWeaponFilters(unsupported, filters({ specialAbility: ['burst'] }))).toBe(false)
+    expect([...getValidWeaponFilterOptions([unsupported], filters()).specialAbility]).toEqual([])
   })
 })
