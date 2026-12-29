@@ -1,4 +1,4 @@
-import type { Weapon } from '@/types/matrix'
+import { isUnsupportedWeaponStat, type Weapon } from '@/types/matrix'
 
 export type WeaponFilterKey = 'weaponType' | 'primaryStat' | 'elementalDamage' | 'specialAbility' | 'acquisitionCategory'
 export type WeaponFilterSets = Record<WeaponFilterKey, Set<string>>
@@ -15,6 +15,8 @@ export const WEAPON_FILTER_KEYS: WeaponFilterKey[] = [
  * Candidate values of one filter for a weapon. `null` means the weapon has
  * no data for this dimension (e.g. custom weapons without acquisition
  * sources) and therefore passes every filter — unknown is never hideable.
+ * An unsupported stat is different: it means “not available in this version”
+ * and must not match any concrete attribute filter.
  * Acquisition categories are multi-valued and match with OR semantics.
  */
 function filterValues(weapon: Weapon, key: WeaponFilterKey): string[] | null {
@@ -23,6 +25,7 @@ function filterValues(weapon: Weapon, key: WeaponFilterKey): string[] | null {
     return categories.length > 0 ? categories : null
   }
   const value = key === 'weaponType' ? weapon.type : weapon[key]
+  if (isUnsupportedWeaponStat(value)) return []
   return value === null ? null : [value]
 }
 

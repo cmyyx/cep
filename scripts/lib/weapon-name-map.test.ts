@@ -67,6 +67,23 @@ it('keeps a triple-duplicate title ambiguous instead of re-adding the third entr
   expect([...ambiguousNames]).toEqual(['三重名'])
 })
 
+it('does not let a permanently excluded appearance variant create a false ambiguous title', () => {
+  const root = fixtureRoot()
+  writeTable(root, 'WeaponBasicTable', {
+    wpn_sword_0021: {},
+    wpn_sword_0021_ink: {},
+  })
+  writeTable(root, 'ItemTable', {
+    wpn_sword_0021: { name: { id: 63 } },
+    wpn_sword_0021_ink: { name: { id: 87 } },
+  })
+  writeTable(root, 'I18nTextTable_CN', { 63: '宏愿', 87: '宏愿' })
+
+  const { nameMap, ambiguousNames } = buildWeaponNameMap(root)
+  expect(nameMap.get('宏愿')).toBe('wpn_sword_0021')
+  expect(ambiguousNames.size).toBe(0)
+})
+
 it('returns empty results when the basic table is missing', () => {
   const root = fixtureRoot()
   const { nameMap, ambiguousNames } = buildWeaponNameMap(root)

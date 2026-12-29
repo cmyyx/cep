@@ -442,6 +442,8 @@
     "lockS3": "Skill",
     "lockAny": "Attribute Lock",
     "anyAttribute": "Any",
+    "unsupportedAttribute": "Unknown",
+    "unsupportedWeaponHint": "This attribute is not supported for farming yet (not yet released or not yet supported)",
     "selected": "Selected",
     "total": "Total",
     "primaryStatLabel": "Primary Stat",

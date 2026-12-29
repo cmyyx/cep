@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { buildPlannerWikiPreviews, buildWikiGlossary, excludeWikiWeapons, mergeAttributeMapLabels, selectUnlistedWeaponIds } from './generate-wiki-data'
+import {
+  buildPlannerWikiPreviews,
+  buildWikiGlossary,
+  collectExcludedWikiWeaponIds,
+  excludeWikiWeapons,
+  mergeAttributeMapLabels,
+  selectUnlistedWeaponIds,
+} from './generate-wiki-data'
 import { wikiEquipmentPlannerPreviews } from '../../src/generated/data/wiki/planner-previews'
 import attributes from '../../src/generated/data/wiki/enums.json'
 import equipStatsEn from '../../src/generated/i18n/equipStats/en.json'
@@ -95,6 +102,11 @@ it('drops upstream weapons without an acquisition path that the site does not li
   expect(filtered.equipmentDetails).toBe(data.equipmentDetails)
   // 没有要排除的条目时原样返回 (同步热路径)
   expect(excludeWikiWeapons(data, new Set())).toBe(data)
+})
+
+it('always excludes permanently excluded appearance variants from wiki data', () => {
+  const ids = collectExcludedWikiWeaponIds(['wpn_story'], new Set())
+  expect([...ids].sort()).toEqual(['wpn_story', 'wpn_sword_0021_ink'])
 })
 
 it('provides a localized label for every generated equipment preview stat', () => {

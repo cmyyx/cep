@@ -442,6 +442,8 @@
     "lockS3": "技能屬性",
     "lockAny": "詞條鎖定",
     "anyAttribute": "任意",
+    "unsupportedAttribute": "未知",
+    "unsupportedWeaponHint": "此屬性暫不支援刷取（尚未開放/尚未適配）",
     "selected": "已選",
     "total": "總計",
     "primaryStatLabel": "基礎屬性",

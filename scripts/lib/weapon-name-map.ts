@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { extractItemNameIds } from './extract-textid'
 import { loadTextTable } from './stat-mapping'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 export interface WeaponNameMapResult {
   nameMap: Map<string, string>
@@ -31,6 +32,7 @@ export function buildWeaponNameMap(akedataPath: string): WeaponNameMapResult {
   const cnTextTable = loadTextTable(akedataPath, 'zh-CN')
 
   for (const weaponId of Object.keys(wpnBasic)) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     const nameTextId = weaponTextIds[weaponId]
     const title = nameTextId ? (cnTextTable[nameTextId] ?? weaponId) : weaponId
     if (!title) continue

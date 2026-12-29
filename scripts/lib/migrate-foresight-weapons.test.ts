@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { migrateForesightWeaponsFile, type ForesightWeaponTarget } from './migrate-foresight-weapons'
+import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
 
 /** 精简自真实 `src/data/weapons.ts` 的前瞻块 (1.6 前瞻: 玉中身 / 悠久传承 / 唤月 / 聚合工业)。 */
 const WEAPONS_TS = `import type { Weapon } from '@/types/matrix'
@@ -100,6 +101,264 @@ describe('migrateForesightWeaponsFile', () => {
     // 诱饵行一个字符都没动
     expect(result.content).toContain("id: 'wpn_other', previewId: 'preview:玉中身'")
     expect(result.content).toContain("id: 'wpn_claym_0019', name: '悠久传承'")
+  })
+})
+
+describe('new foresight weapons', () => {
+  const FILE_WITH_SECTIONS = `import type { Weapon } from '@/types/matrix'
+
+export const weapons: Weapon[] = [
+  // ===== 六星 =====
+  // --- 前瞻（未上线）：保留 source: 'preview' 表示未上线 ---
+  { id: 'wpn_claym_0018', name: '玉中身', rarity: 6, type: '双手剑', primaryStat: 'gat_passive_attr_wisd', elementalDamage: 'gat_passive_attr_icedam', specialAbility: 'gst_passive_keyword', chars: [], source: 'preview' },
+
+  // ===== 五星 =====
+]
+`
+
+  const NEW_TARGET: ForesightWeaponTarget = {
+    formalId: 'wpn_sword_0028',
+    previewId: 'wpn_sword_0028',
+    name: '烛光',
+    rarity: 6,
+    weaponTypeId: '1',
+    gemTagIds: ['attr_wisd', 'attr_firedam', 'consume'],
+    iconId: 'wpn_sword_0028',
+    createIfMissing: true,
+    stats: {
+      primaryStat: 'gat_passive_attr_wisd',
+      elementalDamage: 'gat_passive_attr_firedam',
+      specialAbility: UNSUPPORTED_WEAPON_STAT,
+    },
+  }
+
+  it('inserts a missing weapon with preview state and an unsupported attribute', () => {
+    const result = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.skipped).toEqual([])
+    expect(result.content).toContain("id: 'wpn_sword_0028'")
+    expect(result.content).toContain(`specialAbility: '${UNSUPPORTED_WEAPON_STAT}'`)
+    expect(result.content).toContain("acquisitionSources: [], chars: [], source: 'preview'")
+    // 新条目在六星区段、原有条目之前，并保留区段注释
+    expect(result.content.indexOf("id: 'wpn_sword_0028'")).toBeLessThan(result.content.indexOf("id: 'wpn_claym_0018'"))
+    expect(result.content).toContain('// --- 前瞻（未上线）：保留 source')
+  })
+
+  it('is idempotent when the inserted id already exists', () => {
+    const first = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [NEW_TARGET])
+    const second = migrateForesightWeaponsFile(first.content, [NEW_TARGET])
+    expect(second.inserted).toEqual([])
+    expect(second.already).toEqual(['wpn_sword_0028 (烛光)'])
+    expect(second.content).toBe(first.content)
+    expect(second.content.match(/id: 'wpn_sword_0028'/g)).toHaveLength(1)
+  })
+
+  it('skips creation when required fields are missing', () => {
+    const missingStats = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      stats: undefined,
+    }])
+    expect(missingStats.inserted).toEqual([])
+    expect(missingStats.skipped.some((reason) => reason.includes('词条尚未解析'))).toBe(true)
+
+    const missingName = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      formalId: 'wpn_sword_0029',
+      previewId: 'wpn_sword_0029',
+      name: '',
+    }])
+    expect(missingName.inserted).toEqual([])
+    expect(missingName.skipped.some((reason) => reason.includes('缺名字'))).toBe(true)
+  })
+
+  it('skips creation for a rarity outside the supported sections or an unknown weapon type', () => {
+    const badRarity = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      formalId: 'wpn_sword_0099',
+      previewId: 'wpn_sword_0099',
+      rarity: 7,
+    }])
+    expect(badRarity.inserted).toEqual([])
+    expect(badRarity.skipped.some((reason) => reason.includes('3-6★'))).toBe(true)
+
+    const badType = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      formalId: 'wpn_sword_0098',
+      previewId: 'wpn_sword_0098',
+      weaponTypeId: '99',
+    }])
+    expect(badType.inserted).toEqual([])
+    expect(badType.skipped.some((reason) => reason.includes('未适配的武器类型'))).toBe(true)
+  })
+
+  it('sanitizes newlines in a generated weapon name', () => {
+    const result = migrateForesightWeaponsFile(FILE_WITH_SECTIONS, [{
+      ...NEW_TARGET,
+      name: '烛光\n二型',
+    }])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("name: '烛光 二型'")
+    expect(result.content.split('\n').find((line) => line.includes("id: 'wpn_sword_0028'"))).toBeDefined()
+  })
+
+  it('can append to an empty weapons array when no rarity marker exists', () => {
+    const emptyArray = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = []',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(emptyArray, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("export const weapons: Weapon[] = [\n  { id: 'wpn_sword_0028'")
+    expect(result.content).toContain('\n]\n')
+  })
+
+  it('ignores brackets inside an existing weapon name when appending without sections', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      "  { id: 'wpn_existing', name: 'right]bracket', rarity: 6, type: '单手剑', primaryStat: 'gat_passive_attr_wisd', elementalDamage: 'gat_passive_attr_atk', specialAbility: 'gst_passive_magic', chars: [] },",
+      ']',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(file, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("name: 'right]bracket'")
+    expect(result.content).toContain("id: 'wpn_sword_0028'")
+    expect(result.content.trimEnd().endsWith(']')).toBe(true)
+  })
+
+  it('adds the separator before a trailing comment when appending without sections', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      "  { id: 'wpn_existing', name: '旧武器', rarity: 6, type: '单手剑', primaryStat: 'batch', elementalDamage: 'batch', specialAbility: 'batch', chars: [] } // no comma",
+      ']',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(file, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("chars: [] }, // no comma")
+    expect(result.content).toContain("id: 'wpn_sword_0028'")
+    expect(result.content).not.toContain(',// no comma')
+  })
+
+  it('repairs a missing separator before an empty rarity section', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      '  // ===== 六星 =====',
+      "  { id: 'wpn_claym_0018', name: '玉中身', rarity: 6, type: '双手剑', primaryStat: 'batch', elementalDamage: 'batch', specialAbility: 'batch', chars: [] }",
+      '  // ===== 五星 =====',
+      ']',
+      '',
+    ].join('\n')
+    const target = { ...NEW_TARGET, rarity: 5, formalId: 'wpn_test_0001', previewId: 'wpn_test_0001' }
+    const result = migrateForesightWeaponsFile(file, [target])
+    expect(result.inserted).toEqual(['wpn_test_0001'])
+    expect(result.content).toContain("chars: [] },\n  // ===== 五星 =====")
+    expect(result.content).toContain("id: 'wpn_test_0001'")
+    expect(result.content).not.toContain(',,')
+  })
+
+  it('upgrades an existing preview entry when upstream now resolves a stat', () => {
+    const before = FILE_WITH_SECTIONS.replace(
+      "specialAbility: 'gst_passive_keyword'",
+      `specialAbility: '${UNSUPPORTED_WEAPON_STAT}'`,
+    )
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'wpn_claym_0018',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_wisd', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_wisd',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(before, [target])
+    expect(result.statUpdated).toEqual(['wpn_claym_0018'])
+    expect(result.content).toContain("specialAbility: 'gst_passive_keyword'")
+    expect(result.content).not.toContain(`specialAbility: '${UNSUPPORTED_WEAPON_STAT}'`)
+  })
+
+  it('applies resolved stats while migrating a temporary preview id', () => {
+    const before = WEAPONS_TS.replace(
+      "specialAbility: 'gst_passive_keyword'",
+      `specialAbility: '${UNSUPPORTED_WEAPON_STAT}'`,
+    )
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'preview:玉中身',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_wisd', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_wisd',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(before, [target])
+    expect(result.migrated).toEqual([{ previewId: 'preview:玉中身', formalId: 'wpn_claym_0018' }])
+    expect(result.statUpdated).toEqual(['wpn_claym_0018'])
+    expect(result.content).toContain("specialAbility: 'gst_passive_keyword'")
+  })
+
+  it('does not expand replacement patterns when renaming a preview id', () => {
+    const target = { ...TARGETS[0], formalId: 'wpn_claym_0018$&' }
+    const result = migrateForesightWeaponsFile(WEAPONS_TS, [target])
+    expect(result.content).toContain("id: 'wpn_claym_0018$&'")
+    expect(result.content).not.toContain("id: 'wpn_claym_0018id:")
+  })
+
+  it('does not expand replacement patterns when applying stats', () => {
+    const formal = WEAPONS_TS.replace(
+      "id: 'preview:玉中身', name: '玉中身'",
+      "id: 'wpn_claym_0018', name: '玉中身'",
+    )
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'wpn_claym_0018',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_wisd', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_wisd$&',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(formal, [target])
+    expect(result.content).toContain("primaryStat: 'gat_passive_attr_wisd$&'")
+  })
+
+  it('still refuses a temporary preview entry when a known stat disagrees with upstream', () => {
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'preview:玉中身',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_str', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_str',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(WEAPONS_TS, [target])
+    expect(result.migrated).toEqual([])
+    expect(result.skipped.some((reason) => reason.includes('primaryStat'))).toBe(true)
   })
 })
 

@@ -7,6 +7,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { extractItemNameIds } from './extract-textid'
 import { loadAllTextTables, SUPPORTED_LOCALES } from './stat-mapping'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 /** 前瞻武器等 `WeaponBasicTable` 里没有的条目: 名字直接给 (上游 `ForesightWeaponTable.name.id` 已解析好)。 */
 export interface ExtraWeaponI18nEntry {
@@ -42,6 +43,7 @@ export function generateWeaponI18n(
 
   // Iterate WeaponBasicTable entries (all 76 weapons)
   for (const [weaponId, wpnData] of Object.entries(wpnBasic)) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     // Filter: 3-star and above only
     const rarity = wpnData.rarity ?? 1
     if (rarity < 3) continue
@@ -71,7 +73,11 @@ export function generateWeaponI18n(
   // 前瞻 (未上线) 武器: 与已上线武器走同一份 i18n 产物, 名字取自上游前瞻表解析结果。
   // 已上线的那天会出现在 WeaponBasicTable 里, 上面的循环会接管同一 id (覆盖同样的值)。
   for (const extra of extraWeapons) {
-    if ((extra.rarity ?? 1) < 3 || i18nData['zh-CN'][extra.id] !== undefined) continue
+    if (
+      isPermanentlyExcludedWeapon(extra.id)
+      || (extra.rarity ?? 1) < 3
+      || i18nData['zh-CN'][extra.id] !== undefined
+    ) continue
     const cn = extra.names['zh-CN'] ?? extra.id
     i18nData['zh-CN'][extra.id] = cn.replace(/\n/g, ' ').trim()
     for (const loc of SUPPORTED_LOCALES) {

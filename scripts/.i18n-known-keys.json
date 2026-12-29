@@ -181,6 +181,12 @@
         "unknown"
       ]
     },
+    "essence": {
+      "comment": "Unsupported weapon slot label resolved inside weaponStatLabel(value, translate) using a caller-provided translator.",
+      "keys": [
+        "unsupportedAttribute"
+      ]
+    },
     "wiki.voiceLanguages": {
       "comment": "CV language labels via t(`wiki.voiceLanguages.${voice.language}`).",
       "keys": [

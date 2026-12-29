@@ -221,6 +221,8 @@
     "lockS3": "技能属性",
     "lockAny": "词条锁定",
     "anyAttribute": "任意",
+    "unsupportedAttribute": "未知",
+    "unsupportedWeaponHint": "该属性暂不支持刷取（尚未开放/尚未适配）",
     "selected": "已选",
     "total": "总计",
     "primaryStatLabel": "基础属性",

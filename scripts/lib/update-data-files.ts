@@ -13,8 +13,13 @@ import { WEAPON_TYPE_MAP } from './compare-weapons'
 import { buildAttrShowConfigs, resolveFormat, formatEquipStat } from './equip-stat-format'
 import { resolveWeaponStats } from './weapon-stats'
 import { buildWeaponAcquisitionData } from './weapon-acquisition'
+import { ensureSeparatorBefore, findMatchingDelimiter, removeTopLevelObjectsById } from './ts-source-edit'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import type { WeaponAcquisitionSource } from '../../src/types/weapon-acquisition'
+import {
+  isPermanentlyExcludedWeapon,
+  permanentlyExcludedWeaponIds,
+} from './excluded-weapons'
 // ── Types ─────────────────────────────────────────────────────────────────
 
 interface WeaponBasicEntry {
@@ -56,42 +61,29 @@ function findContainerEnd(content: string, declarationPattern: string): number {
   if (declIdx === -1) return -1
 
   // Find the opening bracket/brace
-  const openChar = content[declIdx + declarationPattern.length - 1]
-  const closeChar = openChar === '[' ? ']' : '}'
   const openIdx = declIdx + declarationPattern.length - 1
 
-  let depth = 0
-  for (let i = openIdx; i < content.length; i++) {
-    if (content[i] === openChar) depth++
-    if (content[i] === closeChar) {
-      depth--
-      if (depth === 0) return i
-    }
-  }
-  return -1
+  return findMatchingDelimiter(content, openIdx)
 }
 
 /** Insert new entries before the closing character of a container */
 function insertEntries(content: string, declarationPattern: string, newEntries: string[]): string {
-  const closeIdx = findContainerEnd(content, declarationPattern)
+  const declIdx = content.indexOf(declarationPattern)
+  if (declIdx === -1) return content
+  const openIdx = declIdx + declarationPattern.length - 1
+  const closeIdx = findMatchingDelimiter(content, openIdx)
   if (closeIdx === -1) return content
 
-  // Find the last non-whitespace before the close character
-  let lastContentIdx = closeIdx - 1
-  while (lastContentIdx >= 0 && /\s/.test(content[lastContentIdx])) lastContentIdx--
-
-  // Find the end of that line
-  let lineEnd = lastContentIdx + 1
-  while (lineEnd < content.length && content[lineEnd] !== '\n') lineEnd++
-
-  // If the last old entry already has a trailing comma, don't double it
-  const needsComma = content[lastContentIdx] !== ','
-  const tail = content.slice(lineEnd)
-
+  // Add a separator only when the container has a code token. This also
+  // ignores comments and never treats `[`/`{` as an existing element.
+  const separator = ensureSeparatorBefore(content, openIdx, closeIdx)
+  const working = separator.content
+  const close = closeIdx + separator.delta
+  const beforeClose = working.slice(0, close)
   return (
-    content.slice(0, lineEnd) + (needsComma ? ',' : '') + '\n' +
+    beforeClose + (beforeClose.endsWith('\n') ? '' : '\n') +
     newEntries.join(',\n') + '\n' +
-    tail
+    working.slice(close)
   )
 }
 /**
@@ -162,6 +154,11 @@ function formatTsString(value: string): string {
   return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 }
 
+/** Decode the escapes produced by formatTsString for a single-quoted literal. */
+function parseTsStringLiteral(raw: string): string {
+  return raw.replace(/\\(['\\])/g, '$1')
+}
+
 function formatNullableStat(value: string | null): string {
   return value === null ? 'null' : formatTsString(value)
 }
@@ -224,6 +221,10 @@ export function updateWeaponsFile(
     throw new Error(`SkillPatchTable.json not found at ${skillPatchPath}`)
   }
   const skillPatch = parseJsonSafe(skillPatchPath) as Record<string, WeaponSkillPatchEntry>
+  const gemTablePath = join(akedataPath, 'TableCfg', 'GemTable.json')
+  if (!existsSync(gemTablePath)) {
+    throw new Error(`GemTable.json not found at ${gemTablePath} — cannot resolve weapon stats`)
+  }
   const { cnToGem, tagToGem } = buildGemTableLookup(akedataPath)
   const cnTextTable = loadTextTable(akedataPath, 'zh-CN')
   const itemTable = loadItemTable(akedataPath)
@@ -236,7 +237,7 @@ export function updateWeaponsFile(
   while ((idMatch = existingIdRe.exec(content)) !== null) existingIds.add(idMatch[1])
 
   const upstreamWeaponIds = Object.entries(wpnBasic)
-    .filter(([, entry]) => entry.rarity >= 3)
+    .filter(([weaponId, entry]) => entry.rarity >= 3 && !isPermanentlyExcludedWeapon(weaponId))
     .map(([weaponId]) => weaponId)
   const targetIds = new Set(upstreamWeaponIds)
   const resolved = new Map<string, { entry: WeaponBasicEntry; name: string; type: string; primaryStat: string | null; elementalDamage: string | null; specialAbility: string | null; acquisitionSources: WeaponAcquisitionSource[] }>()
@@ -285,10 +286,17 @@ export function updateWeaponsFile(
   }
 
   let updatedContent = content
+  // 永久排除的条目不应该出现在站点数据里；即使人工/旧同步留下过，也顺手移除。
+  updatedContent = removeTopLevelObjectsById(
+    updatedContent,
+    'export const weapons: Weapon[] = [',
+    permanentlyExcludedWeaponIds,
+  )
   let updated = 0
   let unchanged = 0
 
   for (const weaponId of existingIds) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     const upstream = resolved.get(weaponId)
     if (!upstream) continue
 
@@ -310,7 +318,8 @@ export function updateWeaponsFile(
     if (nextLine === currentLine) {
       unchanged++
     } else {
-      updatedContent = updatedContent.replace(currentLine, nextLine)
+      // 不要用字符串作为 replacement：上游文本里的 `$&` / `$'` 会被当作替换模式。
+      updatedContent = updatedContent.replace(currentLine, () => nextLine)
       updated++
     }
   }
@@ -331,7 +340,7 @@ export function updateWeaponsFile(
     const iconId = resolveWeaponIconId(itemTable, weaponId) ?? weaponId
     newWeapons.push({
       rarity: upstream.entry.rarity,
-      line: `  { id: '${weaponId}', iconId: '${iconId}', name: ${formatTsString(upstream.name)}, rarity: ${upstream.entry.rarity}, type: '${upstream.type}', primaryStat: ${formatNullableStat(upstream.primaryStat)}, elementalDamage: ${formatNullableStat(upstream.elementalDamage)}, specialAbility: ${formatNullableStat(upstream.specialAbility)}, acquisitionSources: ${formatAcquisitionSources(upstream.acquisitionSources)}, chars: [] }`,
+      line: `  { id: ${formatTsString(weaponId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(upstream.name)}, rarity: ${upstream.entry.rarity}, type: ${formatTsString(upstream.type)}, primaryStat: ${formatNullableStat(upstream.primaryStat)}, elementalDamage: ${formatNullableStat(upstream.elementalDamage)}, specialAbility: ${formatNullableStat(upstream.specialAbility)}, acquisitionSources: ${formatAcquisitionSources(upstream.acquisitionSources)}, chars: [] }`,
     })
   }
 
@@ -381,27 +390,30 @@ export function reconcileWeaponsIconIds(
   const issues: IconIdIssue[] = []
   let added = 0, updated = 0, unchanged = 0, skipped = 0
 
-  // 匹配每行 weapon entry（按 id: 'wpn_xxx' 锚定，单行 entry）
-  // preview:xxx 跳过（无对应游戏数据）
-  const lineRe = /^(\s*\{\s*)id:\s*'(wpn_[^']+)'([^}]*?)(\s*\},?\s*)$/gm
+  // 按行匹配 weapon entry。不要用 `[^}]*` 抓字段：acquisitionSources 里本身就有嵌套 `{}`。
+  const lineRe = /^(\s*\{\s*id:\s*'(wpn_[^']+)')(.*?)(\s*\},?\s*)$/
 
-  const newContent = content.replace(lineRe, (full, prefix, weaponId, middle, suffix) => {
+  const newLines = content.split('\n').map((line) => {
+    const match = lineRe.exec(line)
+    if (!match) return line
+    const [, prefix, weaponId, middle, suffix] = match
+    if (isPermanentlyExcludedWeapon(weaponId)) return line
     const upstreamIconId = resolveWeaponIconId(itemTable, weaponId)
     if (!upstreamIconId) {
       // 上游无此 weaponId 的 iconId 数据，跳过
       skipped++
-      return full
+      return line
     }
     const expectedIconId = upstreamIconId
 
-    const existingIconRe = /iconId:\s*'([^']+)'/
+    const existingIconRe = /iconId:\s*'((?:\\.|[^'\\])*)'/
     const existingMatch = middle.match(existingIconRe)
 
     if (existingMatch) {
-      const currentIconId = existingMatch[1]
+      const currentIconId = parseTsStringLiteral(existingMatch[1])
       if (currentIconId === expectedIconId) {
         unchanged++
-        return full
+        return line
       }
       // 现有 iconId 与上游不一致
       issues.push({
@@ -410,10 +422,10 @@ export function reconcileWeaponsIconIds(
         expected: expectedIconId,
         actual: currentIconId,
       })
-      if (dryRun) return full
+      if (dryRun) return line
       updated++
-      const newMiddle = middle.replace(existingIconRe, `iconId: '${expectedIconId}'`)
-      return `${prefix}id: '${weaponId}'${newMiddle}${suffix}`
+      const newMiddle = middle.replace(existingIconRe, () => `iconId: ${formatTsString(expectedIconId)}`)
+      return `${prefix}${newMiddle}${suffix}`
     }
 
     // 没有 iconId 字段
@@ -423,11 +435,12 @@ export function reconcileWeaponsIconIds(
       expected: expectedIconId,
       actual: '',
     })
-    if (dryRun) return full
+    if (dryRun) return line
     added++
-    return `${prefix}id: '${weaponId}', iconId: '${expectedIconId}'${middle}${suffix}`
+    return `${prefix}, iconId: ${formatTsString(expectedIconId)}${middle}${suffix}`
   })
 
+  const newContent = newLines.join('\n')
   if (!dryRun && (added > 0 || updated > 0)) {
     writeFileSync(weaponsTsPath, newContent, 'utf-8')
   }

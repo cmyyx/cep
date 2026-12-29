@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { WeaponCard } from './weapon-card'
 import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
-import type { Weapon } from '@/types/matrix'
+import { useMatrixStore } from '@/stores/useMatrixStore'
+import { setAppToastHandler, type AppToastEvent } from '@/lib/app-toast'
+import { UNSUPPORTED_WEAPON_STAT, type Weapon } from '@/types/matrix'
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'zh-CN',
@@ -44,6 +46,7 @@ vi.mock('@/hooks/use-mobile-long-press-tooltip', () => ({
 
 afterEach(() => {
   cleanup()
+  setAppToastHandler(null)
   useEssenceSettingsStore.getState().resetAllSettings()
 })
 
@@ -59,22 +62,17 @@ const weapon: Weapon = {
   chars: ['洛茜'],
 }
 
-it('shows the associated operator name and avatar inside the weapon tooltip', () => {
+it('shows the associated operator name inside the weapon tooltip', () => {
   render(<WeaponCard weapon={weapon} isSelected={false} />)
 
-  const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
-  expect(tooltip).not.toBeNull()
-  expect(within(tooltip).getByText('洛茜')).toBeTruthy()
-  expect(tooltip.querySelector('[data-character-avatar="洛茜"]')).not.toBeNull()
+  expect(screen.getByText('洛茜')).toBeTruthy()
 })
 
-it('keeps the card avatar as the only avatar for weapons without operators', () => {
+it('does not render an operator name or avatar for weapons without operators', () => {
   render(<WeaponCard weapon={{ ...weapon, chars: [] }} isSelected={false} />)
 
-  const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
-  expect(tooltip).not.toBeNull()
-  expect(within(tooltip).queryByText('洛茜')).toBeNull()
-  expect(tooltip.querySelector('[data-character-avatar]')).toBeNull()
+  expect(screen.queryByText('洛茜')).toBeNull()
+  expect(screen.queryByRole('img', { name: '洛茜' })).toBeNull()
 })
 
 it('sizes the card operator avatar with the card, not a fixed size', () => {
@@ -91,9 +89,15 @@ it('still localizes the weapon name in the tooltip header', () => {
   render(<WeaponCard weapon={{ ...weapon, id: 'wpn_sword_0022' }} isSelected={false} />)
 
   // next-intl is mocked to echo keys, so a translated name renders as its key.
-  const tooltip = document.querySelector('[data-slot="tooltip-content"]') as HTMLElement
-  expect(within(tooltip).getByText('weapons.wpn_sword_0022')).toBeTruthy()
-  expect(screen.getAllByText('weapons.wpn_sword_0022').length).toBeGreaterThan(0)
+  expect(screen.getByRole('heading', { level: 3, name: 'weapons.wpn_sword_0022' })).toBeTruthy()
+})
+
+it('hides the wiki link for preview weapons with a formal id', () => {
+  const { rerender } = render(<WeaponCard weapon={weapon} isSelected={false} />)
+  expect(screen.getByRole('link', { name: 'wiki.viewWiki' })).toBeTruthy()
+
+  rerender(<WeaponCard weapon={{ ...weapon, source: 'preview' }} isSelected={false} />)
+  expect(screen.queryByRole('link', { name: 'wiki.viewWiki' })).toBeNull()
 })
 
 it('writes a fold override for the active account from the tooltip switch', () => {
@@ -143,4 +147,35 @@ it('supports keyboard fold and reset shortcuts on the card', () => {
 it('does not render the fold control without grid-supplied state', () => {
   render(<WeaponCard weapon={weapon} isSelected={false} />)
   expect(screen.queryByRole('switch', { name: 'essence.weaponFoldToggle' })).toBeNull()
+})
+
+it('shows an unknown label and blocks adding a weapon with an unsupported attribute', () => {
+  const unsupported = { ...weapon, specialAbility: UNSUPPORTED_WEAPON_STAT }
+  const events: AppToastEvent[] = []
+  setAppToastHandler((event) => events.push(event))
+  useMatrixStore.setState({ selectedWeaponIds: [] })
+
+  render(<WeaponCard weapon={unsupported} isSelected={false} />)
+
+  expect(screen.getByText('essence.unsupportedAttribute')).toBeTruthy()
+  expect(screen.getByText('essence.unsupportedWeaponHint')).toBeTruthy()
+
+  const card = screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ })
+  expect(card.getAttribute('aria-description')).toBe('essence.unsupportedWeaponHint')
+  expect(card.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(card)
+  expect(events).toEqual([{ tone: 'error', text: 'essence.unsupportedWeaponHint' }])
+  expect(useMatrixStore.getState().selectedWeaponIds).toEqual([])
+})
+
+it('allows removing an already selected unsupported weapon', () => {
+  const unsupported = { ...weapon, specialAbility: UNSUPPORTED_WEAPON_STAT }
+  useMatrixStore.setState({ selectedWeaponIds: [weapon.id] })
+
+  render(<WeaponCard weapon={unsupported} isSelected />)
+
+  const card = screen.getByRole('button', { name: /weapons\.wpn_sword_0022/ })
+  expect(card.getAttribute('aria-disabled')).toBeNull()
+  fireEvent.click(card)
+  expect(useMatrixStore.getState().selectedWeaponIds).not.toContain(weapon.id)
 })

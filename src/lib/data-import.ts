@@ -11,10 +11,12 @@
  */
 
 import { useMatrixStore } from '@/stores/useMatrixStore'
+import { useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { useRefinementStore } from '@/stores/useRefinementStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { useAnnouncementStore } from '@/stores/useAnnouncementStore'
 import { sanitizeObject, extractReadIds } from '@/lib/data-io-utils'
+import { sanitizeWeaponSelection } from '@/lib/persist-sanitizer'
 import { applyCepEssenceSettings, type CepEssenceImportOptions } from '@/lib/essence-import/apply'
 import { detectImportKind, type ImportKind } from '@/lib/essence-import/detect'
 import type { MaaEndEssenceSummary, MaaEndParseFailure } from '@/lib/essence-import/maamend'
@@ -140,11 +142,16 @@ export async function importModule(
       break
     }
     case 'matrix-session': {
-      const payload = { state: data, version: 0 }
-      localStorage.setItem('matrix-session', JSON.stringify(payload))
       const d = data as Record<string, unknown>
+      const activeCustomIds = new Set(
+        useEssenceSettingsStore.getState().customWeapons.map((weapon) => weapon.id),
+      )
+      const selectedWeaponIds = sanitizeWeaponSelection(d.selectedWeaponIds, activeCustomIds)
+      const stateData = { ...d, selectedWeaponIds }
+      const payload = { state: stateData, version: 0 }
+      localStorage.setItem('matrix-session', JSON.stringify(payload))
       useMatrixStore.setState({
-        selectedWeaponIds: (Array.isArray(d.selectedWeaponIds) ? d.selectedWeaponIds : []) as string[],
+        selectedWeaponIds,
         dungeonS1Selections: (d.dungeonS1Selections ?? {}) as Record<string, string[]>,
         expandedPlanKeys: (Array.isArray(d.expandedPlanKeys) ? d.expandedPlanKeys : []) as string[],
         selectedRegions: (Array.isArray(d.selectedRegions) ? d.selectedRegions : []) as string[],

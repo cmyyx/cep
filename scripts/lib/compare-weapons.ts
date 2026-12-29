@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { extractItemNameIds } from './extract-textid'
 import { loadTextTable } from './stat-mapping'
+import { isPermanentlyExcludedWeapon } from './excluded-weapons'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -129,6 +130,7 @@ export function compareWeapons(
 
   // Iterate WeaponBasicTable entries (76 weapons, all current)
   for (const [weaponId, wpnData] of Object.entries(wpnBasic)) {
+    if (isPermanentlyExcludedWeapon(weaponId)) continue
     const rarity: number = wpnData.rarity ?? 1
     const weaponType: number = wpnData.weaponType ?? 0
     const iconPath: string = itemTable[weaponId] ?? weaponId

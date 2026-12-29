@@ -236,7 +236,12 @@
           "specialEffect"
         ],
         "essence": [
-          "anyAttribute"
+          "anyAttribute",
+          "unsupportedAttribute",
+          "acquisitionSourceLabel"
+        ],
+        "essenceSettings": [
+          "acquisitionCategory"
         ]
       }
     },

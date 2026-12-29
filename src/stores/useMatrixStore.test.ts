@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { useMatrixStore, getPlansForSelection } from './useMatrixStore'
+import { useMatrixStore, getPlansForSelection, filterSelectableWeaponIds } from './useMatrixStore'
+import { UNSUPPORTED_WEAPON_STAT, type Weapon } from '@/types/matrix'
 
 describe('useMatrixStore', () => {
   beforeEach(() => {
@@ -70,6 +71,15 @@ describe('useMatrixStore', () => {
     const state = useMatrixStore.getState()
     expect(state.selectedWeaponIds.length).toBeGreaterThan(0)
     expect(state.planOrder.length).toBeGreaterThan(0)
+  })
+
+  it('filters unsupported weapons out of select-all and toggle targets', () => {
+    const fake = [
+      { id: 'normal', name: '正常', rarity: 6, type: '单手剑', primaryStat: 'gat_passive_attr_agi', elementalDamage: 'gat_passive_attr_atk', specialAbility: 'gst_passive_burst', chars: [] },
+      { id: 'unsupported', name: '未开放', rarity: 6, type: '单手剑', primaryStat: 'gat_passive_attr_agi', elementalDamage: 'gat_passive_attr_atk', specialAbility: UNSUPPORTED_WEAPON_STAT, chars: [] },
+      { id: 'custom-abc', name: '自定义', rarity: 6, type: '单手剑', primaryStat: null, elementalDamage: null, specialAbility: null, chars: [] },
+    ] satisfies Weapon[]
+    expect(filterSelectableWeaponIds(['normal', 'unsupported', 'custom-abc'], fake)).toEqual(['normal', 'custom-abc'])
   })
 
   it('clearWeapons removes all selections and clears plans', () => {

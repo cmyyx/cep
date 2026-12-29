@@ -180,3 +180,15 @@ it('warns when a referenced source has no display name', () => {
   const result = buildWeaponAcquisitionData(root)
   expect(result.warnings).toContain('Missing acquisition source name: gacha/pool_missing')
 })
+
+it('drops permanently excluded appearance variants before building warnings', () => {
+  const root = fixtureRoot()
+  for (const locale of ['CN', 'EN', 'JP', 'TC']) writeTable(root, `I18nTextTable_${locale}`, {})
+  writeTable(root, 'WeaponBasicTable', { wpn_sword_0021_ink: { rarity: 6 } })
+  writeTable(root, 'ItemTable', { wpn_sword_0021_ink: { obtainWayIds: [] } })
+
+  const result = buildWeaponAcquisitionData(root)
+  expect(result.sourcesByWeapon).not.toHaveProperty('wpn_sword_0021_ink')
+  expect(result.sourcelessWeaponIds).toEqual([])
+  expect(result.warnings).toEqual([])
+})

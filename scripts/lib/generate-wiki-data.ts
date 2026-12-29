@@ -19,6 +19,7 @@ import { readForesightWeaponIconIds } from './generate-foresight'
 import { buildPlannerGameData, writePlannerGameData, type PlannerI18nData } from './generate-planner-data'
 import { rawEnumLabels, rawEquipmentDetail, rawEquipmentSummary, rawGlossary, rawWeaponDetail, rawWeaponSummary } from './raw-wiki-data'
 import { buildWeaponAcquisitionData, type WeaponAcquisitionData } from './weapon-acquisition'
+import { permanentlyExcludedWeaponIds } from './excluded-weapons'
 import { wikiTextKey } from '../../src/lib/wiki-i18n'
 import { assertSafeFileId, joinWithin } from './safe-path'
 
@@ -461,6 +462,17 @@ export function selectUnlistedWeaponIds(
   return new Set(sourcelessWeaponIds.filter((weaponId) => !listedWeaponIds.has(weaponId)))
 }
 
+/** 维基需要排除的全部武器：无获取途径且未收录的条目 + 永久排除的外观变体。 */
+export function collectExcludedWikiWeaponIds(
+  sourcelessWeaponIds: readonly string[],
+  listedWeaponIds: ReadonlySet<string>,
+): Set<string> {
+  return new Set([
+    ...selectUnlistedWeaponIds(sourcelessWeaponIds, listedWeaponIds),
+    ...permanentlyExcludedWeaponIds,
+  ])
+}
+
 /**
  * 从维基数据里剔掉这些武器 (与 `weapons.ts` 的收录过滤保持一致)。
  * 入参为空时原样返回, 避免同步热路径上多复制两个对象。
@@ -510,12 +522,13 @@ export function generateWikiData(
     textTables,
   }
   const acquisition = buildWeaponAcquisitionData(akedataPath)
+  const unlistedWeaponIds = collectExcludedWikiWeaponIds(
+    acquisition.sourcelessWeaponIds,
+    readWeaponIdsFromDisk(resolve(dataOutputDir, '..', '..', '..')),
+  )
   const generated = excludeWikiWeapons(
     buildItemWikiData(source),
-    selectUnlistedWeaponIds(
-      acquisition.sourcelessWeaponIds,
-      readWeaponIdsFromDisk(resolve(dataOutputDir, '..', '..', '..')),
-    ),
+    unlistedWeaponIds,
   )
   for (const summary of generated.weaponSummaries) {
     summary.acquisitionSources = acquisition.sourcesByWeapon[summary.id] ?? []

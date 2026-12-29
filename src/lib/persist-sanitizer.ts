@@ -8,11 +8,14 @@
 
 import { weapons } from '@/data/weapons'
 import { equips } from '@/data/equips'
+import { weaponHasUnsupportedStat } from '@/lib/weapon-stats'
+import { resolveWeaponId } from '@/lib/resolve-weapon-id'
 import type { Weapon } from '@/types/matrix'
 
 // ── Known ID sets ────────────────────────────────────────
 
 const knownWeaponIds: Set<string> = new Set(weapons.map(w => w.id))
+const knownWeaponById: Map<string, Weapon> = new Map(weapons.map(w => [w.id, w]))
 const knownEquipIds: Set<string> = new Set(equips.map(e => e.id))
 
 /** Read active custom weapon IDs from the essence-settings persisted store.
@@ -39,6 +42,13 @@ export function isValidWeaponId(id: string): boolean {
   return knownWeaponIds.has(id) || id.startsWith('custom-')
 }
 
+/** Whether a known weapon can participate in farming-route selection. */
+export function isSelectableWeaponId(id: string): boolean {
+  if (!isValidWeaponId(id)) return false
+  const weapon = knownWeaponById.get(id)
+  return !weapon || !weaponHasUnsupportedStat(weapon)
+}
+
 /** Returns true if the id belongs to a known equip. */
 export function isValidEquipId(id: string): boolean {
   return knownEquipIds.has(id)
@@ -60,15 +70,39 @@ export function sanitizeWeaponIdMap<T>(obj: Record<string, T>): Record<string, T
  *  set (i.e. deleted custom weapons) are silently dropped. */
 export function sanitizeWeaponIdArray(
   ids: string[],
-  activeCustomIds?: Set<string>,
+  activeCustomIds?: ReadonlySet<string>,
 ): string[] {
   return ids.filter(id => {
-    if (knownWeaponIds.has(id)) return true
+    if (knownWeaponById.has(id)) {
+      return !weaponHasUnsupportedStat(knownWeaponById.get(id)!)
+    }
     if (id.startsWith('custom-')) {
       return activeCustomIds ? activeCustomIds.has(id) : true
     }
     return false
   })
+}
+
+/**
+ * Sanitize a weapon selection list arriving from an untrusted store
+ * (cloud payload, backup file, or localStorage). Resolves preview IDs,
+ * deduplicates, and drops unsupported/unknown/inactive-custom IDs.
+ */
+export function sanitizeWeaponSelection(
+  value: unknown,
+  activeCustomIds?: ReadonlySet<string>,
+): string[] {
+  if (!Array.isArray(value)) return []
+  const resolved: string[] = []
+  const seen = new Set<string>()
+  for (const raw of value) {
+    if (typeof raw !== 'string') continue
+    const id = resolveWeaponId(raw)
+    if (id.length === 0 || seen.has(id)) continue
+    seen.add(id)
+    resolved.push(id)
+  }
+  return sanitizeWeaponIdArray(resolved, activeCustomIds)
 }
 
 function nullableString(value: unknown): value is string | null {

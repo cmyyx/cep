@@ -12,7 +12,7 @@
 
 import type { EssenceAccount } from '@/types/essence-settings'
 import { resolveWeaponId, resolveWeaponIdKeys } from '@/lib/resolve-weapon-id'
-import { isValidWeaponId } from '@/lib/persist-sanitizer'
+import { isValidWeaponId, isSelectableWeaponId } from '@/lib/persist-sanitizer'
 import { sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
 
 /** Max game-account profiles per website account (must match backend). */
@@ -50,7 +50,7 @@ const isBoolean = (v: unknown): v is boolean => v === true || v === false
 const isString = (v: unknown): v is string => typeof v === 'string'
 
 /** Filter a weapon-id list: resolve preview ids, drop unknown/duplicate ids. */
-function sanitizeWeaponIdList(value: unknown): string[] {
+function sanitizeWeaponIdList(value: unknown, activeCustomIds?: ReadonlySet<string>): string[] {
   if (!Array.isArray(value)) return []
   const out: string[] = []
   const seen = new Set<string>()
@@ -58,7 +58,8 @@ function sanitizeWeaponIdList(value: unknown): string[] {
     if (typeof raw !== 'string') continue
     const id = resolveWeaponId(raw)
     if (id.length === 0 || seen.has(id)) continue
-    if (!isValidWeaponId(id)) continue
+    if (!isSelectableWeaponId(id)) continue
+    if (id.startsWith('custom-') && activeCustomIds && !activeCustomIds.has(id)) continue
     seen.add(id)
     out.push(id)
   }
@@ -102,7 +103,7 @@ export function sanitizeCloudAccounts(
       weaponOwnership: sanitizeMarks(raw.weaponOwnership, isBoolean),
       essenceStatus: sanitizeMarks(raw.essenceStatus, isBoolean),
       weaponNotes: sanitizeMarks(raw.weaponNotes, isString),
-      selectedWeaponIds: sanitizeWeaponIdList(raw.selectedWeaponIds),
+      selectedWeaponIds: sanitizeWeaponIdList(raw.selectedWeaponIds, activeCustomIds),
       weaponCollapseOverrides: sanitizeWeaponCollapseOverrides(
         raw.weaponCollapseOverrides,
         activeCustomIds,

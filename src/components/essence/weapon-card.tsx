@@ -20,7 +20,7 @@ import { PlannerWikiPreview } from '@/components/shared/planner-wiki-preview'
 import { ItemFrameBackground } from '@/components/shared/item-frame-background'
 import { acquisitionCategoryIds, acquisitionCategoryLabelText } from '@/lib/weapon-acquisition'
 import { useWikiTranslations } from '@/hooks/use-wiki-translations'
-import { weaponStatLabel } from '@/lib/weapon-stats'
+import { weaponHasUnsupportedStat, weaponStatLabel } from '@/lib/weapon-stats'
 import { PLANNER_SELECTED_BADGE_CLASS, PLANNER_SELECTED_RING_CLASS } from '@/lib/planner-selection-styles'
 
 import type { Weapon } from '@/types/matrix'
@@ -72,8 +72,12 @@ export const WeaponCard = memo(function WeaponCard({
 
   const handleToggle = useCallback(() => {
     if (swallowLongPressClick()) return
+    if (weaponHasUnsupportedStat(weapon) && !isSelected) {
+      showAppToast({ tone: 'error', text: t('essence.unsupportedWeaponHint') })
+      return
+    }
     toggleWeapon(weapon.id)
-  }, [toggleWeapon, weapon.id, swallowLongPressClick])
+  }, [toggleWeapon, weapon, swallowLongPressClick, isSelected, t])
 
   const showCollapseControl = typeof collapseDefault === 'boolean'
   const defaultCollapsed = collapseDefault === true
@@ -122,6 +126,7 @@ export const WeaponCard = memo(function WeaponCard({
   const acquisitionLabel = acquisitionCategories.length > 0
     ? acquisitionCategories.map((categoryId) => acquisitionCategoryLabel(categoryId)).join('、')
     : t('essenceSettings.acquisitionCategory.unknown')
+  const hasUnsupportedStat = weaponHasUnsupportedStat(weapon)
 
   const trigger = (
     <Button
@@ -132,6 +137,8 @@ export const WeaponCard = memo(function WeaponCard({
       onClick={handleToggle}
       onKeyDown={handleCardKeyDown}
       aria-keyshortcuts={showCollapseControl ? 'F R' : undefined}
+      aria-description={hasUnsupportedStat ? t('essence.unsupportedWeaponHint') : undefined}
+      aria-disabled={hasUnsupportedStat && !isSelected ? true : undefined}
       disabled={disabled}
       onPointerDown={isMobile ? handlePointerDown : undefined}
       onPointerMove={isMobile ? handlePointerMove : undefined}
@@ -294,8 +301,15 @@ export const WeaponCard = memo(function WeaponCard({
               />
             </div>
           ) : undefined}
-          footer={<p className="text-xs text-muted-foreground">{t('essence.acquisitionSourceLabel')}: {acquisitionLabel}</p>}
-          wikiHref={!isCustom && !isPreview ? preview.wikiHref : undefined}
+          footer={(
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground">{t('essence.acquisitionSourceLabel')}: {acquisitionLabel}</p>
+              {hasUnsupportedStat && (
+                <p className="text-xs text-muted-foreground">{t('essence.unsupportedWeaponHint')}</p>
+              )}
+            </div>
+          )}
+          wikiHref={!isCustom && !isPreview && !isForesight ? preview.wikiHref : undefined}
         />
       </TooltipContent>
     </Tooltip>

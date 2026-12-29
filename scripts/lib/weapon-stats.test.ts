@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { resolveWeaponStats } from './weapon-stats'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
+import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
 
 it('classifies slots by upstream skill ID instead of passive blackboard keys', () => {
   const skillPatch: Record<string, WeaponSkillPatchEntry> = {
@@ -33,6 +34,28 @@ it('classifies slots by upstream skill ID instead of passive blackboard keys', (
     elementalDamage: null,
     specialAbility: 'gst_passive_force',
     unresolvedSkillIds: [],
+    unsupportedSkillIds: [],
+  })
+})
+
+it('marks a known slot as unsupported when the upstream skill or tag is missing', () => {
+  const result = resolveWeaponStats(
+    ['wpn_attr_wisd_high', 'wpn_sp_attr_firedam_high', 'sk_wpn_sword_0028'],
+    {},
+    {},
+    {},
+    {},
+  )
+  expect(result).toEqual({
+    primaryStat: UNSUPPORTED_WEAPON_STAT,
+    elementalDamage: UNSUPPORTED_WEAPON_STAT,
+    specialAbility: UNSUPPORTED_WEAPON_STAT,
+    unresolvedSkillIds: [],
+    unsupportedSkillIds: [
+      'wpn_attr_wisd_high',
+      'wpn_sp_attr_firedam_high',
+      'sk_wpn_sword_0028',
+    ],
   })
 })
 
