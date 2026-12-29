@@ -107,15 +107,16 @@ export function SyncNotifier() {
 
   const createToast = useCallback(
     (kind: ToastKind, duration: number | null, payload?: MissingTranslationEvent, text?: string) => {
-      // 相同通知合并: 同 kind + 同正文、且仍在倒计时里的，复用原位置并重置
-      // 满额倒计时（nonce 变化会让进度条与脉冲动画重放），不再叠第二条。
+      // 相同通知合并: 同 kind + 同正文，复用原位置并重置满额倒计时
+      // （nonce 变化会让进度条与脉冲动画重放），不再叠第二条。
+      // 正在淡出的同一条也要复用：淡出有 220ms，若此时新建一条，
+      // 旧条还在 DOM 里，会出现短暂两条相同提示。
       const existing = duration === null || kind === 'missing_translation'
         ? undefined
         : toastsRef.current.find(
             (entry) =>
               entry.kind === kind &&
               entry.duration !== null &&
-              entry.phase !== 'out' &&
               (entry.text ?? '') === (text ?? ''),
           )
       if (existing && duration !== null) {

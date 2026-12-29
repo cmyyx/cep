@@ -292,6 +292,31 @@ describe('SyncNotifier - app messages stack with sync notices', () => {
     }
   })
 
+  it('reuses an identical app toast that is still fading out', async () => {
+    vi.useFakeTimers()
+    try {
+      render(<SyncNotifier />)
+
+      await act(async () => {
+        showAppToast({ tone: 'success', text: '导入完成' })
+      })
+      // 到达自动关闭时刻，旧条进入 220ms 淡出窗口。
+      await act(async () => {
+        vi.advanceTimersByTime(3500)
+      })
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getAllByRole('alert')[0].parentElement?.className).toContain('animate-toast-out')
+
+      await act(async () => {
+        showAppToast({ tone: 'success', text: '导入完成' })
+      })
+      expect(screen.getAllByRole('alert')).toHaveLength(1)
+      expect(screen.getByText('导入完成')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('merges repeated identical sync notices instead of stacking them', async () => {
     render(<SyncNotifier />)
 
