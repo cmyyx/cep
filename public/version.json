@@ -1,0 +1,12 @@
+{
+  "commit": "d2608f8",
+  "count": 201,
+  "commitTime": "2026-12-30T01:57:28+08:00",
+  "buildTime": "2026-12-29T18:03:03.781Z",
+  "version": "1.7.4-d2608f8",
+  "forceUpgradeSerial": 3,
+  "gameData": {
+    "version": "1.7.2@13078852-8",
+    "publishedAt": "2026-12-29T20:50:27+08:00"
+  }
+}
