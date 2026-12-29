@@ -309,7 +309,7 @@ export const WeaponCard = memo(function WeaponCard({
               )}
             </div>
           )}
-          wikiHref={!isCustom && !isPreview ? preview.wikiHref : undefined}
+          wikiHref={!isCustom && !isPreview && !isForesight ? preview.wikiHref : undefined}
         />
       </TooltipContent>
     </Tooltip>

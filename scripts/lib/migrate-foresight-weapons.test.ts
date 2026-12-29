@@ -213,6 +213,54 @@ export const weapons: Weapon[] = [
     expect(result.content).toContain('\n]\n')
   })
 
+  it('ignores brackets inside an existing weapon name when appending without sections', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      "  { id: 'wpn_existing', name: 'right]bracket', rarity: 6, type: '单手剑', primaryStat: 'gat_passive_attr_wisd', elementalDamage: 'gat_passive_attr_atk', specialAbility: 'gst_passive_magic', chars: [] },",
+      ']',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(file, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("name: 'right]bracket'")
+    expect(result.content).toContain("id: 'wpn_sword_0028'")
+    expect(result.content.trimEnd().endsWith(']')).toBe(true)
+  })
+
+  it('adds the separator before a trailing comment when appending without sections', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      "  { id: 'wpn_existing', name: '旧武器', rarity: 6, type: '单手剑', primaryStat: 'batch', elementalDamage: 'batch', specialAbility: 'batch', chars: [] } // no comma",
+      ']',
+      '',
+    ].join('\n')
+    const result = migrateForesightWeaponsFile(file, [NEW_TARGET])
+    expect(result.inserted).toEqual(['wpn_sword_0028'])
+    expect(result.content).toContain("chars: [] }, // no comma")
+    expect(result.content).toContain("id: 'wpn_sword_0028'")
+    expect(result.content).not.toContain(',// no comma')
+  })
+
+  it('repairs a missing separator before an empty rarity section', () => {
+    const file = [
+      "import type { Weapon } from '@/types/matrix'",
+      'export const weapons: Weapon[] = [',
+      '  // ===== 六星 =====',
+      "  { id: 'wpn_claym_0018', name: '玉中身', rarity: 6, type: '双手剑', primaryStat: 'batch', elementalDamage: 'batch', specialAbility: 'batch', chars: [] }",
+      '  // ===== 五星 =====',
+      ']',
+      '',
+    ].join('\n')
+    const target = { ...NEW_TARGET, rarity: 5, formalId: 'wpn_test_0001', previewId: 'wpn_test_0001' }
+    const result = migrateForesightWeaponsFile(file, [target])
+    expect(result.inserted).toEqual(['wpn_test_0001'])
+    expect(result.content).toContain("chars: [] },\n  // ===== 五星 =====")
+    expect(result.content).toContain("id: 'wpn_test_0001'")
+    expect(result.content).not.toContain(',,')
+  })
+
   it('upgrades an existing preview entry when upstream now resolves a stat', () => {
     const before = FILE_WITH_SECTIONS.replace(
       "specialAbility: 'gst_passive_keyword'",
@@ -261,6 +309,36 @@ export const weapons: Weapon[] = [
     expect(result.migrated).toEqual([{ previewId: 'preview:玉中身', formalId: 'wpn_claym_0018' }])
     expect(result.statUpdated).toEqual(['wpn_claym_0018'])
     expect(result.content).toContain("specialAbility: 'gst_passive_keyword'")
+  })
+
+  it('does not expand replacement patterns when renaming a preview id', () => {
+    const target = { ...TARGETS[0], formalId: 'wpn_claym_0018$&' }
+    const result = migrateForesightWeaponsFile(WEAPONS_TS, [target])
+    expect(result.content).toContain("id: 'wpn_claym_0018$&'")
+    expect(result.content).not.toContain("id: 'wpn_claym_0018id:")
+  })
+
+  it('does not expand replacement patterns when applying stats', () => {
+    const formal = WEAPONS_TS.replace(
+      "id: 'preview:玉中身', name: '玉中身'",
+      "id: 'wpn_claym_0018', name: '玉中身'",
+    )
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'wpn_claym_0018',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_wisd', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_wisd$&',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(formal, [target])
+    expect(result.content).toContain("primaryStat: 'gat_passive_attr_wisd$&'")
   })
 
   it('still refuses a temporary preview entry when a known stat disagrees with upstream', () => {

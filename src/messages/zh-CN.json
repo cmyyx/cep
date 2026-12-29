@@ -222,7 +222,7 @@
     "lockAny": "词条锁定",
     "anyAttribute": "任意",
     "unsupportedAttribute": "未知",
-    "unsupportedWeaponHint": "该属性当前版本尚未开放，暂不可刷取",
+    "unsupportedWeaponHint": "该属性暂不支持刷取（尚未开放/尚未适配）",
     "selected": "已选",
     "total": "总计",
     "primaryStatLabel": "基础属性",

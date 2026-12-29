@@ -49,6 +49,10 @@ export function getWeaponWikiPreview(
       const format = slotIndex < 2 ? plainWikiPreviewValue : plainWikiPreviewText
       return { levelOne: format(levelOne), maxLevel: format(maxLevel) }
     }),
-    wikiHref: weaponId?.startsWith('wpn_') ? `/${locale}/wiki/weapons/${weaponId}` : undefined,
+    // 前瞻条目尚未生成 Wiki 记录；卡片层也有同样保护，这里再兜一层，
+    // 避免其它调用方拿到会 404 的链接。
+    wikiHref: weaponId?.startsWith('wpn_') && weapon?.source !== 'preview'
+      ? `/${locale}/wiki/weapons/${weaponId}`
+      : undefined,
   }
 }

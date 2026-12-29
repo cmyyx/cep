@@ -443,7 +443,7 @@
     "lockAny": "Attribute Lock",
     "anyAttribute": "Any",
     "unsupportedAttribute": "Unknown",
-    "unsupportedWeaponHint": "This attribute is not available in the current version, so this weapon cannot be farmed yet",
+    "unsupportedWeaponHint": "This attribute is not supported for farming yet (not yet released or not yet supported)",
     "selected": "Selected",
     "total": "Total",
     "primaryStatLabel": "Primary Stat",

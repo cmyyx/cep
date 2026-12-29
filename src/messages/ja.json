@@ -443,7 +443,7 @@
     "lockAny": "属性ロック",
     "anyAttribute": "任意",
     "unsupportedAttribute": "不明",
-    "unsupportedWeaponHint": "この属性は現在のバージョンでは未開放のため、まだ周回できません",
+    "unsupportedWeaponHint": "この属性はまだ周回に対応していません（未開放または未対応）",
     "selected": "選択済",
     "total": "合計",
     "primaryStatLabel": "基礎ステータス",

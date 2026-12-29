@@ -1,10 +1,10 @@
 import type { WeaponAcquisitionSource } from './weapon-acquisition'
 
 /**
- * 上游当前版本尚未开放/无法解析的词条。
+ * 上游尚未开放/站点尚未适配/无法解析的词条。
  *
  * 与 `null` 不同：`null` 表示这个槽位本来就不限制（三星武器/自定义武器），
- * 仍然可以参与刷取；这个值表示武器当前版本不可刷取，只是保留展示。
+ * 仍然可以参与刷取；这个值表示武器暂不可刷取，只是保留展示。
  */
 export const UNSUPPORTED_WEAPON_STAT = '__unsupported__' as const
 

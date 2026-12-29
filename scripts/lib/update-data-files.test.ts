@@ -277,3 +277,132 @@ it('removes a stale permanently excluded entry from weapons.ts', () => {
   })
   expect(readFileSync(weaponsPath, 'utf8')).not.toContain('wpn_sword_0021_ink')
 })
+
+it('escapes untrusted upstream icon ids and replacement-pattern names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-escape-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+
+  const maliciousIconId = "wpn_evil', arbitrary: process.exit(1), _pad: '$&x"
+  const itemTablePath = join(root, 'TableCfg', 'ItemTable.json')
+  const itemTable = JSON.parse(readFileSync(itemTablePath, 'utf8')) as Record<string, {
+    name: { id: number }
+    iconId: string
+    obtainWayIds: string[]
+  }>
+  itemTable.wpn_claym_test.iconId = maliciousIconId
+  writeFileSync(itemTablePath, JSON.stringify(itemTable))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    '  // ===== 三星（无附加属性；null 表示该槽位不限制） =====',
+    ']',
+    '',
+  ].join('\n'))
+
+  updateWeaponsFile(weaponsPath, root)
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).toContain(`iconId: 'wpn_evil\\', arbitrary: process.exit(1), _pad: \\'$&x'`)
+  expect(reconcileWeaponsIconIds(weaponsPath, root)).toMatchObject({
+    added: 0,
+    updated: 0,
+    issues: [],
+  })
+  expect(readFileSync(weaponsPath, 'utf8')).toBe(output)
+
+  // 同样的值走 iconId 对账路径时也要安全编码。
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    "  { id: 'wpn_claym_test', iconId: 'wrong', name: '三星测试', rarity: 3, type: '双手剑', primaryStat: null, elementalDamage: null, specialAbility: null, chars: [] },",
+    ']',
+    '',
+  ].join('\n'))
+  expect(reconcileWeaponsIconIds(weaponsPath, root)).toMatchObject({ updated: 1 })
+  expect(readFileSync(weaponsPath, 'utf8'))
+    .toContain(`iconId: 'wpn_evil\\', arbitrary: process.exit(1), _pad: \\'$&x'`)
+})
+
+it('does not expand $& from an upstream name when replacing an existing line', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-dollar-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  writeFileSync(join(root, 'TableCfg', 'I18nTextTable_CN.json'), JSON.stringify({
+    100: '名称$&武器',
+    102: '强攻·武装整备',
+    201: '主能力提升',
+    202: '强攻',
+  }))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    "  { id: 'wpn_claym_test', name: '旧名字', rarity: 3, type: '双手剑', primaryStat: 'gat_passive_attr_main', elementalDamage: null, specialAbility: 'gst_passive_force', chars: ['测试干员'] },",
+    ']',
+    '',
+  ].join('\n'))
+
+  updateWeaponsFile(weaponsPath, root)
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).toContain("name: '名称$&武器'")
+  expect(output).toContain("chars: ['测试干员']")
+  expect(output.match(/\bid:\s*'wpn_claym_test'/g)).toHaveLength(1)
+})
+
+it('fails loudly when GemTable.json is missing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-gem-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  rmSync(join(root, 'TableCfg', 'GemTable.json'))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(() => updateWeaponsFile(weaponsPath, root)).toThrow(/GemTable\.json not found/)
+})
+
+it('removes a multiline permanently excluded entry from weapons.ts', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-purge-multiline-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+  writeFileSync(join(root, 'TableCfg', 'WeaponBasicTable.json'), JSON.stringify({
+    wpn_sword_0021_ink: {
+      weaponId: 'wpn_sword_0021_ink',
+      rarity: 6,
+      weaponType: 1,
+      weaponSkillList: [],
+    },
+  }))
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    '  {',
+    "    id: 'wpn_sword_0021_ink',",
+    "    name: '宏愿',",
+    '    rarity: 6,',
+    "    type: '单手剑',",
+    '    primaryStat: null,',
+    '    elementalDamage: null,',
+    '    specialAbility: null,',
+    '    chars: [],',
+    '  },',
+    ']',
+    '',
+  ].join('\n'))
+
+  updateWeaponsFile(weaponsPath, root)
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).not.toContain('wpn_sword_0021_ink')
+  expect(output).toContain('export const weapons: Weapon[] = [')
+  expect(output).toContain(']')
+})

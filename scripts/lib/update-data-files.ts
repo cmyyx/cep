@@ -13,6 +13,7 @@ import { WEAPON_TYPE_MAP } from './compare-weapons'
 import { buildAttrShowConfigs, resolveFormat, formatEquipStat } from './equip-stat-format'
 import { resolveWeaponStats } from './weapon-stats'
 import { buildWeaponAcquisitionData } from './weapon-acquisition'
+import { findMatchingDelimiter, removeTopLevelObjectsById } from './ts-source-edit'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import type { WeaponAcquisitionSource } from '../../src/types/weapon-acquisition'
 import {
@@ -60,19 +61,9 @@ function findContainerEnd(content: string, declarationPattern: string): number {
   if (declIdx === -1) return -1
 
   // Find the opening bracket/brace
-  const openChar = content[declIdx + declarationPattern.length - 1]
-  const closeChar = openChar === '[' ? ']' : '}'
   const openIdx = declIdx + declarationPattern.length - 1
 
-  let depth = 0
-  for (let i = openIdx; i < content.length; i++) {
-    if (content[i] === openChar) depth++
-    if (content[i] === closeChar) {
-      depth--
-      if (depth === 0) return i
-    }
-  }
-  return -1
+  return findMatchingDelimiter(content, openIdx)
 }
 
 /** Insert new entries before the closing character of a container */
@@ -166,6 +157,11 @@ function formatTsString(value: string): string {
   return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 }
 
+/** Decode the escapes produced by formatTsString for a single-quoted literal. */
+function parseTsStringLiteral(raw: string): string {
+  return raw.replace(/\\(['\\])/g, '$1')
+}
+
 function formatNullableStat(value: string | null): string {
   return value === null ? 'null' : formatTsString(value)
 }
@@ -228,6 +224,10 @@ export function updateWeaponsFile(
     throw new Error(`SkillPatchTable.json not found at ${skillPatchPath}`)
   }
   const skillPatch = parseJsonSafe(skillPatchPath) as Record<string, WeaponSkillPatchEntry>
+  const gemTablePath = join(akedataPath, 'TableCfg', 'GemTable.json')
+  if (!existsSync(gemTablePath)) {
+    throw new Error(`GemTable.json not found at ${gemTablePath} — cannot resolve weapon stats`)
+  }
   const { cnToGem, tagToGem } = buildGemTableLookup(akedataPath)
   const cnTextTable = loadTextTable(akedataPath, 'zh-CN')
   const itemTable = loadItemTable(akedataPath)
@@ -290,14 +290,11 @@ export function updateWeaponsFile(
 
   let updatedContent = content
   // 永久排除的条目不应该出现在站点数据里；即使人工/旧同步留下过，也顺手移除。
-  for (const weaponId of permanentlyExcludedWeaponIds) {
-    const escapedId = weaponId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const lineRe = new RegExp(
-      `^[ \\t]*\\{[^\\n]*\\bid:\\s*'${escapedId}'[^\\n]*\\},?[ \\t]*\\n?`,
-      'gm',
-    )
-    updatedContent = updatedContent.replace(lineRe, '')
-  }
+  updatedContent = removeTopLevelObjectsById(
+    updatedContent,
+    'export const weapons: Weapon[] = [',
+    permanentlyExcludedWeaponIds,
+  )
   let updated = 0
   let unchanged = 0
 
@@ -324,7 +321,8 @@ export function updateWeaponsFile(
     if (nextLine === currentLine) {
       unchanged++
     } else {
-      updatedContent = updatedContent.replace(currentLine, nextLine)
+      // 不要用字符串作为 replacement：上游文本里的 `$&` / `$'` 会被当作替换模式。
+      updatedContent = updatedContent.replace(currentLine, () => nextLine)
       updated++
     }
   }
@@ -345,7 +343,7 @@ export function updateWeaponsFile(
     const iconId = resolveWeaponIconId(itemTable, weaponId) ?? weaponId
     newWeapons.push({
       rarity: upstream.entry.rarity,
-      line: `  { id: '${weaponId}', iconId: '${iconId}', name: ${formatTsString(upstream.name)}, rarity: ${upstream.entry.rarity}, type: '${upstream.type}', primaryStat: ${formatNullableStat(upstream.primaryStat)}, elementalDamage: ${formatNullableStat(upstream.elementalDamage)}, specialAbility: ${formatNullableStat(upstream.specialAbility)}, acquisitionSources: ${formatAcquisitionSources(upstream.acquisitionSources)}, chars: [] }`,
+      line: `  { id: ${formatTsString(weaponId)}, iconId: ${formatTsString(iconId)}, name: ${formatTsString(upstream.name)}, rarity: ${upstream.entry.rarity}, type: ${formatTsString(upstream.type)}, primaryStat: ${formatNullableStat(upstream.primaryStat)}, elementalDamage: ${formatNullableStat(upstream.elementalDamage)}, specialAbility: ${formatNullableStat(upstream.specialAbility)}, acquisitionSources: ${formatAcquisitionSources(upstream.acquisitionSources)}, chars: [] }`,
     })
   }
 
@@ -411,11 +409,11 @@ export function reconcileWeaponsIconIds(
     }
     const expectedIconId = upstreamIconId
 
-    const existingIconRe = /iconId:\s*'([^']+)'/
+    const existingIconRe = /iconId:\s*'((?:\\.|[^'\\])*)'/
     const existingMatch = middle.match(existingIconRe)
 
     if (existingMatch) {
-      const currentIconId = existingMatch[1]
+      const currentIconId = parseTsStringLiteral(existingMatch[1])
       if (currentIconId === expectedIconId) {
         unchanged++
         return line
@@ -429,7 +427,7 @@ export function reconcileWeaponsIconIds(
       })
       if (dryRun) return line
       updated++
-      const newMiddle = middle.replace(existingIconRe, `iconId: '${expectedIconId}'`)
+      const newMiddle = middle.replace(existingIconRe, () => `iconId: ${formatTsString(expectedIconId)}`)
       return `${prefix}${newMiddle}${suffix}`
     }
 
@@ -442,7 +440,7 @@ export function reconcileWeaponsIconIds(
     })
     if (dryRun) return line
     added++
-    return `${prefix}, iconId: '${expectedIconId}'${middle}${suffix}`
+    return `${prefix}, iconId: ${formatTsString(expectedIconId)}${middle}${suffix}`
   })
 
   const newContent = newLines.join('\n')

@@ -443,7 +443,7 @@
     "lockAny": "詞條鎖定",
     "anyAttribute": "任意",
     "unsupportedAttribute": "未知",
-    "unsupportedWeaponHint": "此屬性目前版本尚未開放，暫時無法刷取",
+    "unsupportedWeaponHint": "此屬性暫不支援刷取（尚未開放/尚未適配）",
     "selected": "已選",
     "total": "總計",
     "primaryStatLabel": "基礎屬性",

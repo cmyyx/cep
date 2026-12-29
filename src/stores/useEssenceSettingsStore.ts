@@ -9,7 +9,7 @@ import type {
   WeaponCollapseOverride,
 } from '@/types/essence-settings'
 import type { Weapon } from '@/types/matrix'
-import { isValidWeaponId, sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
+import { isValidWeaponId, isSelectableWeaponId, sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
 import { resolveWeaponId, resolveWeaponIdKeys } from '@/lib/resolve-weapon-id'
 import { createAccountId, MAX_ACCOUNTS, sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { MAX_WEAPON_COLLAPSE_OVERRIDES, sanitizeWeaponCollapseOverrides } from '@/lib/weapon-collapse'
@@ -100,7 +100,7 @@ function mergeWithDefaults(
       if (typeof value !== 'string') continue
       const id = resolveWeaponId(value)
       if (id.length === 0 || seen.has(id)) continue
-      if (!isValidWeaponId(id)) continue
+      if (!isSelectableWeaponId(id)) continue
       if (id.startsWith('custom-') && !activeCustomIds.has(id)) continue
       seen.add(id)
       out.push(id)
@@ -518,7 +518,7 @@ export const useEssenceSettingsStore = create<EssenceSettingsState>()(
           // 回退会把选择写到刚载入的新账号上。
           const target = s.accounts.find((account) => account.id === accountId)
           if (!target) return s
-          const selectedWeaponIds = [...new Set(weaponIds)].filter((id) => isValidWeaponId(id)).sort()
+          const selectedWeaponIds = [...new Set(weaponIds)].filter((id) => isSelectableWeaponId(id)).sort()
           const current = target.selectedWeaponIds
           if (
             current.length === selectedWeaponIds.length &&

@@ -7,8 +7,8 @@ import { useRefinementStore } from '@/stores/useRefinementStore'
 import { DEFAULT_ACCOUNT_NAME, normalizeCategoryList, normalizeEssenceSettingsFlags, useEssenceSettingsStore } from '@/stores/useEssenceSettingsStore'
 import { getSyncDataApi, postSyncDataApi, getTokens } from '@/lib/api'
 import { FEATURES } from '@/lib/features'
-import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
-import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
+import { resolveS1Selections } from '@/lib/resolve-weapon-id'
+import { getActiveCustomWeaponIds, sanitizeCustomWeapons, sanitizeWeaponSelection } from '@/lib/persist-sanitizer'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
 import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
 import { isCurrentSyncRequestId, nextSyncRequestId } from '@/lib/sync-request-sequence'
@@ -18,6 +18,15 @@ import { regionI18nKey } from '@/data/region-i18n'
 const PUSH_DEBOUNCE_MS = 8000
 const PULL_INTERVAL_MS = 5 * 60 * 1000
 const MAX_PUSH_RETRIES = 5
+
+/** Active custom weapon ids for the payload about to be applied locally. */
+function getCloudActiveCustomIds(raw: Record<string, unknown>): ReadonlySet<string> {
+  const es = raw.essenceSettings as Record<string, unknown> | undefined
+  const customWeapons = Array.isArray(es?.customWeapons)
+    ? sanitizeCustomWeapons(es.customWeapons)
+    : useEssenceSettingsStore.getState().customWeapons
+  return new Set(customWeapons.map((weapon) => weapon.id))
+}
 
 /**
  * Check whether auto-sync is currently permitted for this user.
@@ -46,10 +55,9 @@ function syncStoresFromCloudPayload(raw: Record<string, unknown>) {
   try {
     const ep = raw.essencePlanner as Record<string, unknown> | undefined
     if (ep) {
-      const rawIds: string[] = Array.isArray(ep.selectedWeaponIds) ? ep.selectedWeaponIds.filter((v): v is string => typeof v === 'string') : []
       const rawS1: Record<string, string[]> = (ep.dungeonS1Selections ?? {}) as Record<string, string[]>
       useMatrixStore.setState({
-        selectedWeaponIds: rawIds.map(resolveWeaponId),
+        selectedWeaponIds: sanitizeWeaponSelection(ep.selectedWeaponIds, getCloudActiveCustomIds(raw)),
         dungeonS1Selections: resolveS1Selections(rawS1),
         plansStale: true,
       })
@@ -396,14 +404,17 @@ export function notifySync(event: Parameters<SyncNotifyCallback>[0]) {
   _notifyCallback?.(event)
 }
 
-function collectSyncData(): Record<string, unknown> {
+export function collectSyncData(): Record<string, unknown> {
   if (typeof window === 'undefined') return {}
   const data: Record<string, unknown> = {}
   try {
     const r = localStorage.getItem('matrix-session')
     if (r) {
       const p = JSON.parse(r); const s = p?.state ?? p
-      data.essencePlanner = { selectedWeaponIds: s.selectedWeaponIds ?? [], dungeonS1Selections: s.dungeonS1Selections ?? {} }
+      data.essencePlanner = {
+        selectedWeaponIds: sanitizeWeaponSelection(s.selectedWeaponIds, getActiveCustomWeaponIds()),
+        dungeonS1Selections: s.dungeonS1Selections ?? {},
+      }
     }
   } catch { /* ignore */ }
   try {
@@ -436,6 +447,43 @@ function collectSyncData(): Record<string, unknown> {
     }
   } catch { /* ignore */ }
   return data
+}
+
+/** Apply cloud data to localStorage and the live stores, sanitizing selections. */
+export function writeCloudToLocalStorage(raw: Record<string, unknown>): void {
+  try {
+    const ep = raw.essencePlanner as Record<string, unknown> | undefined
+    if (ep) {
+      const current = JSON.parse(localStorage.getItem('matrix-session') || '{}')
+      const state = current?.state ?? current
+      if (Array.isArray(ep.selectedWeaponIds)) {
+        state.selectedWeaponIds = sanitizeWeaponSelection(ep.selectedWeaponIds, getCloudActiveCustomIds(raw))
+      }
+      if (ep.dungeonS1Selections) state.dungeonS1Selections = ep.dungeonS1Selections
+      localStorage.setItem('matrix-session', JSON.stringify({ ...current, state }))
+    }
+  } catch {
+    if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: matrix-session write failed')
+  }
+  try {
+    const es = raw.essenceSettings as Record<string, unknown> | undefined
+    if (es) applyCloudEssenceSettingsToLocalStorage(es)
+  } catch {
+    if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: essence-settings write failed')
+  }
+  try {
+    const rp = raw.refinementPlanner as Record<string, unknown> | undefined
+    if (rp) {
+      const current = JSON.parse(localStorage.getItem('refinement-session') || '{}')
+      const state = current?.state ?? current
+      if (rp.selectedEquipId !== undefined) state.selectedEquipId = rp.selectedEquipId
+      localStorage.setItem('refinement-session', JSON.stringify({ ...current, state }))
+    }
+  } catch {
+    if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: refinement-session write failed')
+  }
+  // Sync Zustand stores so UI reflects changes without page refresh
+  syncStoresFromCloudPayload(raw)
 }
 
 interface SyncTimestamps {
@@ -523,41 +571,6 @@ export function useAutoSync() {
   const lastVisibilityPullRef = useRef(0)
   /** Max retries for pushToCloud while waiting for first pull to complete. */
   const pushRetryCountRef = useRef(0)
-
-  // ── Write cloud data into localStorage + sync Zustand stores so UI updates immediately ──
-  const writeCloudToLocalStorage = (raw: Record<string, unknown>) => {
-    try {
-      const ep = raw.essencePlanner as Record<string, unknown> | undefined
-      if (ep) {
-        const current = JSON.parse(localStorage.getItem('matrix-session') || '{}')
-        const state = current?.state ?? current
-        if (Array.isArray(ep.selectedWeaponIds)) state.selectedWeaponIds = ep.selectedWeaponIds
-        if (ep.dungeonS1Selections) state.dungeonS1Selections = ep.dungeonS1Selections
-        localStorage.setItem('matrix-session', JSON.stringify({ ...current, state }))
-      }
-    } catch {
-      if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: matrix-session write failed')
-    }
-    try {
-      const es = raw.essenceSettings as Record<string, unknown> | undefined
-      if (es) applyCloudEssenceSettingsToLocalStorage(es)
-    } catch {
-      if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: essence-settings write failed')
-    }
-    try {
-      const rp = raw.refinementPlanner as Record<string, unknown> | undefined
-      if (rp) {
-        const current = JSON.parse(localStorage.getItem('refinement-session') || '{}')
-        const state = current?.state ?? current
-        if (rp.selectedEquipId !== undefined) state.selectedEquipId = rp.selectedEquipId
-        localStorage.setItem('refinement-session', JSON.stringify({ ...current, state }))
-      }
-    } catch {
-      if (process.env.NODE_ENV !== 'production') console.warn('[sync] writeCloudToLocalStorage: refinement-session write failed')
-    }
-    // Sync Zustand stores so UI reflects changes without page refresh
-    syncStoresFromCloudPayload(raw)
-  }
 
   // ── Push to cloud ──────────────────────────────────────
   const pushToCloud = useCallback(async () => {

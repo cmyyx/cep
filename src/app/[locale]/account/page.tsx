@@ -23,9 +23,9 @@ import { SyncConflictDialog } from '@/components/shared/sync-conflict-dialog'
 import { MaintenanceBanner } from '@/components/shared/maintenance-banner'
 import { equipById } from '@/data/equips'
 import { redeemCodeApi } from '@/lib/api'
-import { resolveWeaponId, resolveS1Selections } from '@/lib/resolve-weapon-id'
+import { resolveS1Selections } from '@/lib/resolve-weapon-id'
 import { sanitizeCloudAccounts } from '@/lib/essence-accounts'
-import { sanitizeCustomWeapons } from '@/lib/persist-sanitizer'
+import { getActiveCustomWeaponIds, sanitizeCustomWeapons, sanitizeWeaponSelection } from '@/lib/persist-sanitizer'
 import { applyCloudEssenceSettingsToLocalStorage } from '@/lib/essence-settings-sync'
 import { isCurrentSyncRequestId, nextSyncRequestId } from '@/lib/sync-request-sequence'
 import { AFDIAN_OFFERS, buildAfdianOrderUrl, resolveAfdianPlanKey, type AfdianOffer } from '@/lib/afdian'
@@ -36,17 +36,7 @@ import { AFDIAN_OFFERS, buildAfdianOrderUrl, resolveAfdianPlanKey, type AfdianOf
  *  Mutates the raw object so all downstream inline localStorage writes
  *  and store updates automatically use resolved game IDs. */
 function resolveCloudWeaponIds(raw: Record<string, unknown>): void {
-  try {
-    const ep = raw.essencePlanner as Record<string, unknown> | undefined
-    if (ep) {
-      if (Array.isArray(ep.selectedWeaponIds)) {
-        ep.selectedWeaponIds = ep.selectedWeaponIds.filter((v): v is string => typeof v === 'string').map(resolveWeaponId)
-      }
-      if (ep.dungeonS1Selections) {
-        ep.dungeonS1Selections = resolveS1Selections(ep.dungeonS1Selections as Record<string, string[]>)
-      }
-    }
-  } catch { /* best-effort */ }
+  let activeCustomIds: ReadonlySet<string> = getActiveCustomWeaponIds()
   try {
     const es = raw.essenceSettings as Record<string, unknown> | undefined
     if (es) {
@@ -63,10 +53,21 @@ function resolveCloudWeaponIds(raw: Record<string, unknown>): void {
           currentCustomWeapons = state?.customWeapons
         } catch { /* ignore */ }
       }
-      const activeCustomIds = new Set(
+      activeCustomIds = new Set(
         sanitizeCustomWeapons(currentCustomWeapons).map((weapon) => weapon.id),
       )
       if (Array.isArray(es.accounts)) es.accounts = sanitizeCloudAccounts(es.accounts, activeCustomIds)
+    }
+  } catch { /* best-effort */ }
+  try {
+    const ep = raw.essencePlanner as Record<string, unknown> | undefined
+    if (ep) {
+      if (Array.isArray(ep.selectedWeaponIds)) {
+        ep.selectedWeaponIds = sanitizeWeaponSelection(ep.selectedWeaponIds, activeCustomIds)
+      }
+      if (ep.dungeonS1Selections) {
+        ep.dungeonS1Selections = resolveS1Selections(ep.dungeonS1Selections as Record<string, string[]>)
+      }
     }
   } catch { /* best-effort */ }
 }
@@ -135,7 +136,7 @@ function collectLocalData(): Record<string, unknown> {
     return _cachedLocalData.data
   }
   const data: Record<string, unknown> = {}
-  try { const r = localStorage.getItem('matrix-session'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; const ids = (Array.isArray(s.selectedWeaponIds) ? s.selectedWeaponIds : []).filter((v: unknown): v is string => typeof v === 'string'); data.essencePlanner = { selectedWeaponIds: ids.map(resolveWeaponId), dungeonS1Selections: resolveS1Selections((s.dungeonS1Selections ?? {}) as Record<string, string[]>) } } } catch {}
+  try { const r = localStorage.getItem('matrix-session'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; data.essencePlanner = { selectedWeaponIds: sanitizeWeaponSelection(s.selectedWeaponIds, getActiveCustomWeaponIds()), dungeonS1Selections: resolveS1Selections((s.dungeonS1Selections ?? {}) as Record<string, string[]>) } } } catch {}
   try { const r = localStorage.getItem('essence-settings'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; const rawAccounts = Array.isArray(s.accounts) && s.accounts.length > 0 ? s.accounts : [{ id: 'acc_legacy', name: '账号 1', weaponOwnership: s.weaponOwnership ?? {}, essenceStatus: s.essenceStatus ?? {}, weaponNotes: s.weaponNotes ?? {} }]; const customWeapons = sanitizeCustomWeapons(s.customWeapons); const activeCustomIds = new Set(customWeapons.map((weapon) => weapon.id)); data.essenceSettings = { accounts: sanitizeCloudAccounts(rawAccounts, activeCustomIds), customWeapons, flags: normalizeEssenceSettingsFlags(s), regionFirst: s.regionFirst??null, regionSecond: s.regionSecond??null, hiddenAcquisitionCategoriesList: Array.isArray(s.hiddenAcquisitionCategoriesList) ? s.hiddenAcquisitionCategoriesList : [], hiddenAcquisitionCategoriesPlans: Array.isArray(s.hiddenAcquisitionCategoriesPlans) ? s.hiddenAcquisitionCategoriesPlans : [] } } } catch {}
   try { const r = localStorage.getItem('refinement-session'); if (r) { const p = JSON.parse(r); const s = p?.state ?? p; data.refinementPlanner = { selectedEquipId: s.selectedEquipId ?? null } } } catch {}
   _cachedLocalData = { data, ts: Date.now() }

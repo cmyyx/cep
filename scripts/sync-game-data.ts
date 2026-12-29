@@ -21,7 +21,7 @@ import {
   canInsertForesightWeapon,
   describeForesightData,
   generateForesightData,
-  listForesightWeaponsToInsert,
+  getForesightGateReport,
   readReleasedWeaponIds,
 } from './lib/generate-foresight'
 import { migrateForesightWeapons } from './lib/migrate-foresight-weapons'
@@ -43,9 +43,14 @@ import { buildPendingSchedule } from './lib/banner-pending'
 import { createCharacterAvatarResolver } from '../src/lib/character-avatar-resolve'
 import { existsSync, readFileSync, mkdirSync, writeFileSync, appendFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+function formatTsString(value: string): string {
+  return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
+}
 
 /** Detect and optionally update preview weapons in weapons.ts */
-function updatePreviewWeapons(
+export function updatePreviewWeapons(
   weaponsTsPath: string,
   { nameMap, ambiguousNames }: { nameMap: Map<string, string>; ambiguousNames: Set<string> },
   updateMode: boolean,
@@ -92,7 +97,7 @@ function updatePreviewWeapons(
       // Replace id: 'preview:XXX' with id: 'wpn_xxx'
       updatedContent = updatedContent.replace(
         new RegExp(`id:\\s*'${previewId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`, 'g'),
-        `id: '${formalId}'`,
+        () => `id: ${formatTsString(formalId)}`,
       )
     }
     // Remove source: 'preview' from updated weapons
@@ -108,12 +113,40 @@ function updatePreviewWeapons(
   return { previewCount, updatable, skipped, updated: 0 }
 }
 
-/** 版本没变时也要发现“前瞻表已有、武器表缺失”的情况，否则闸门会直接报 Up to date。 */
-function findMissingForesightWeapons(akedataPath: string): string[] {
+export interface ForesightGateInspection {
+  /** 能自动新增到 weapons.ts 的缺失条目。 */
+  missing: string[]
+  /** 需人工确认的 ambiguous / 字段不完整条目。 */
+  manual: string[]
+  /** 上游前瞻数据自检问题。 */
+  issues: string[]
+}
+
+/**
+ * 版本没变时也要发现“前瞻表已有、武器表缺失”的情况，否则闸门会直接报
+ * Up to date；同时把无法自动修复的条目单独列出，避免静默吞掉。
+ */
+export function inspectForesightGate(akedataPath: string): ForesightGateInspection {
   requireGemTable(akedataPath)
   const { tagToGem } = buildGemTableLookup(akedataPath)
-  return listForesightWeaponsToInsert(generateForesightData(akedataPath), tagToGem)
-    .map((weapon) => `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`)
+  const report = getForesightGateReport(generateForesightData(akedataPath), tagToGem)
+  const label = (weapon: (typeof report.insertable)[number]) =>
+    `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`
+  return {
+    missing: report.insertable.map(label),
+    manual: [
+      ...report.ambiguous.map((weapon) => `${label(weapon)} — 匹配到多个前瞻条目`),
+      ...report.rejected.map((weapon) => `${label(weapon)} — 上游字段不足或词条结构异常`),
+    ],
+    issues: report.issues,
+  }
+}
+
+function logForesightGateAttention(gate: ForesightGateInspection): void {
+  if (gate.manual.length === 0 && gate.issues.length === 0) return
+  console.log('\n  Foresight data needs manual attention (not auto-fixable):')
+  for (const entry of gate.manual) console.log(`    ${entry}`)
+  for (const issue of gate.issues) console.log(`    ${issue}`)
 }
 
 function requireGemTable(akedataPath: string): void {
@@ -206,7 +239,8 @@ async function main() {
       ).issues
       const missingImages = validateImages(projectRoot)
       const mappingIssues = await validateCharacterAvatarMappings(projectRoot)
-      const missingForesight = findMissingForesightWeapons(paths.akedata)
+      const foresightGate = inspectForesightGate(paths.akedata)
+      const missingForesight = foresightGate.missing
       // Skland is not part of the data-version gate, so a new preview character
       // (or a replaced avatar) is only visible through a live catalog probe. The
       // probe is best-effort: a failure means "unknown", never "changed".
@@ -224,15 +258,20 @@ async function main() {
           console.warn(`    [${issue.category}] ${issue.id}.${issue.field}: expected "${issue.expected}", got "${issue.actual}"`)
         }
       }
-      if (
-        dataIssues.length === 0 &&
-        iconIssues.length === 0 &&
-        mappingIssues.length === 0 &&
-        missingImages.length === 0 &&
-        missingForesight.length === 0 &&
-        driftCount === 0
-      ) {
-        console.log('\n  Up to date.\n')
+      const hasSyncableChanges =
+        dataIssues.length > 0 ||
+        iconIssues.length > 0 ||
+        mappingIssues.length > 0 ||
+        missingImages.length > 0 ||
+        missingForesight.length > 0 ||
+        driftCount > 0
+      if (!hasSyncableChanges) {
+        if (foresightGate.manual.length > 0 || foresightGate.issues.length > 0) {
+          logForesightGateAttention(foresightGate)
+          console.log('\n  No auto-fixable changes; foresight data needs manual review.\n')
+        } else {
+          console.log('\n  Up to date.\n')
+        }
         process.exit(0)
       }
       if (dataIssues.length > 0) {
@@ -261,6 +300,7 @@ async function main() {
         console.log(`\n  SHA matches but ${missingForesight.length} foresight weapon(s) are missing from weapons.ts — re-sync needed:`)
         for (const entry of missingForesight) console.log(`    ${entry}`)
       }
+      logForesightGateAttention(foresightGate)
       if (drift && drift.unscraped.length > 0) {
         console.log(`\n  SHA matches but Skland lists ${drift.unscraped.length} un-scraped preview character(s) — re-sync needed:`)
         for (const entry of drift.unscraped) {
@@ -303,21 +343,22 @@ async function main() {
         console.warn(`  待新增但上游字段不足: ${weapon.id}`)
         return []
       }
-      let stats: ReturnType<typeof resolveForesightWeaponStats>['stats'] | undefined
       const resolution = resolveForesightWeaponStats(
         weapon.skillIds,
         weapon.gemTagIds,
         tagToGem,
         { rarity: weapon.rarity },
       )
+      // 已有条目即使上游字段有结构问题，也保留解析结果（缺失槽已由解析器写成
+      // sentinel），避免旧的 null 继续充当“任意属性”通配符。只有自动新增才必须
+      // 要求完整无 issue；rarity 都缺失时没有必需的槽位可判定，不能拿含 null 的
+      // 结果去覆盖现有条目。
+      const stats = weapon.rarity === null ? undefined : resolution.stats
       if (resolution.issues.length > 0) {
         for (const issue of resolution.issues) console.warn(`  ${weapon.id}: ${issue}`)
         if (createIfMissing) return []
-      } else {
-        stats = resolution.stats
-        if (createIfMissing && resolution.unsupportedTags.length > 0) {
-          console.log(`  未适配词条按未知处理: ${weapon.id} (${resolution.unsupportedTags.join(', ')})`)
-        }
+      } else if (createIfMissing && resolution.unsupportedTags.length > 0) {
+        console.log(`  未适配词条按未知处理: ${weapon.id} (${resolution.unsupportedTags.join(', ')})`)
       }
       return [{
         formalId: weapon.id,
@@ -704,4 +745,10 @@ async function main() {
   console.log('\n  Done\n')
 }
 
-main().catch(err => { console.error(err); process.exit(1) })
+const isCli = process.argv[1]
+  ? import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+  : false
+
+if (isCli) {
+  main().catch(err => { console.error(err); process.exit(1) })
+}

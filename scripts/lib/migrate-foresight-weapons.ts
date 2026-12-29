@@ -22,6 +22,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { ForesightWeaponStatSlots } from './foresight-weapon-stats'
 import { WEAPON_TYPE_MAP } from './compare-weapons'
+import { ensureSeparatorBefore, findMatchingDelimiter } from './ts-source-edit'
 import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
 
 /** 迁移目标 (由 `generate-foresight.ts` 的产物提供: 正式 id + 已解析的名字 + 上游字段)。 */
@@ -87,7 +88,7 @@ function applyStatFields(line: string, stats: ForesightWeaponStatSlots): string 
   let next = line
   for (const field of ['primaryStat', 'elementalDamage', 'specialAbility'] as const) {
     const pattern = new RegExp(`\\b${field}:\\s*(?:'(?:\\\\.|[^'\\\\])*'|null)`)
-    next = next.replace(pattern, `${field}: ${formatStatValue(stats[field])}`)
+    next = next.replace(pattern, () => `${field}: ${formatStatValue(stats[field])}`)
   }
   return next
 }
@@ -114,21 +115,16 @@ function buildInsertedEntry(target: ForesightWeaponTarget): { line: string } | {
   return { line }
 }
 
-function findContainerEnd(content: string, declaration: string): number {
+const WEAPONS_DECLARATION = 'export const weapons: Weapon[] = ['
+
+function findContainerOpen(content: string, declaration: string): number {
   const declIndex = content.indexOf(declaration)
-  if (declIndex === -1) return -1
-  const openIndex = declIndex + declaration.length - 1
-  const openChar = content[openIndex]
-  const closeChar = openChar === '[' ? ']' : '}'
-  let depth = 0
-  for (let index = openIndex; index < content.length; index += 1) {
-    if (content[index] === openChar) depth += 1
-    if (content[index] === closeChar) {
-      depth -= 1
-      if (depth === 0) return index
-    }
-  }
-  return -1
+  return declIndex === -1 ? -1 : declIndex + declaration.length - 1
+}
+
+function findContainerEnd(content: string, declaration: string): number {
+  const openIndex = findContainerOpen(content, declaration)
+  return openIndex === -1 ? -1 : findMatchingDelimiter(content, openIndex)
 }
 
 /** 按稀有度区段插入新条目；区段缺失时退化为追加到数组末尾。 */
@@ -138,8 +134,18 @@ function insertEntriesByRarity(content: string, entriesByRarity: Map<number, str
     const newLines = entriesByRarity.get(rarity)
     if (!newLines || newLines.length === 0) continue
     const marker = `// ===== ${RARITY_SECTION_LABEL[rarity]}星`
-    const markerIndex = next.indexOf(marker)
+    let markerIndex = next.indexOf(marker)
     if (markerIndex >= 0) {
+      // 空区段前面上一段的最后一条可能没有尾逗号；先补在最后一个 code token
+      // 后面，不能补到行尾注释里。
+      const openIndex = findContainerOpen(next, WEAPONS_DECLARATION)
+      if (openIndex >= 0) {
+        const separator = ensureSeparatorBefore(next, openIndex, markerIndex)
+        if (separator.delta > 0) {
+          next = separator.content
+          markerIndex += separator.delta
+        }
+      }
       const markerLineEnd = next.indexOf('\n', markerIndex)
       let insertPos = markerLineEnd === -1 ? next.length : markerLineEnd + 1
       // 越过区段标题后紧跟的注释/空行，避免把注释和新条目拆开。
@@ -157,12 +163,18 @@ function insertEntriesByRarity(content: string, entriesByRarity: Map<number, str
       next = `${next.slice(0, insertPos)}${newLines.join('\n')}\n${next.slice(insertPos)}`
       continue
     }
-    const closeIndex = findContainerEnd(next, 'export const weapons: Weapon[] = [')
+    let closeIndex = findContainerEnd(next, WEAPONS_DECLARATION)
     if (closeIndex === -1) continue
-    const beforeClose = next.slice(0, closeIndex).replace(/\s+$/, '')
-    const isEmptyArray = /\[\s*$/.test(beforeClose)
-    const needsComma = !isEmptyArray && !beforeClose.endsWith(',')
-    next = `${beforeClose}${needsComma ? ',' : ''}\n${newLines.join('\n')}\n${next.slice(closeIndex)}`
+    const openIndex = findContainerOpen(next, WEAPONS_DECLARATION)
+    if (openIndex >= 0) {
+      const separator = ensureSeparatorBefore(next, openIndex, closeIndex)
+      if (separator.delta > 0) {
+        next = separator.content
+        closeIndex += separator.delta
+      }
+    }
+    const needsLeadingNewline = closeIndex > 0 && next[closeIndex - 1] !== '\n'
+    next = `${next.slice(0, closeIndex)}${needsLeadingNewline ? '\n' : ''}${newLines.join('\n')}\n${next.slice(closeIndex)}`
   }
   return next
 }
@@ -373,7 +385,7 @@ export function migrateForesightWeaponsFile(
     }
     const beforeSource = lines[lineIndex]
     const renamed = applyTargetStats(
-      beforeSource.replace(`id: '${target.previewId}'`, `id: '${target.formalId}'`),
+      beforeSource.replace(`id: '${target.previewId}'`, () => `id: ${formatTsString(target.formalId)}`),
       target,
     )
     lines[lineIndex] = ensurePreviewSource(renamed)

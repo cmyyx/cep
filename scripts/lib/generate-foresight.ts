@@ -287,6 +287,36 @@ export function listForesightWeaponsToInsert(
   ))
 }
 
+export interface ForesightGateReport {
+  /** 字段完整、可直接自动新增的条目。 */
+  insertable: ForesightWeaponEntry[]
+  /** 匹配到多个前台条目，需要人工确认归属。 */
+  ambiguous: ForesightWeaponEntry[]
+  /** 没有前台条目、但字段不足或词条结构错误，无法自动新增。 */
+  rejected: ForesightWeaponEntry[]
+  /** 上游前瞻数据自检问题（缺文本、许愿单交叉验证等）。 */
+  issues: string[]
+}
+
+/**
+ * 版本闸门的统一前瞻诊断：只有 `insertable` 会自动触发同步；其余问题需要
+ * 人工确认，不能静默地当成 Up to date，也不能让它们反复触发无结果的同步。
+ */
+export function getForesightGateReport(
+  data: ForesightData,
+  tagToGem: Readonly<Record<string, string>>,
+): ForesightGateReport {
+  const insertable = listForesightWeaponsToInsert(data, tagToGem)
+  const insertableIds = new Set(insertable.map((weapon) => weapon.id))
+  return {
+    insertable,
+    ambiguous: data.weapons.filter((weapon) => weapon.match === 'ambiguous'),
+    rejected: data.weapons.filter((weapon) =>
+      weapon.match === 'none' && !insertableIds.has(weapon.id)),
+    issues: data.issues,
+  }
+}
+
 /** 读取上游表并组装前瞻武器数据 (纯返回, 不写文件)。 */
 export function generateForesightData(akedataPath: string): ForesightData {
   return buildForesightData({
