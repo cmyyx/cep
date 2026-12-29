@@ -278,6 +278,32 @@ it('removes a stale permanently excluded entry from weapons.ts', () => {
   expect(readFileSync(weaponsPath, 'utf8')).not.toContain('wpn_sword_0021_ink')
 })
 
+it('inserts a new weapon into an array emptied by exclusion cleanup', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-empty-'))
+  roots.push(root)
+  createWeaponUpstream(root)
+
+  const weaponsPath = join(root, 'weapons.ts')
+  writeFileSync(weaponsPath, [
+    "import type { Weapon } from '@/types/matrix'",
+    'export const weapons: Weapon[] = [',
+    "  { id: 'wpn_sword_0021_ink', name: '宏愿', rarity: 6, type: '单手剑', primaryStat: null, elementalDamage: null, specialAbility: null, chars: [] },",
+    ']',
+    '',
+  ].join('\n'))
+
+  expect(updateWeaponsFile(weaponsPath, root)).toEqual({
+    added: 1,
+    updated: 0,
+    unchanged: 0,
+    excluded: [],
+  })
+  const output = readFileSync(weaponsPath, 'utf8')
+  expect(output).not.toContain('[,')
+  expect(output).not.toContain('wpn_sword_0021_ink')
+  expect(output).toContain("id: 'wpn_claym_test'")
+})
+
 it('escapes untrusted upstream icon ids and replacement-pattern names', () => {
   const root = mkdtempSync(join(tmpdir(), 'cep-update-weapons-escape-'))
   roots.push(root)

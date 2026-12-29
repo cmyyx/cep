@@ -49,6 +49,11 @@ function formatTsString(value: string): string {
   return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 }
 
+/** Rarity values whose required stat slots are defined by the upstream table. */
+export function shouldApplyForesightStats(rarity: number | null): boolean {
+  return rarity !== null && [3, 4, 5, 6].includes(rarity)
+}
+
 /** Detect and optionally update preview weapons in weapons.ts */
 export function updatePreviewWeapons(
   weaponsTsPath: string,
@@ -353,7 +358,7 @@ async function main() {
       // sentinel），避免旧的 null 继续充当“任意属性”通配符。只有自动新增才必须
       // 要求完整无 issue；rarity 都缺失时没有必需的槽位可判定，不能拿含 null 的
       // 结果去覆盖现有条目。
-      const stats = weapon.rarity === null ? undefined : resolution.stats
+      const stats = shouldApplyForesightStats(weapon.rarity) ? resolution.stats : undefined
       if (resolution.issues.length > 0) {
         for (const issue of resolution.issues) console.warn(`  ${weapon.id}: ${issue}`)
         if (createIfMissing) return []

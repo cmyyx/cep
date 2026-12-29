@@ -1,4 +1,6 @@
-// Generates weaponStats/ i18n from WeaponBasicTable + SkillPatchTable.
+// Generates weaponStats/ i18n from WeaponBasicTable + SkillPatchTable, plus
+// ForesightWeaponTable/ForesightWeaponGemwishlistTable gems that may not yet
+// be used by a released weapon.
 // Key = gemTermId, value = translated base stat name.
 //
 // Translation resolution uses gemId → textId (from GemTable.tagName.id) → TextTable.
@@ -80,6 +82,24 @@ export function generateWeaponStatsI18n(
       }
     }
   }
+
+  // 前瞻武器已经写进 weapons.ts，但可能使用尚未被已上线武器使用的词条。
+  // 只遍历 WeaponBasicTable 会漏掉这些 key，卡片就会直接显示原始 gemId。
+  for (const tableName of ['ForesightWeaponTable', 'ForesightWeaponGemwishlistTable']) {
+    const tablePath = join(akedataPath, 'TableCfg', `${tableName}.json`)
+    if (!existsSync(tablePath)) continue
+    const rows = parseJsonSafe(tablePath) as Record<string, { gemTagIds?: unknown }>
+    for (const row of Object.values(rows)) {
+      if (!row || typeof row !== 'object' || !Array.isArray(row.gemTagIds)) continue
+      for (const rawTag of row.gemTagIds) {
+        const tag = typeof rawTag === 'string' ? rawTag : String(rawTag)
+        const gemId = tagToGem[tag]
+        if (!gemId || seen.has(gemId) || isUnsupportedWeaponStat(gemId)) continue
+        seen.set(gemId, gemToCn[gemId] ?? gemId)
+      }
+    }
+  }
+
   const i18nData: Record<string, Record<string, string>> = {}
   for (const loc of SUPPORTED_LOCALES) i18nData[loc] = {}
 

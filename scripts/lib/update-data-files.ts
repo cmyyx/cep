@@ -13,7 +13,7 @@ import { WEAPON_TYPE_MAP } from './compare-weapons'
 import { buildAttrShowConfigs, resolveFormat, formatEquipStat } from './equip-stat-format'
 import { resolveWeaponStats } from './weapon-stats'
 import { buildWeaponAcquisitionData } from './weapon-acquisition'
-import { findMatchingDelimiter, removeTopLevelObjectsById } from './ts-source-edit'
+import { ensureSeparatorBefore, findMatchingDelimiter, removeTopLevelObjectsById } from './ts-source-edit'
 import type { WeaponSkillPatchEntry } from './weapon-stats'
 import type { WeaponAcquisitionSource } from '../../src/types/weapon-acquisition'
 import {
@@ -68,25 +68,22 @@ function findContainerEnd(content: string, declarationPattern: string): number {
 
 /** Insert new entries before the closing character of a container */
 function insertEntries(content: string, declarationPattern: string, newEntries: string[]): string {
-  const closeIdx = findContainerEnd(content, declarationPattern)
+  const declIdx = content.indexOf(declarationPattern)
+  if (declIdx === -1) return content
+  const openIdx = declIdx + declarationPattern.length - 1
+  const closeIdx = findMatchingDelimiter(content, openIdx)
   if (closeIdx === -1) return content
 
-  // Find the last non-whitespace before the close character
-  let lastContentIdx = closeIdx - 1
-  while (lastContentIdx >= 0 && /\s/.test(content[lastContentIdx])) lastContentIdx--
-
-  // Find the end of that line
-  let lineEnd = lastContentIdx + 1
-  while (lineEnd < content.length && content[lineEnd] !== '\n') lineEnd++
-
-  // If the last old entry already has a trailing comma, don't double it
-  const needsComma = content[lastContentIdx] !== ','
-  const tail = content.slice(lineEnd)
-
+  // Add a separator only when the container has a code token. This also
+  // ignores comments and never treats `[`/`{` as an existing element.
+  const separator = ensureSeparatorBefore(content, openIdx, closeIdx)
+  const working = separator.content
+  const close = closeIdx + separator.delta
+  const beforeClose = working.slice(0, close)
   return (
-    content.slice(0, lineEnd) + (needsComma ? ',' : '') + '\n' +
+    beforeClose + (beforeClose.endsWith('\n') ? '' : '\n') +
     newEntries.join(',\n') + '\n' +
-    tail
+    working.slice(close)
   )
 }
 /**

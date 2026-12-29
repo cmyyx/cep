@@ -53,3 +53,25 @@ it('removes complete multiline top-level objects and keeps their siblings', () =
   expect(result).toContain("id: 'wpn_keep'")
   expect(result).toContain('export const weapons: Weapon[] = [')
 })
+
+it('reads the top-level id from code, not comments or nested properties', () => {
+  const content = [
+    'export const weapons: Weapon[] = [',
+    '  {',
+    "    // old id: 'wpn_drop',",
+    "    id: 'wpn_keep',",
+    "    meta: { id: 'wpn_nested' },",
+    '  },',
+    "  { id: 'wpn_drop' },",
+    ']',
+    '',
+  ].join('\n')
+  const result = removeTopLevelObjectsById(
+    content,
+    'export const weapons: Weapon[] = [',
+    new Set(['wpn_drop']),
+  )
+  expect(result).toContain("id: 'wpn_keep'")
+  expect(result).toContain("meta: { id: 'wpn_nested' }")
+  expect(result).not.toContain("  { id: 'wpn_drop' },")
+})

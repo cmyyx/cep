@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 // table varies by branch (the data-sync PR already has foresight entries).
 vi.mock('@/data/weapons', () => ({ weapons: [] }))
 
-const { inspectForesightGate, updatePreviewWeapons } = await import('./sync-game-data')
+const { inspectForesightGate, shouldApplyForesightStats, updatePreviewWeapons } = await import('./sync-game-data')
 
 const roots: string[] = []
 
@@ -89,5 +89,18 @@ describe('preview id migration', () => {
     const output = readFileSync(weaponsPath, 'utf8')
     expect(output).toContain("id: 'wpn_claym_0018$&'")
     expect(output).not.toContain("id: 'wpn_claym_0018id:")
+  })
+})
+
+describe('foresight stat migration guard', () => {
+  it('only applies upstream stats for supported weapon rarities', () => {
+    expect(shouldApplyForesightStats(3)).toBe(true)
+    expect(shouldApplyForesightStats(4)).toBe(true)
+    expect(shouldApplyForesightStats(5)).toBe(true)
+    expect(shouldApplyForesightStats(6)).toBe(true)
+    expect(shouldApplyForesightStats(null)).toBe(false)
+    expect(shouldApplyForesightStats(0)).toBe(false)
+    expect(shouldApplyForesightStats(2)).toBe(false)
+    expect(shouldApplyForesightStats(7)).toBe(false)
   })
 })

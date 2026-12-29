@@ -181,6 +181,141 @@ interface ObjectRange {
   end: number
 }
 
+function skipTrivia(content: string, index: number, end: number): number {
+  while (index < end) {
+    const ch = content[index]
+    if (/\s/.test(ch)) {
+      index += 1
+      continue
+    }
+    if (ch === '/' && content[index + 1] === '/') {
+      index += 2
+      while (index < end && content[index] !== '\n') index += 1
+      continue
+    }
+    if (ch === '/' && content[index + 1] === '*') {
+      index += 2
+      while (index < end && !(content[index] === '*' && content[index + 1] === '/')) index += 1
+      if (index < end) index += 2
+      continue
+    }
+    break
+  }
+  return index
+}
+
+function readQuotedString(
+  content: string,
+  start: number,
+  end: number,
+): { value: string; end: number } | null {
+  const quote = content[start]
+  if (quote !== "'" && quote !== '"') return null
+  let raw = ''
+  let escaped = false
+  for (let index = start + 1; index < end; index += 1) {
+    const ch = content[index]
+    if (escaped) {
+      raw += ch
+      escaped = false
+      continue
+    }
+    if (ch === '\\') {
+      raw += ch
+      escaped = true
+      continue
+    }
+    if (ch === quote) {
+      return { value: raw.replace(/\\(['"\\])/g, '$1'), end: index }
+    }
+    raw += ch
+  }
+  return null
+}
+
+function findStringEnd(content: string, start: number, end: number): number {
+  const quote = content[start]
+  let escaped = false
+  for (let index = start + 1; index < end; index += 1) {
+    const ch = content[index]
+    if (escaped) {
+      escaped = false
+      continue
+    }
+    if (ch === '\\') {
+      escaped = true
+      continue
+    }
+    if (ch === quote) return index
+  }
+  return -1
+}
+
+/**
+ * Read a string-valued property declared directly on an object literal.
+ * Comments, strings, and nested object/array properties are ignored.
+ */
+function findTopLevelStringProperty(
+  content: string,
+  start: number,
+  end: number,
+  property: string,
+): string | null {
+  let depth = 0
+  let index = start + 1
+  while (index < end) {
+    const ch = content[index]
+    const next = content[index + 1]
+
+    if (ch === '/' && next === '/') {
+      index += 2
+      while (index < end && content[index] !== '\n') index += 1
+      continue
+    }
+    if (ch === '/' && next === '*') {
+      index += 2
+      while (index < end && !(content[index] === '*' && content[index + 1] === '/')) index += 1
+      if (index < end) index += 2
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const stringEnd = findStringEnd(content, index, end)
+      if (stringEnd === -1) return null
+      index = stringEnd + 1
+      continue
+    }
+    if (ch === '{' || ch === '[' || ch === '(') {
+      depth += 1
+      index += 1
+      continue
+    }
+    if (ch === '}' || ch === ']' || ch === ')') {
+      if (depth === 0) break
+      depth -= 1
+      index += 1
+      continue
+    }
+    if (depth > 0 || !/[A-Za-z_$]/.test(ch)) {
+      index += 1
+      continue
+    }
+
+    let tokenEnd = index + 1
+    while (tokenEnd < end && /[A-Za-z0-9_$]/.test(content[tokenEnd])) tokenEnd += 1
+    const token = content.slice(index, tokenEnd)
+    if (token === property) {
+      let valueStart = skipTrivia(content, tokenEnd, end)
+      if (content[valueStart] === ':') {
+        valueStart = skipTrivia(content, valueStart + 1, end)
+        const value = readQuotedString(content, valueStart, end)
+        if (value) return value.value
+      }
+    }
+    index = tokenEnd
+  }
+  return null
+}
+
 /** Top-level object literals inside the array declared by `declaration`. */
 function findTopLevelObjectRanges(content: string, declaration: string): ObjectRange[] {
   const declIndex = content.indexOf(declaration)
@@ -281,8 +416,8 @@ export function removeTopLevelObjectsById(
   const ranges = findTopLevelObjectRanges(content, declaration)
   const removals: ObjectRange[] = []
   for (const range of ranges) {
-    const match = /\bid:\s*'([^']*)'/.exec(content.slice(range.start, range.end + 1))
-    if (!match || !ids.has(match[1])) continue
+    const id = findTopLevelStringProperty(content, range.start, range.end, 'id')
+    if (id === null || !ids.has(id)) continue
     let after = range.end + 1
     while (after < content.length && /\s/.test(content[after])) after += 1
     removals.push({

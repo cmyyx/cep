@@ -312,6 +312,23 @@ describe('SyncNotifier - app messages stack with sync notices', () => {
       })
       expect(screen.getAllByRole('alert')).toHaveLength(1)
       expect(screen.getByText('导入完成')).toBeTruthy()
+      expect(screen.getAllByRole('alert')[0].parentElement?.className).not.toContain('animate-toast-out')
+
+      // 旧条的移除定时器必须已被清掉；否则在 3720ms 会提前消失。
+      await act(async () => {
+        vi.advanceTimersByTime(220)
+      })
+      expect(screen.getByText('导入完成')).toBeTruthy()
+
+      // 新倒计时从复用时刻重新计算：3500ms 后进入淡出，再 220ms 后移除。
+      await act(async () => {
+        vi.advanceTimersByTime(3280)
+      })
+      expect(screen.getAllByRole('alert')[0].parentElement?.className).toContain('animate-toast-out')
+      await act(async () => {
+        vi.advanceTimersByTime(220)
+      })
+      expect(screen.queryByText('导入完成')).toBeNull()
     } finally {
       vi.useRealTimers()
     }
