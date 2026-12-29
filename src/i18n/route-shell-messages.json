@@ -239,6 +239,9 @@
           "anyAttribute",
           "unsupportedAttribute",
           "acquisitionSourceLabel"
+        ],
+        "essenceSettings": [
+          "acquisitionCategory"
         ]
       }
     },

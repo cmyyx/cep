@@ -22,6 +22,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import type { ForesightWeaponStatSlots } from './foresight-weapon-stats'
 import { WEAPON_TYPE_MAP } from './compare-weapons'
+import { UNSUPPORTED_WEAPON_STAT } from '../../src/types/matrix'
 
 /** 迁移目标 (由 `generate-foresight.ts` 的产物提供: 正式 id + 已解析的名字 + 上游字段)。 */
 export interface ForesightWeaponTarget {
@@ -203,6 +204,13 @@ function fieldOf(line: string, field: string): string | null {
   return match ? match[1] : null
 }
 
+function valueOf(line: string, field: string): string | null | undefined {
+  const quoted = new RegExp(`${field}:\\s*'([^']*)'`).exec(line)
+  if (quoted) return quoted[1]
+  if (new RegExp(`${field}:\\s*null`).test(line)) return null
+  return undefined
+}
+
 /** 逐字段核查人工条目与上游是否一致; 返回不一致清单 (空数组 = 可以迁移)。 */
 function verifyEntry(line: string, target: ForesightWeaponTarget): string[] {
   const problems: string[] = []
@@ -223,7 +231,21 @@ function verifyEntry(line: string, target: ForesightWeaponTarget): string[] {
     : WEAPON_TYPE_MAP[Number(target.weaponTypeId)]
   if (expectedType && type !== expectedType) problems.push(`type: 条目 "${type ?? '<缺>'}" ≠ 上游 "${expectedType}"`)
 
-  if (!target.stats) {
+  if (target.stats) {
+    for (const field of ['primaryStat', 'elementalDamage', 'specialAbility'] as const) {
+      const actual = valueOf(line, field)
+      const expected = target.stats[field]
+      if (actual === undefined) {
+        problems.push(`${field}: 条目缺少该字段`)
+        continue
+      }
+      const actualKnown = actual !== null && actual !== UNSUPPORTED_WEAPON_STAT
+      const expectedKnown = expected !== null && expected !== UNSUPPORTED_WEAPON_STAT
+      if (actualKnown && expectedKnown && actual !== expected) {
+        problems.push(`${field}: 条目 "${actual}" ≠ 上游 "${expected}"`)
+      }
+    }
+  } else {
     const entryTags = ['primaryStat', 'elementalDamage', 'specialAbility']
       .map((field) => fieldOf(line, field))
       .filter((tag): tag is string => tag !== null)

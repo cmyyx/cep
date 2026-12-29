@@ -110,9 +110,17 @@ function updatePreviewWeapons(
 
 /** 版本没变时也要发现“前瞻表已有、武器表缺失”的情况，否则闸门会直接报 Up to date。 */
 function findMissingForesightWeapons(akedataPath: string): string[] {
+  requireGemTable(akedataPath)
   const { tagToGem } = buildGemTableLookup(akedataPath)
   return listForesightWeaponsToInsert(generateForesightData(akedataPath), tagToGem)
     .map((weapon) => `${weapon.id} (${weapon.names?.['zh-CN'] ?? ''})`)
+}
+
+function requireGemTable(akedataPath: string): void {
+  const gemTablePath = join(akedataPath, 'TableCfg', 'GemTable.json')
+  if (!existsSync(gemTablePath)) {
+    throw new Error(`GemTable.json not found at ${gemTablePath} — 无法解析武器词条`)
+  }
 }
 
 function parseArgs() {
@@ -282,10 +290,11 @@ async function main() {
   // 实装那天由 updatePreviewWeapons + updateWeaponsFile 接管其余字段。
   console.log('\n-- Foresight weapons --')
   const foresight = generateForesightData(paths.akedata)
-  for (const line of describeForesightData(foresight)) console.log('  ' + line)
+  requireGemTable(paths.akedata)
+  const { tagToGem } = buildGemTableLookup(paths.akedata)
+  for (const line of describeForesightData(foresight, tagToGem)) console.log('  ' + line)
   // 已在前台的前瞻条目 -> 迁到正式 id / 维护 source; 尚未入库且字段完整 -> 新增条目。
   // 任何字段与上游对不上就只报告不迁移 (migrate-foresight-weapons.ts)。
-  const { tagToGem } = buildGemTableLookup(paths.akedata)
   const foresightTargets = foresight.weapons
     .flatMap((weapon) => {
       if (weapon.match === 'ambiguous') return []

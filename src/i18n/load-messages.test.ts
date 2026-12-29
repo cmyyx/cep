@@ -95,6 +95,10 @@ it('panel-preview route messages include the essence labels used by weapon stat 
     const panel = loadRouteShellMessages(locale, 'panel-preview') as Record<string, Record<string, unknown>>
     expect(panel.essence.unsupportedAttribute, locale).toBeTruthy()
     expect(panel.essence.acquisitionSourceLabel, locale).toBeTruthy()
+    expect(
+      (panel.essenceSettings.acquisitionCategory as Record<string, unknown>).unknown,
+      locale,
+    ).toBeTruthy()
   }
 })
 

@@ -172,6 +172,18 @@ describe('buildForesightData', () => {
     expect(withText.issues.some((issue) => issue.includes('需人工确认'))).toBe(true)
   })
 
+  it('still detects the stale preview duplicate when client text is missing', () => {
+    const formal = {
+      ...sources().weapons[0],
+      id: 'wpn_claym_0018',
+      name: '玉中身',
+      source: 'preview' as const,
+    }
+    const result = buildForesightData(sources({ weapons: [formal, sources().weapons[0]] }))
+    expect(result.weapons[0].match).toBe('ambiguous')
+    expect(result.issues.some((issue) => issue.includes('需人工确认'))).toBe(true)
+  })
+
   it('aggregates the weapon upgrade materials', () => {
     const { weapons } = buildForesightData(sources())
     expect(weapons[0].materials).toEqual([

@@ -189,7 +189,7 @@ export function buildForesightData(sources: ForesightSources): ForesightData {
     const byName = previewByName.get(names?.['zh-CN'] ?? '') ?? []
     const byKey = previewByKey.get(matchKey(weaponType, rarity, gemTagIds)) ?? []
     const byId = (sources.weapons ?? []).filter((weapon) => weapon.id === id)
-    const nameMatches = byName.length > 0 ? byName : byId.length === 0 ? byKey : []
+    const nameMatches = byName.length > 0 ? byName : byKey
     const candidates = [...new Map(
       [...byId, ...nameMatches].map((candidate) => [candidate.id, candidate]),
     ).values()]
@@ -296,10 +296,15 @@ export function generateForesightData(akedataPath: string): ForesightData {
 }
 
 /** 供同步流程打印的摘要。 */
-export function describeForesightData(data: ForesightData): string[] {
+export function describeForesightData(
+  data: ForesightData,
+  tagToGem?: Readonly<Record<string, string>>,
+): string[] {
   const named = data.weapons.filter((weapon) => weapon.names !== null).length
   const matched = data.weapons.filter((weapon) => weapon.match === 'unique').length
-  const insertable = data.weapons.filter(canInsertForesightWeapon).length
+  const insertable = tagToGem
+    ? listForesightWeaponsToInsert(data, tagToGem).length
+    : data.weapons.filter(canInsertForesightWeapon).length
   const ambiguous = data.weapons.filter((weapon) => weapon.match === 'ambiguous').length
   const lines = [
     `前瞻武器: ${data.weapons.length} 把 (${data.weapons.map((weapon) => weapon.id).join(', ')})`,

@@ -240,6 +240,26 @@ export const weapons: Weapon[] = [
     expect(result.statUpdated).toEqual(['wpn_claym_0018'])
     expect(result.content).toContain("specialAbility: 'gst_passive_keyword'")
   })
+
+  it('still refuses a temporary preview entry when a known stat disagrees with upstream', () => {
+    const target: ForesightWeaponTarget = {
+      formalId: 'wpn_claym_0018',
+      previewId: 'preview:玉中身',
+      name: '玉中身',
+      rarity: 6,
+      weaponTypeId: '3',
+      gemTagIds: ['attr_str', 'attr_icedam', 'keyword'],
+      iconId: 'wpn_claym_0018',
+      stats: {
+        primaryStat: 'gat_passive_attr_str',
+        elementalDamage: 'gat_passive_attr_icedam',
+        specialAbility: 'gst_passive_keyword',
+      },
+    }
+    const result = migrateForesightWeaponsFile(WEAPONS_TS, [target])
+    expect(result.migrated).toEqual([])
+    expect(result.skipped.some((reason) => reason.includes('primaryStat'))).toBe(true)
+  })
 })
 
 describe('released weapon demotion', () => {
